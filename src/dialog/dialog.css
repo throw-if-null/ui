@@ -1,0 +1,46 @@
+.ui-dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: var(--ui-z-overlay);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-4);
+  width: min(28rem, calc(100vw - 2 * var(--ui-space-4)));
+  max-height: calc(100dvh - 2 * var(--ui-space-4));
+  overflow: auto;
+  padding: var(--ui-space-4);
+  translate: -50% -50%;
+  transition:
+    opacity var(--ui-duration),
+    scale var(--ui-duration);
+}
+
+.ui-dialog[data-starting-style],
+.ui-dialog[data-ending-style] {
+  opacity: 0;
+  scale: 0.96;
+}
+
+.ui-dialog-header {
+  margin: calc(-1 * var(--ui-space-4)) calc(-1 * var(--ui-space-4)) 0;
+  padding-right: calc(var(--ui-control-height-sm) + 2 * var(--ui-space-2));
+}
+
+.ui-dialog-close {
+  position: absolute;
+  top: var(--ui-space-1);
+  right: var(--ui-space-2);
+}
+
+.ui-dialog-description {
+  margin: 0;
+  color: var(--ui-color-text-muted);
+}
+
+.ui-dialog-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--ui-space-2);
+}

@@ -1,0 +1,22 @@
+.ui-badge {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  height: 1.25rem;
+  padding: 0 var(--ui-space-2);
+  border: var(--ui-border-width) solid var(--ui-color-border);
+  border-radius: var(--ui-radius-sm);
+  background-color: var(--ui-color-surface-raised);
+  color: var(--ui-color-text);
+  font-family: var(--ui-font-heading);
+  font-size: var(--ui-font-size-xs);
+  font-weight: var(--ui-font-weight-bold);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.ui-badge[data-variant="accent"] {
+  background-color: var(--ui-color-accent);
+  color: var(--ui-color-accent-text);
+}

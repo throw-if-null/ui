@@ -1,0 +1,25 @@
+/*
+ * The package stylesheet. Everything is in the cascade layer `ui`, so a consumer's unlayered CSS
+ * overrides it. A consumer that uses layers (for example Tailwind) declares `ui` before its own
+ * utility layer: @layer theme, base, ui, components, utilities;
+ */
+@layer ui;
+
+@import "./tokens/tokens.css" layer(ui);
+@import "./themes/retro.css" layer(ui);
+@import "./window-chrome/window-chrome.css" layer(ui);
+
+@import "./alert-dialog/alert-dialog.css" layer(ui);
+@import "./badge/badge.css" layer(ui);
+@import "./button/button.css" layer(ui);
+@import "./dialog/dialog.css" layer(ui);
+@import "./dropdown-menu/dropdown-menu.css" layer(ui);
+@import "./input/input.css" layer(ui);
+@import "./label/label.css" layer(ui);
+@import "./scroll-area/scroll-area.css" layer(ui);
+@import "./separator/separator.css" layer(ui);
+@import "./sheet/sheet.css" layer(ui);
+@import "./slider/slider.css" layer(ui);
+@import "./textarea/textarea.css" layer(ui);
+@import "./tooltip/tooltip.css" layer(ui);
+@import "./window/window.css" layer(ui);

@@ -1,0 +1,65 @@
+@import "@fontsource/space-mono/400.css";
+@import "@fontsource/space-mono/700.css";
+
+/*
+ * Retro desktop: peach background, cream windows with orange title bars, ink outlines and hard
+ * offset shadows, monospace type. Light only.
+ * Text colors are chosen for WCAG AA contrast (4.5:1) on every surface they are used on.
+ */
+[data-theme="retro"] {
+  /* Palette */
+  --ui-palette-ink: #1d1b1a;
+  --ui-palette-ink-muted: #4a3a30;
+  --ui-palette-peach: #d9a88b;
+  --ui-palette-cream-100: #fbe6d1;
+  --ui-palette-cream-200: #f3d2b4;
+  --ui-palette-cream-50: #fff1e3;
+  --ui-palette-paper: #fffaf3;
+  --ui-palette-orange-500: #f07d12;
+  --ui-palette-orange-400: #f59a45;
+  --ui-palette-red-300: #ec7360;
+  --ui-palette-red-400: #e8604c;
+  --ui-palette-purple-600: #5444b8;
+
+  /* Color */
+  --ui-color-bg: var(--ui-palette-peach);
+  --ui-color-surface: var(--ui-palette-cream-200);
+  --ui-color-surface-raised: var(--ui-palette-cream-100);
+  --ui-color-surface-sunken: var(--ui-palette-paper);
+  --ui-color-surface-hover: var(--ui-palette-cream-50);
+  --ui-color-text: var(--ui-palette-ink);
+  --ui-color-text-muted: var(--ui-palette-ink-muted);
+  --ui-color-border: var(--ui-palette-ink);
+  --ui-color-accent: var(--ui-palette-orange-500);
+  --ui-color-accent-hover: var(--ui-palette-orange-400);
+  --ui-color-accent-text: var(--ui-palette-ink);
+  --ui-color-danger: var(--ui-palette-red-400);
+  --ui-color-danger-hover: var(--ui-palette-red-300);
+  --ui-color-danger-text: var(--ui-palette-ink);
+  --ui-color-focus: var(--ui-palette-purple-600);
+  --ui-color-highlight: var(--ui-palette-orange-500);
+  --ui-color-highlight-text: var(--ui-palette-ink);
+  --ui-color-overlay: rgb(29 27 26 / 0.25);
+  --ui-color-titlebar: var(--ui-palette-orange-500);
+  --ui-color-titlebar-text: var(--ui-palette-ink);
+  --ui-color-tooltip: var(--ui-palette-ink);
+  --ui-color-tooltip-text: var(--ui-palette-cream-100);
+  --ui-color-track: var(--ui-palette-paper);
+
+  /* Shape */
+  --ui-border-width: 2px;
+  --ui-radius: 6px;
+  --ui-radius-sm: 4px;
+  --ui-shadow: 4px 4px 0 0 var(--ui-color-border);
+  --ui-shadow-sm: 3px 3px 0 0 var(--ui-color-border);
+  --ui-shadow-pressed: 1px 1px 0 0 var(--ui-color-border);
+  --ui-press-offset: 2px;
+
+  /* Type */
+  --ui-font-body: "Space Mono", ui-monospace, monospace;
+  --ui-font-heading: "Space Mono", ui-monospace, monospace;
+  --ui-font-weight-bold: 700;
+
+  /* Motion */
+  --ui-duration: 60ms;
+}

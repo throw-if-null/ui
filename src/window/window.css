@@ -1,0 +1,11 @@
+.ui-window {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ui-window-body {
+  flex: 1;
+  min-height: 0;
+  padding: var(--ui-space-4);
+}

@@ -1,0 +1,39 @@
+.ui-alert-dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: var(--ui-z-overlay);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-4);
+  width: min(26rem, calc(100vw - 2 * var(--ui-space-4)));
+  max-height: calc(100dvh - 2 * var(--ui-space-4));
+  overflow: auto;
+  padding: var(--ui-space-4);
+  translate: -50% -50%;
+  transition:
+    opacity var(--ui-duration),
+    scale var(--ui-duration);
+}
+
+.ui-alert-dialog[data-starting-style],
+.ui-alert-dialog[data-ending-style] {
+  opacity: 0;
+  scale: 0.96;
+}
+
+.ui-alert-dialog-header {
+  margin: calc(-1 * var(--ui-space-4)) calc(-1 * var(--ui-space-4)) 0;
+}
+
+.ui-alert-dialog-description {
+  margin: 0;
+  color: var(--ui-color-text-muted);
+}
+
+.ui-alert-dialog-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--ui-space-2);
+}
