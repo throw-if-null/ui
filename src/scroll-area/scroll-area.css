@@ -1,0 +1,39 @@
+.ui-scroll-area {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ui-scroll-area-viewport {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  overscroll-behavior: contain;
+  outline: none;
+}
+
+.ui-scroll-area-viewport:focus-visible {
+  outline: 2px solid var(--ui-color-focus);
+  outline-offset: -2px;
+}
+
+.ui-scroll-area-scrollbar {
+  display: flex;
+  width: 0.625rem;
+  padding: 2px;
+  opacity: 0;
+  touch-action: none;
+  user-select: none;
+  transition: opacity var(--ui-duration);
+}
+
+.ui-scroll-area-scrollbar[data-hovering],
+.ui-scroll-area-scrollbar[data-scrolling] {
+  opacity: 1;
+}
+
+.ui-scroll-area-thumb {
+  width: 100%;
+  border-radius: var(--ui-radius-sm);
+  background-color: var(--ui-color-border);
+}

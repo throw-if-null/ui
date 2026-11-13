@@ -1,0 +1,25 @@
+.ui-tooltip-positioner {
+  z-index: var(--ui-z-tooltip);
+}
+
+.ui-tooltip {
+  max-width: 20rem;
+  padding: var(--ui-space-1) var(--ui-space-2);
+  border: var(--ui-border-width) solid var(--ui-color-border);
+  border-radius: var(--ui-radius-sm);
+  background-color: var(--ui-color-tooltip);
+  color: var(--ui-color-tooltip-text);
+  font-family: var(--ui-font-body);
+  font-size: var(--ui-font-size-xs);
+  line-height: 1.4;
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity var(--ui-duration),
+    scale var(--ui-duration);
+}
+
+.ui-tooltip[data-starting-style],
+.ui-tooltip[data-ending-style] {
+  opacity: 0;
+  scale: 0.96;
+}

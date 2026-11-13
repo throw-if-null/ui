@@ -1,0 +1,56 @@
+/*
+ * Window chrome: the frame, title bar and overlay that Window, Dialog, AlertDialog, Sheet and the
+ * dropdown menu share, so every window-like surface looks the same in every theme.
+ */
+.ui-chrome {
+  box-sizing: border-box;
+  border: var(--ui-border-width) solid var(--ui-color-border);
+  border-radius: var(--ui-radius);
+  background-color: var(--ui-color-surface);
+  color: var(--ui-color-text);
+  box-shadow: var(--ui-shadow);
+  font-family: var(--ui-font-body);
+  font-size: var(--ui-font-size-sm);
+  line-height: var(--ui-line-height);
+}
+
+.ui-chrome-titlebar {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  min-height: calc(var(--ui-control-height-sm) + 2 * var(--ui-space-1));
+  padding: var(--ui-space-1) var(--ui-space-3);
+  border-bottom: var(--ui-border-width) solid var(--ui-color-border);
+  background-color: var(--ui-color-titlebar);
+  color: var(--ui-color-titlebar-text);
+}
+
+.ui-chrome-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--ui-font-heading);
+  font-size: var(--ui-font-size-sm);
+  font-weight: var(--ui-font-weight-bold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Text inside a title bar takes the title bar's color: a muted color fails contrast on it. */
+.ui-chrome-titlebar * {
+  color: inherit;
+}
+
+.ui-chrome-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ui-z-overlay);
+  background-color: var(--ui-color-overlay);
+  transition: opacity var(--ui-duration);
+}
+
+.ui-chrome-backdrop[data-starting-style],
+.ui-chrome-backdrop[data-ending-style] {
+  opacity: 0;
+}

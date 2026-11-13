@@ -1,0 +1,100 @@
+.ui-button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ui-space-2);
+  height: var(--ui-control-height);
+  padding: 0 var(--ui-space-3);
+  border: var(--ui-border-width) solid var(--ui-color-border);
+  border-radius: var(--ui-radius-sm);
+  background-color: var(--ui-color-surface-raised);
+  color: var(--ui-color-text);
+  box-shadow: var(--ui-shadow-sm);
+  font-family: var(--ui-font-heading);
+  font-size: var(--ui-font-size-sm);
+  font-weight: var(--ui-font-weight-bold);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--ui-duration),
+    box-shadow var(--ui-duration),
+    translate var(--ui-duration);
+}
+
+.ui-button:hover {
+  background-color: var(--ui-color-surface-hover);
+}
+
+.ui-button:active:not([data-disabled]) {
+  translate: var(--ui-press-offset) var(--ui-press-offset);
+  box-shadow: var(--ui-shadow-pressed);
+}
+
+.ui-button:focus-visible {
+  outline: 2px solid var(--ui-color-focus);
+  outline-offset: 2px;
+}
+
+.ui-button[data-disabled] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.ui-button svg {
+  flex-shrink: 0;
+  width: var(--ui-icon-size);
+  height: var(--ui-icon-size);
+}
+
+.ui-button[data-variant="primary"] {
+  background-color: var(--ui-color-accent);
+  color: var(--ui-color-accent-text);
+}
+
+.ui-button[data-variant="primary"]:hover {
+  background-color: var(--ui-color-accent-hover);
+}
+
+.ui-button[data-variant="danger"] {
+  background-color: var(--ui-color-danger);
+  color: var(--ui-color-danger-text);
+}
+
+.ui-button[data-variant="danger"]:hover {
+  background-color: var(--ui-color-danger-hover);
+}
+
+.ui-button[data-variant="ghost"] {
+  border-color: transparent;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.ui-button[data-variant="ghost"]:hover {
+  background-color: var(--ui-color-surface-hover);
+}
+
+.ui-button[data-variant="ghost"]:active:not([data-disabled]) {
+  translate: none;
+  box-shadow: none;
+}
+
+.ui-button[data-size="sm"] {
+  height: var(--ui-control-height-sm);
+  padding: 0 var(--ui-space-2);
+  font-size: var(--ui-font-size-xs);
+}
+
+.ui-button[data-size="icon"] {
+  width: var(--ui-control-height);
+  padding: 0;
+}
+
+.ui-button[data-size="icon-sm"] {
+  width: var(--ui-control-height-sm);
+  height: var(--ui-control-height-sm);
+  padding: 0;
+}

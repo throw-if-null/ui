@@ -1,0 +1,90 @@
+/*
+ * Design tokens. Components read only the semantic tokens below the palette, never a palette
+ * value, so a theme or a dark variant changes semantic values and nothing else.
+ * These values are the default theme. A theme overrides them under [data-theme="<name>"].
+ * [data-theme="default"] restores them inside a subtree that has another theme.
+ */
+:root,
+[data-theme="default"] {
+  /* Palette */
+  --ui-palette-white: #ffffff;
+  --ui-palette-gray-100: #f4f4f5;
+  --ui-palette-gray-200: #e4e4e7;
+  --ui-palette-gray-300: #d4d4d8;
+  --ui-palette-gray-600: #52525b;
+  --ui-palette-gray-900: #18181b;
+  --ui-palette-blue-600: #2563eb;
+  --ui-palette-red-600: #dc2626;
+  --ui-palette-red-700: #b91c1c;
+
+  /* Color */
+  --ui-color-bg: var(--ui-palette-white);
+  --ui-color-surface: var(--ui-palette-white);
+  --ui-color-surface-raised: var(--ui-palette-white);
+  --ui-color-surface-sunken: var(--ui-palette-white);
+  --ui-color-surface-hover: var(--ui-palette-gray-100);
+  --ui-color-text: var(--ui-palette-gray-900);
+  --ui-color-text-muted: var(--ui-palette-gray-600);
+  --ui-color-border: var(--ui-palette-gray-300);
+  --ui-color-accent: var(--ui-palette-gray-900);
+  --ui-color-accent-hover: var(--ui-palette-gray-600);
+  --ui-color-accent-text: var(--ui-palette-white);
+  --ui-color-danger: var(--ui-palette-red-600);
+  --ui-color-danger-hover: var(--ui-palette-red-700);
+  --ui-color-danger-text: var(--ui-palette-white);
+  --ui-color-focus: var(--ui-palette-blue-600);
+  --ui-color-highlight: var(--ui-palette-gray-100);
+  --ui-color-highlight-text: var(--ui-palette-gray-900);
+  --ui-color-overlay: rgb(0 0 0 / 0.2);
+  --ui-color-titlebar: var(--ui-palette-white);
+  --ui-color-titlebar-text: var(--ui-palette-gray-900);
+  --ui-color-tooltip: var(--ui-palette-gray-900);
+  --ui-color-tooltip-text: var(--ui-palette-white);
+  --ui-color-track: var(--ui-palette-gray-200);
+
+  /* Shape */
+  --ui-border-width: 1px;
+  --ui-radius: 8px;
+  --ui-radius-sm: 6px;
+  --ui-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+  --ui-shadow-sm: none;
+  --ui-shadow-pressed: none;
+  --ui-press-offset: 0px;
+
+  /* Type */
+  --ui-font-body: system-ui, sans-serif;
+  --ui-font-heading: var(--ui-font-body);
+  --ui-font-size-xs: 0.75rem;
+  --ui-font-size-sm: 0.875rem;
+  --ui-font-size-md: 1rem;
+  --ui-font-weight-bold: 600;
+  --ui-line-height: 1.5;
+
+  /* Space */
+  --ui-space-1: 0.25rem;
+  --ui-space-2: 0.5rem;
+  --ui-space-3: 0.75rem;
+  --ui-space-4: 1rem;
+  --ui-space-5: 1.5rem;
+  --ui-space-6: 2rem;
+
+  /* Size */
+  --ui-control-height: 2rem;
+  --ui-control-height-sm: 1.75rem;
+  --ui-icon-size: 1rem;
+
+  /* Motion */
+  --ui-duration: 120ms;
+
+  /* Stacking */
+  --ui-z-overlay: 50;
+  --ui-z-popover: 60;
+  --ui-z-tooltip: 70;
+}
+
+:where(:root) {
+  color: var(--ui-color-text);
+  background-color: var(--ui-color-bg);
+  font-family: var(--ui-font-body);
+  line-height: var(--ui-line-height);
+}

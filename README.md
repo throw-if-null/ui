@@ -1,2 +1,126 @@
-# ui
-Design system: tokens, themes and React components
+# @throw-if-null/ui
+
+Design tokens, themes and React components for throw-if-null projects. Components are built on
+[Base UI](https://base-ui.com), which provides behavior and accessibility. This package provides the
+look.
+
+The first theme is `retro`: peach and cream surfaces, orange title bars, ink outlines, hard offset
+shadows and Space Mono type. It is light only.
+
+## Install
+
+The package is private and published to GitHub Packages.
+
+1. Add an `.npmrc` to the consuming project:
+
+   ```ini
+   @throw-if-null:registry=https://npm.pkg.github.com
+   //npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
+   ```
+
+2. Set `NODE_AUTH_TOKEN` to a token with the `read:packages` scope:
+   - Locally, with the GitHub CLI: `export NODE_AUTH_TOKEN=$(gh auth token)`. If the token lacks the
+     scope, run `gh auth refresh -s read:packages` first.
+   - In a CI or build service: a classic personal access token with only `read:packages`. GitHub
+     Packages does not accept fine-grained tokens for npm.
+
+3. Install the package. It needs `react` and `react-dom` 19 as peer dependencies.
+
+   ```bash
+   npm install @throw-if-null/ui
+   ```
+
+## Use
+
+Import the stylesheet once, and set the theme on `<html>`:
+
+```tsx
+import '@throw-if-null/ui/styles.css'
+import { Button } from '@throw-if-null/ui'
+```
+
+```html
+<html data-theme="retro">
+```
+
+- The theme goes on `<html>` because dialogs, menus, sheets and tooltips render in a portal under
+  `<body>`. On an inner element, those overlays would not get the theme.
+- Without `data-theme`, the default theme applies. `data-theme="default"` restores the default
+  theme inside a subtree.
+- Importing the JS loads no CSS. Only the explicit `styles.css` import does.
+
+### Cascade layers and Tailwind
+
+All package CSS is in the cascade layer `ui`. Unlayered CSS in the consuming project overrides it.
+A project that also uses layers must declare `ui` before the layer that should win. With Tailwind
+v4, put this first in the main stylesheet so that utility classes override component styles:
+
+```css
+@layer theme, base, ui, components, utilities;
+@import "tailwindcss";
+@import "@throw-if-null/ui/styles.css";
+```
+
+## Tokens and themes
+
+Tokens are CSS custom properties with the `--ui-` prefix, in two layers:
+
+- **Palette** (`--ui-palette-*`): raw values. Each theme defines its own palette.
+- **Semantic** (`--ui-color-*`, `--ui-border-width`, `--ui-radius*`, `--ui-shadow*`, `--ui-font-*`,
+  `--ui-space-*`, `--ui-control-height*`, `--ui-icon-size`, `--ui-duration`, `--ui-z-*`): what
+  components read. Components never read a palette value.
+
+A theme is a set of semantic overrides under `[data-theme="<name>"]`. A consuming project can
+adjust a theme by overriding semantic tokens in its own CSS. Storybook's "Foundations/Tokens" page
+lists the tokens.
+
+## Components
+
+| Component | Notes |
+|---|---|
+| `Button` | Variants `primary`, `secondary` (default), `ghost`, `danger`. Sizes `sm`, `md` (default), `icon`, `icon-sm`. |
+| `Input`, `InputGroup` | `Input`'s `ref` reaches the native `<input>`. `InputGroup` adds a decorative leading icon. |
+| `Textarea`, `Label`, `Separator`, `Badge` | |
+| `Window` | A panel with a title bar, in the page flow. `onClose` adds a close button. |
+| `Dialog*` | Modal window. `DialogHeader` is the title bar and holds `DialogTitle`. Put `DialogDescription` in the body. |
+| `AlertDialog*` | Modal confirmation without a close button. `AlertDialogAction` and `AlertDialogCancel` close it. |
+| `Sheet*` | Modal panel on the `left` or `right` edge. `SheetHeader` is the title bar. |
+| `DropdownMenu*` | `DropdownMenuRadioItem` closes the menu when selected. |
+| `Tooltip*` | `TooltipTrigger` requires a `render` element, so it never nests a button in a button. |
+| `ScrollArea`, `Slider` | `Slider`'s `thumbLabel` names its thumbs for assistive technology. |
+
+Every component accepts `className`. Base UI components also accept a function of their state.
+Storybook shows each component and its states.
+
+## Contract
+
+- The public API is the exports of `src/index.ts`, `@throw-if-null/ui/styles.css`, the semantic token
+  names, and the `data-theme` values. Palette token names and `ui-*` class names are internal and
+  may change in any release.
+- Versions follow semver.
+- The package raises no errors of its own and does not declare an error model. Base UI's behavior,
+  including its errors, passes through unchanged.
+- Trust: the package trusts its caller's props. It renders React nodes, never strings as HTML. It
+  makes no network requests, reads no environment or storage, and keeps no module-level state.
+
+## Development
+
+```bash
+npm ci
+npx playwright install chromium   # browser for the story tests
+npm run storybook                 # http://localhost:6006
+npm test                          # every story as a browser test, with accessibility checks
+npm run lint
+npm run typecheck
+npm run build                     # dist/index.js, dist/index.d.ts, dist/styles.css, dist/fonts/
+```
+
+### Release
+
+1. Add a changeset to each PR that changes the public contract or the styles: `npx changeset`.
+2. After the PR is merged, the Release workflow opens or updates the "Version packages" PR.
+3. Merging that PR publishes the new version to GitHub Packages.
+
+The Release workflow opens PRs with `GITHUB_TOKEN`. The repository setting "Allow GitHub Actions to
+create and approve pull requests" must be on. GitHub does not run workflows on PRs that
+`GITHUB_TOKEN` opens, so CI does not run on the "Version packages" PR.
