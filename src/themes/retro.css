@@ -1,62 +1,71 @@
 @import "@fontsource/space-mono/400.css";
 @import "@fontsource/space-mono/700.css";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/600.css";
 
 /*
- * Retro desktop: peach background, cream windows with orange title bars, ink outlines and hard
- * offset shadows, monospace type. Light only.
- * Text colors are chosen for WCAG AA contrast (4.5:1) on every surface they are used on.
+ * Retro desktop: grey-green windows with teal title bars, dark slate outlines and hard offset
+ * shadows, orange accents. Space Mono for titles, labels and buttons; IBM Plex Sans for body text.
+ * Light only. Text colors meet WCAG AA contrast (4.5:1) on every surface they are used on; the
+ * colors were chosen to sit calmly next to a map.
  */
 [data-theme="retro"] {
   /* Palette */
-  --ui-palette-ink: #1d1b1a;
-  --ui-palette-ink-muted: #4a3a30;
-  --ui-palette-peach: #d9a88b;
-  --ui-palette-cream-100: #fbe6d1;
-  --ui-palette-cream-200: #f3d2b4;
-  --ui-palette-cream-50: #fff1e3;
-  --ui-palette-paper: #fffaf3;
-  --ui-palette-orange-500: #f07d12;
-  --ui-palette-orange-400: #f59a45;
-  --ui-palette-red-300: #ec7360;
-  --ui-palette-red-400: #e8604c;
+  --ui-palette-ink: #2f3437;
+  --ui-palette-ink-muted: #5a6468;
+  --ui-palette-outline: #3f474a;
+  --ui-palette-white: #ffffff;
+  --ui-palette-paper: #f7f7f2;
+  --ui-palette-mist-100: #f7f8f6;
+  --ui-palette-mist-200: #eef1ee;
+  --ui-palette-mist-300: #e2e8e4;
+  --ui-palette-mist-400: #dde3df;
+  --ui-palette-teal-100: #cfe3de;
+  --ui-palette-teal-700: #2f7a75;
+  --ui-palette-orange-300: #f0a668;
+  --ui-palette-orange-400: #eb9550;
+  --ui-palette-red-200: #eea08c;
+  --ui-palette-red-300: #e9967f;
   --ui-palette-purple-600: #5444b8;
 
   /* Color */
-  --ui-color-bg: var(--ui-palette-peach);
-  --ui-color-surface: var(--ui-palette-cream-200);
-  --ui-color-surface-raised: var(--ui-palette-cream-100);
-  --ui-color-surface-sunken: var(--ui-palette-paper);
-  --ui-color-surface-hover: var(--ui-palette-cream-50);
+  --ui-color-bg: var(--ui-palette-mist-400);
+  --ui-color-surface: var(--ui-palette-mist-200);
+  --ui-color-surface-raised: var(--ui-palette-mist-100);
+  --ui-color-surface-sunken: var(--ui-palette-white);
+  --ui-color-surface-hover: var(--ui-palette-mist-300);
   --ui-color-text: var(--ui-palette-ink);
   --ui-color-text-muted: var(--ui-palette-ink-muted);
-  --ui-color-border: var(--ui-palette-ink);
-  --ui-color-accent: var(--ui-palette-orange-500);
-  --ui-color-accent-hover: var(--ui-palette-orange-400);
+  --ui-color-border: var(--ui-palette-outline);
+  --ui-color-accent: var(--ui-palette-orange-400);
+  --ui-color-accent-hover: var(--ui-palette-orange-300);
   --ui-color-accent-text: var(--ui-palette-ink);
-  --ui-color-danger: var(--ui-palette-red-400);
-  --ui-color-danger-hover: var(--ui-palette-red-300);
+  --ui-color-danger: var(--ui-palette-red-300);
+  --ui-color-danger-hover: var(--ui-palette-red-200);
   --ui-color-danger-text: var(--ui-palette-ink);
   --ui-color-focus: var(--ui-palette-purple-600);
-  --ui-color-highlight: var(--ui-palette-orange-500);
+  --ui-color-highlight: var(--ui-palette-teal-100);
   --ui-color-highlight-text: var(--ui-palette-ink);
-  --ui-color-overlay: rgb(29 27 26 / 0.25);
-  --ui-color-titlebar: var(--ui-palette-orange-500);
-  --ui-color-titlebar-text: var(--ui-palette-ink);
+  --ui-color-overlay: rgb(47 52 55 / 0.25);
+  --ui-color-titlebar: var(--ui-palette-teal-700);
+  --ui-color-titlebar-text: var(--ui-palette-paper);
+  --ui-color-titlebar-hover: rgb(0 0 0 / 0.15);
+  --ui-color-titlebar-focus: var(--ui-palette-paper);
   --ui-color-tooltip: var(--ui-palette-ink);
-  --ui-color-tooltip-text: var(--ui-palette-cream-100);
-  --ui-color-track: var(--ui-palette-paper);
+  --ui-color-tooltip-text: var(--ui-palette-mist-100);
+  --ui-color-track: var(--ui-palette-white);
 
   /* Shape */
   --ui-border-width: 2px;
   --ui-radius: 6px;
   --ui-radius-sm: 4px;
-  --ui-shadow: 4px 4px 0 0 var(--ui-color-border);
-  --ui-shadow-sm: 3px 3px 0 0 var(--ui-color-border);
+  --ui-shadow: 3px 3px 0 0 var(--ui-color-border);
+  --ui-shadow-sm: 2px 2px 0 0 var(--ui-color-border);
   --ui-shadow-pressed: 1px 1px 0 0 var(--ui-color-border);
-  --ui-press-offset: 2px;
+  --ui-press-offset: 1px;
 
   /* Type */
-  --ui-font-body: "Space Mono", ui-monospace, monospace;
+  --ui-font-body: "IBM Plex Sans", system-ui, sans-serif;
   --ui-font-heading: "Space Mono", ui-monospace, monospace;
   --ui-font-weight-bold: 700;
 

@@ -4,8 +4,9 @@ Design tokens, themes and React components for throw-if-null projects. Component
 [Base UI](https://base-ui.com), which provides behavior and accessibility. This package provides the
 look.
 
-The first theme is `retro`: peach and cream surfaces, orange title bars, ink outlines, hard offset
-shadows and Space Mono type. It is light only.
+The first theme is `retro`: grey-green windows with teal title bars, dark slate outlines, hard
+offset shadows and orange accents. It uses Space Mono for titles, labels and buttons, and IBM Plex
+Sans for body text. It is light only.
 
 ## Install
 
@@ -88,6 +89,8 @@ lists the tokens.
 | `DropdownMenu*` | `DropdownMenuRadioItem` closes the menu when selected. |
 | `Tooltip*` | `TooltipTrigger` requires a `render` element, so it never nests a button in a button. |
 | `ScrollArea`, `Slider` | `Slider`'s `thumbLabel` names its thumbs for assistive technology. |
+| `Select*` | Single-choice select. Pass `items` (value → label) so `SelectValue` shows the label. The list opens below the trigger. |
+| `Toggle`, `ToggleGroup` | `Toggle` is a button with a pressed state (`aria-pressed`). In a `ToggleGroup`, at most one toggle is pressed unless `multiple` is set. |
 
 Every component accepts `className`. Base UI components also accept a function of their state.
 Storybook shows each component and its states.

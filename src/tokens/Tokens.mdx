@@ -14,6 +14,9 @@ A theme is a set of semantic overrides under `[data-theme="<name>"]`. Set the at
 dialogs, menus and tooltips render in a portal under `<body>`, outside any inner element.
 `[data-theme="default"]` restores the default theme inside a subtree.
 
+Inside a title bar, `--ui-color-surface-hover` and `--ui-color-focus` take the title bar's hover
+and focus values, so controls stay visible on it.
+
 Use the toolbar's **Theme** switch to compare themes.
 
 ## Colors
@@ -44,8 +47,13 @@ Use the toolbar's **Theme** switch to compare themes.
   />
   <ColorItem
     title="Title bar"
-    subtitle="--ui-color-titlebar, -titlebar-text"
-    colors={{ titlebar: 'var(--ui-color-titlebar)', text: 'var(--ui-color-titlebar-text)' }}
+    subtitle="--ui-color-titlebar, -titlebar-text, -titlebar-hover, -titlebar-focus"
+    colors={{
+      titlebar: 'var(--ui-color-titlebar)',
+      text: 'var(--ui-color-titlebar-text)',
+      hover: 'var(--ui-color-titlebar-hover)',
+      focus: 'var(--ui-color-titlebar-focus)',
+    }}
   />
   <ColorItem
     title="Highlight"

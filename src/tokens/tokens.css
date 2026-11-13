@@ -38,6 +38,8 @@
   --ui-color-overlay: rgb(0 0 0 / 0.2);
   --ui-color-titlebar: var(--ui-palette-white);
   --ui-color-titlebar-text: var(--ui-palette-gray-900);
+  --ui-color-titlebar-hover: var(--ui-palette-gray-100);
+  --ui-color-titlebar-focus: var(--ui-palette-blue-600);
   --ui-color-tooltip: var(--ui-palette-gray-900);
   --ui-color-tooltip-text: var(--ui-palette-white);
   --ui-color-track: var(--ui-palette-gray-200);
