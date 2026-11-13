@@ -48,6 +48,7 @@
   "devDependencies": {
     "@changesets/cli": "^3.0.3",
     "@eslint/js": "^10.0.1",
+    "@fontsource/ibm-plex-sans": "^5.3.0",
     "@fontsource/space-mono": "^5.3.0",
     "@storybook/addon-a11y": "^10.6.7",
     "@storybook/addon-docs": "^10.6.7",

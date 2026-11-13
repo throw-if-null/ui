@@ -7,14 +7,16 @@ export default defineConfig({
   base: './',
   plugins: [
     {
-      name: 'space-mono-license',
+      name: 'font-licenses',
       // The SIL Open Font License requires its text to ship with redistributed font files.
       generateBundle() {
-        this.emitFile({
-          type: 'asset',
-          fileName: 'fonts/space-mono-LICENSE.txt',
-          source: readFileSync(new URL('./node_modules/@fontsource/space-mono/LICENSE', import.meta.url), 'utf8'),
-        })
+        for (const font of ['space-mono', 'ibm-plex-sans']) {
+          this.emitFile({
+            type: 'asset',
+            fileName: `fonts/${font}-LICENSE.txt`,
+            source: readFileSync(new URL(`./node_modules/@fontsource/${font}/LICENSE`, import.meta.url), 'utf8'),
+          })
+        }
       },
     },
   ],

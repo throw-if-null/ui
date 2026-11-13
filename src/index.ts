@@ -44,6 +44,13 @@ export type { LabelProps } from './label/Label'
 export { ScrollArea } from './scroll-area/ScrollArea'
 export type { ScrollAreaProps } from './scroll-area/ScrollArea'
 
+export {
+  Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue,
+} from './select/Select'
+export type {
+  SelectContentProps, SelectItemProps, SelectProps, SelectSeparatorProps, SelectTriggerProps, SelectValueProps,
+} from './select/Select'
+
 export { Separator } from './separator/Separator'
 export type { SeparatorProps } from './separator/Separator'
 
@@ -60,6 +67,12 @@ export type { SliderProps } from './slider/Slider'
 
 export { Textarea } from './textarea/Textarea'
 export type { TextareaProps } from './textarea/Textarea'
+
+export { Toggle } from './toggle/Toggle'
+export type { ToggleProps } from './toggle/Toggle'
+
+export { ToggleGroup } from './toggle-group/ToggleGroup'
+export type { ToggleGroupProps } from './toggle-group/ToggleGroup'
 
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tooltip/Tooltip'
 export type { TooltipContentProps, TooltipProps, TooltipProviderProps, TooltipTriggerProps } from './tooltip/Tooltip'
