@@ -1,0 +1,19 @@
+.ui-text {
+  margin: 0;
+  color: var(--ui-color-text);
+  font-family: var(--ui-font-body);
+  font-size: var(--ui-font-size-sm);
+  line-height: var(--ui-line-height);
+}
+
+.ui-text[data-size="xs"] {
+  font-size: var(--ui-font-size-xs);
+}
+
+.ui-text[data-size="md"] {
+  font-size: var(--ui-font-size-md);
+}
+
+.ui-text[data-tone="muted"] {
+  color: var(--ui-color-text-muted);
+}

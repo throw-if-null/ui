@@ -82,6 +82,8 @@ lists the tokens.
 | `Button` | Variants `primary`, `secondary` (default), `ghost`, `danger`. Sizes `sm`, `md` (default), `icon`, `icon-sm`. |
 | `Input`, `InputGroup` | `Input`'s `ref` reaches the native `<input>`. `InputGroup` adds a decorative leading icon. |
 | `Textarea`, `Label`, `Separator`, `Badge` | |
+| `Text` | Body text without margins. `size` `xs` / `sm` (default) / `md`; `tone` `default` / `muted`; `as` `p` (default) / `span` / `div`. |
+| `Overline` | Small uppercase label above a section or a value, in the heading font. `as` can be a heading level when it titles a section. |
 | `Window` | A panel with a title bar, in the page flow. `onClose` adds a close button. |
 | `Dialog*` | Modal window. `DialogHeader` is the title bar and holds `DialogTitle`. Put `DialogDescription` in the body. |
 | `AlertDialog*` | Modal confirmation without a close button. `AlertDialogAction` and `AlertDialogCancel` close it. |

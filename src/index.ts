@@ -41,6 +41,9 @@ export type { InputGroupProps } from './input/InputGroup'
 export { Label } from './label/Label'
 export type { LabelProps } from './label/Label'
 
+export { Overline } from './overline/Overline'
+export type { OverlineProps } from './overline/Overline'
+
 export { ScrollArea } from './scroll-area/ScrollArea'
 export type { ScrollAreaProps } from './scroll-area/ScrollArea'
 
@@ -64,6 +67,9 @@ export type {
 
 export { Slider } from './slider/Slider'
 export type { SliderProps } from './slider/Slider'
+
+export { Text } from './text/Text'
+export type { TextProps, TextSize, TextTone } from './text/Text'
 
 export { Textarea } from './textarea/Textarea'
 export type { TextareaProps } from './textarea/Textarea'
