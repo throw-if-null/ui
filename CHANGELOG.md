@@ -1,5 +1,15 @@
 # @throw-if-null/ui
 
+## 0.5.0
+
+### Minor Changes
+
+- 53be773: Add `DockedPanel`, a non-modal panel attached to the left or right edge of its parent. It has a title bar with an optional close button, takes the parent's height, and scrolls its body. Escape inside the panel closes it.
+
+### Patch Changes
+
+- 53be773: Close buttons and other ghost buttons on a title bar take the title bar's text color. The close buttons of `Dialog` and `Sheet` also take its hover and focus colors. Before, they used the page text color, which fails contrast on the retro title bars.
+
 ## 0.4.0
 
 ### Minor Changes
