@@ -4,7 +4,19 @@
   height: 100%;
   overflow: hidden;
   border-radius: 0;
+  background-color: var(--ui-color-surface-raised);
   box-shadow: none;
+}
+
+/* The height of a title bar. The title starts at the content's left edge. */
+.ui-docked-panel-header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--ui-space-2);
+  min-height: calc(var(--ui-control-height-sm) + 2 * var(--ui-space-1));
+  padding: var(--ui-space-1) var(--ui-space-2) var(--ui-space-1) var(--ui-space-4);
+  border-bottom: var(--ui-border-width) solid var(--ui-color-border);
 }
 
 /* The outline is on the inner edge only: the parent's edge is on the other side. */

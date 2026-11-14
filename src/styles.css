@@ -27,5 +27,6 @@
 @import "./textarea/textarea.css" layer(ui);
 @import "./toggle/toggle.css" layer(ui);
 @import "./toggle-group/toggle-group.css" layer(ui);
+@import "./toolbar/toolbar.css" layer(ui);
 @import "./tooltip/tooltip.css" layer(ui);
 @import "./window/window.css" layer(ui);
