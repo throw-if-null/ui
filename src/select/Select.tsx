@@ -5,7 +5,10 @@ import { withBaseClass } from '../class-name/withBaseClass'
 type PositionerProps = ComponentProps<typeof BaseSelect.Positioner>
 
 export type SelectProps<Value> = BaseSelect.Root.Props<Value>
-export type SelectTriggerProps = ComponentProps<typeof BaseSelect.Trigger>
+export interface SelectTriggerProps extends ComponentProps<typeof BaseSelect.Trigger> {
+  /** Default: `true`. `false` hides the chevron, for a trigger whose content already shows its value, such as a color swatch. */
+  showIcon?: boolean
+}
 export type SelectValueProps = ComponentProps<typeof BaseSelect.Value>
 export type SelectItemProps = ComponentProps<typeof BaseSelect.Item>
 export type SelectSeparatorProps = ComponentProps<typeof BaseSelect.Separator>
@@ -23,15 +26,17 @@ export function Select<Value>(props: SelectProps<Value>) {
 }
 
 /** The button that opens the list. Put a `SelectValue` inside it; the chevron is added after it. */
-export function SelectTrigger({ className, children, ...props }: SelectTriggerProps) {
+export function SelectTrigger({ showIcon = true, className, children, ...props }: SelectTriggerProps) {
   return (
     <BaseSelect.Trigger className={withBaseClass('ui-select-trigger', className)} {...props}>
       {children}
-      <BaseSelect.Icon className="ui-select-icon">
-        <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="M4 6l4 4 4-4" />
-        </svg>
-      </BaseSelect.Icon>
+      {showIcon && (
+        <BaseSelect.Icon className="ui-select-icon">
+          <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M4 6l4 4 4-4" />
+          </svg>
+        </BaseSelect.Icon>
+      )}
     </BaseSelect.Trigger>
   )
 }

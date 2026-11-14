@@ -41,11 +41,8 @@
   white-space: nowrap;
 }
 
-/* Text inside a title bar takes the title bar's color: a muted color fails contrast on it. Ghost
-   buttons have no surface of their own, so they take it too. Their selector needs the higher
-   specificity: the button's own color rule comes later in the stylesheet. */
-.ui-chrome-titlebar *,
-.ui-chrome-titlebar .ui-button[data-variant="ghost"] {
+/* Text inside a title bar takes the title bar's color: a muted color fails contrast on it. */
+.ui-chrome-titlebar * {
   color: inherit;
 }
 

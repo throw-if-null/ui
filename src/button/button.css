@@ -73,6 +73,13 @@
   box-shadow: none;
 }
 
+/* A ghost button has no surface of its own, so it takes the text color of what it sits on, such as a
+   title bar or a colored toolbar. :where() keeps the specificity of .ui-button, so a component's own
+   color rule for a ghost button, such as a close button, still applies. */
+.ui-button:where([data-variant="ghost"]) {
+  color: inherit;
+}
+
 .ui-button[data-variant="ghost"]:hover {
   background-color: var(--ui-color-surface-hover);
 }

@@ -1,0 +1,9 @@
+.ui-toolbar {
+  display: inline-flex;
+  gap: var(--ui-space-1);
+  padding: var(--ui-space-1);
+}
+
+.ui-toolbar[data-orientation="vertical"] {
+  flex-direction: column;
+}

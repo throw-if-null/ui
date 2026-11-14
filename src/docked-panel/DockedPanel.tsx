@@ -20,6 +20,9 @@ export interface DockedPanelProps extends Omit<ComponentProps<'section'>, 'title
 /**
  * A non-modal panel attached to one edge of its parent, in the page flow. It takes its parent's
  * height, and its body scrolls. The consumer sets its width. For a modal panel, use `Sheet`.
+ *
+ * The panel is part of the page, not a window on top of it: its header has the page's colors, at
+ * the height of a title bar, and its background is the raised surface.
  */
 export function DockedPanel({
   title, onClose, closeLabel = 'Close', side = 'left', className, children, onKeyDown, ...props
@@ -41,7 +44,7 @@ export function DockedPanel({
       }}
       {...props}
     >
-      <div className="ui-chrome-titlebar">
+      <div className="ui-docked-panel-header">
         <span id={titleId} className="ui-chrome-title">{title}</span>
         {onClose && (
           <Button variant="ghost" size="icon-sm" aria-label={closeLabel} onClick={onClose}>

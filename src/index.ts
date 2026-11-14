@@ -86,6 +86,9 @@ export type { ToggleProps } from './toggle/Toggle'
 export { ToggleGroup } from './toggle-group/ToggleGroup'
 export type { ToggleGroupProps } from './toggle-group/ToggleGroup'
 
+export { Toolbar, ToolbarButton } from './toolbar/Toolbar'
+export type { ToolbarButtonProps, ToolbarProps } from './toolbar/Toolbar'
+
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tooltip/Tooltip'
 export type { TooltipContentProps, TooltipProps, TooltipProviderProps, TooltipTriggerProps } from './tooltip/Tooltip'
 

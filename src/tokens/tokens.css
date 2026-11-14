@@ -26,6 +26,7 @@
   --ui-color-text: var(--ui-palette-gray-900);
   --ui-color-text-muted: var(--ui-palette-gray-600);
   --ui-color-border: var(--ui-palette-gray-300);
+  --ui-color-divider: var(--ui-palette-gray-200);
   --ui-color-accent: var(--ui-palette-gray-900);
   --ui-color-accent-hover: var(--ui-palette-gray-600);
   --ui-color-accent-text: var(--ui-palette-white);
@@ -60,6 +61,7 @@
   --ui-font-size-sm: 0.875rem;
   --ui-font-size-md: 1rem;
   --ui-font-weight-bold: 600;
+  --ui-font-weight-semibold: 600;
   --ui-line-height: 1.5;
 
   /* Space */

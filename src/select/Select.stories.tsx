@@ -45,3 +45,25 @@ export const SelectsAndShowsLabel: Story = {
     await expect(trigger).toHaveTextContent('United Kingdom')
   },
 }
+
+// A trigger whose content shows the value itself, such as a color swatch, has no chevron.
+export const WithoutChevron: Story = {
+  render: () => (
+    <Select items={{ red: 'Red', blue: 'Blue' }} defaultValue="blue">
+      <SelectTrigger showIcon={false} aria-label="Area color">
+        <span style={{ width: 14, height: 14, background: '#3b82f6', border: '2px solid currentColor' }} />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="red">Red</SelectItem>
+        <SelectItem value="blue">Blue</SelectItem>
+      </SelectContent>
+    </Select>
+  ),
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole('combobox', { name: 'Area color' })
+    await expect(trigger.querySelector('svg')).toBeNull()
+    await userEvent.click(trigger)
+    await userEvent.click(await screen.findByRole('option', { name: 'Red' }))
+    await waitFor(() => expect(screen.queryByRole('listbox')).not.toBeInTheDocument())
+  },
+}

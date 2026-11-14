@@ -94,7 +94,7 @@ lists the tokens, and "Foundations/Palettes" shows every palette in both modes.
 
 | Component | Notes |
 |---|---|
-| `Button` | Variants `primary`, `secondary` (default), `ghost`, `danger`. Sizes `sm`, `md` (default), `icon`, `icon-sm`. |
+| `Button` | Variants `primary`, `secondary` (default), `ghost`, `danger`. `ghost` takes the text color of what it sits on. Sizes `sm`, `md` (default), `icon`, `icon-sm`. |
 | `Input`, `InputGroup` | `Input`'s `ref` reaches the native `<input>`. `InputGroup` adds a decorative leading icon. |
 | `Textarea`, `Label`, `Separator`, `Badge` | |
 | `Text` | Body text without margins. `size` `xs` / `sm` (default) / `md`; `tone` `default` / `muted`; `as` `p` (default) / `span` / `div`. |
@@ -103,11 +103,12 @@ lists the tokens, and "Foundations/Palettes" shows every palette in both modes.
 | `Dialog*` | Modal window. `DialogHeader` is the title bar and holds `DialogTitle`. Put `DialogDescription` in the body. |
 | `AlertDialog*` | Modal confirmation without a close button. `AlertDialogAction` and `AlertDialogCancel` close it. |
 | `Sheet*` | Modal panel on the `left` or `right` edge. `SheetHeader` is the title bar. |
-| `DockedPanel` | Non-modal panel attached to the `left` or `right` edge of its parent, in the page flow. It takes the parent's height, and its body scrolls. `onClose` adds a close button, and Escape inside the panel calls it. |
+| `DockedPanel` | Non-modal panel attached to the `left` or `right` edge of its parent, in the page flow. It takes the parent's height, and its body scrolls. Its header has the page's colors, and its background is the raised surface. `onClose` adds a close button, and Escape inside the panel calls it. |
 | `DropdownMenu*` | `DropdownMenuRadioItem` closes the menu when selected. |
+| `Toolbar`, `ToolbarButton` | Framed row of controls. Arrow keys move focus between them. Pass each control to `ToolbarButton` as `render`, and give the toolbar an `aria-label`. |
 | `Tooltip*` | `TooltipTrigger` requires a `render` element, so it never nests a button in a button. |
 | `ScrollArea`, `Slider` | `Slider`'s `thumbLabel` names its thumbs for assistive technology. |
-| `Select*` | Single-choice select. Pass `items` (value → label) so `SelectValue` shows the label. The list opens below the trigger. |
+| `Select*` | Single-choice select. Pass `items` (value → label) so `SelectValue` shows the label. The list opens below the trigger. `showIcon={false}` on `SelectTrigger` hides the chevron. |
 | `Toggle`, `ToggleGroup` | `Toggle` is a button with a pressed state (`aria-pressed`). In a `ToggleGroup`, at most one toggle is pressed unless `multiple` is set. |
 
 Every component accepts `className`. Base UI components also accept a function of their state.
