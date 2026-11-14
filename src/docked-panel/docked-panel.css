@@ -1,0 +1,45 @@
+.ui-docked-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* The outline is on the inner edge only: the parent's edge is on the other side. */
+.ui-docked-panel[data-side="left"] {
+  border-width: 0 var(--ui-border-width) 0 0;
+  animation: ui-docked-panel-in-left calc(2 * var(--ui-duration)) ease-out;
+}
+
+.ui-docked-panel[data-side="right"] {
+  border-width: 0 0 0 var(--ui-border-width);
+  animation: ui-docked-panel-in-right calc(2 * var(--ui-duration)) ease-out;
+}
+
+@keyframes ui-docked-panel-in-left {
+  from {
+    translate: -100% 0;
+  }
+}
+
+@keyframes ui-docked-panel-in-right {
+  from {
+    translate: 100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-docked-panel[data-side] {
+    animation: none;
+  }
+}
+
+.ui-docked-panel-body {
+  flex: 1;
+}
+
+.ui-docked-panel-content {
+  padding: var(--ui-space-4);
+}

@@ -42,7 +42,11 @@ export const OpensAndCloses: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Open settings' }))
     await screen.findByRole('dialog', { name: 'Settings' })
-    await userEvent.click(screen.getByRole('button', { name: 'Close' }))
+    // The close button sits over the title bar and takes its text color.
+    const close = screen.getByRole('button', { name: 'Close' })
+    await expect(getComputedStyle(close).color).toBe(getComputedStyle(screen.getByRole('heading', { name: 'Settings' })).color)
+
+    await userEvent.click(close)
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   },
 }

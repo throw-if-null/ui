@@ -39,8 +39,11 @@ export const OpensAndCloses: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Open dialog' }))
     const dialog = await screen.findByRole('dialog', { name: 'Login' })
     await expect(dialog).toHaveAccessibleDescription('Enter your name to continue.')
+    // The close button sits over the title bar and takes its text color.
+    const close = screen.getByRole('button', { name: 'Close' })
+    await expect(getComputedStyle(close).color).toBe(getComputedStyle(screen.getByRole('heading', { name: 'Login' })).color)
 
-    await userEvent.click(screen.getByRole('button', { name: 'Close' }))
+    await userEvent.click(close)
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
 
     await userEvent.click(canvas.getByRole('button', { name: 'Open dialog' }))

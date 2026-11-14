@@ -36,10 +36,14 @@
   padding-right: calc(var(--ui-control-height-sm) + 2 * var(--ui-space-2));
 }
 
+/* The close button sits over the title bar but outside it, so it sets the title bar's colors itself. */
 .ui-sheet-close {
   position: absolute;
   top: var(--ui-space-1);
   right: var(--ui-space-2);
+  color: var(--ui-color-titlebar-text);
+  --ui-color-surface-hover: var(--ui-color-titlebar-hover);
+  --ui-color-focus: var(--ui-color-titlebar-focus);
 }
 
 .ui-sheet-description {
