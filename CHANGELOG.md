@@ -1,5 +1,11 @@
 # @throw-if-null/ui
 
+## 0.7.0
+
+### Minor Changes
+
+- 220f447: Add `ToastProvider` and `createToastManager`: toasts in the bottom-right corner, shown as small windows with a close button. `type: 'error'` colors the title bar with the danger color. Add the `--ui-z-toast` token.
+
 ## 0.6.0
 
 ### Minor Changes
