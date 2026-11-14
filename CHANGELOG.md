@@ -1,5 +1,11 @@
 # @throw-if-null/ui
 
+## 0.3.0
+
+### Minor Changes
+
+- ae20527: Add `Text` (body text with `size` and `tone`) and `Overline` (small uppercase label in the heading font).
+
 ## 0.2.0
 
 ### Minor Changes
