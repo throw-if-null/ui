@@ -68,6 +68,9 @@ export type {
 export { Slider } from './slider/Slider'
 export type { SliderProps } from './slider/Slider'
 
+export { retroPalettes } from './themes/palettes'
+export type { ColorMode, RetroPalette } from './themes/palettes'
+
 export { Text } from './text/Text'
 export type { TextProps, TextSize, TextTone } from './text/Text'
 

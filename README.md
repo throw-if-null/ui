@@ -4,9 +4,9 @@ Design tokens, themes and React components for throw-if-null projects. Component
 [Base UI](https://base-ui.com), which provides behavior and accessibility. This package provides the
 look.
 
-The first theme is `retro`: grey-green windows with teal title bars, dark slate outlines, hard
-offset shadows and orange accents. It uses Space Mono for titles, labels and buttons, and IBM Plex
-Sans for body text. It is light only.
+The first theme is `retro`: windows with colored title bars, outlines, hard offset shadows and
+accent colors. It uses Space Mono for titles, labels and buttons, and IBM Plex Sans for body text.
+It has five color palettes, each in a light and a dark mode.
 
 ## Install
 
@@ -48,6 +48,19 @@ import { Button } from '@throw-if-null/ui'
   `<body>`. On an inner element, those overlays would not get the theme.
 - Without `data-theme`, the default theme applies. `data-theme="default"` restores the default
   theme inside a subtree.
+- The retro theme reads two more attributes. Put them on the same element as `data-theme`:
+
+  | Attribute | Values | Default |
+  |---|---|---|
+  | `data-palette` | `teal`, `blue`, `lavender`, `orange`, `brown` | `teal` |
+  | `data-mode` | `light`, `dark` | `light` |
+
+  ```html
+  <html data-theme="retro" data-palette="blue" data-mode="dark">
+  ```
+
+  `retroPalettes` exports the palette values. To follow the operating system's dark setting, set
+  `data-mode` from `matchMedia('(prefers-color-scheme: dark)')`.
 - Importing the JS loads no CSS. Only the explicit `styles.css` import does.
 
 ### Cascade layers and Tailwind
@@ -71,9 +84,11 @@ Tokens are CSS custom properties with the `--ui-` prefix, in two layers:
   `--ui-space-*`, `--ui-control-height*`, `--ui-icon-size`, `--ui-duration`, `--ui-z-*`): what
   components read. Components never read a palette value.
 
-A theme is a set of semantic overrides under `[data-theme="<name>"]`. A consuming project can
+A theme is a set of semantic overrides under `[data-theme="<name>"]`. In the retro theme, a palette
+sets palette values, and a mode maps them to the semantic tokens. In every palette and mode, text
+meets WCAG AA contrast (4.5:1), and outlines and focus rings meet 3:1. A consuming project can
 adjust a theme by overriding semantic tokens in its own CSS. Storybook's "Foundations/Tokens" page
-lists the tokens.
+lists the tokens, and "Foundations/Palettes" shows every palette in both modes.
 
 ## Components
 
@@ -100,7 +115,7 @@ Storybook shows each component and its states.
 ## Contract
 
 - The public API is the exports of `src/index.ts`, `@throw-if-null/ui/styles.css`, the semantic token
-  names, and the `data-theme` values. Palette token names and `ui-*` class names are internal and
+  names, and the `data-theme`, `data-palette` and `data-mode` values. Palette token names and `ui-*` class names are internal and
   may change in any release.
 - Versions follow semver.
 - The package raises no errors of its own and does not declare an error model. Base UI's behavior,
