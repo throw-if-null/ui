@@ -17,7 +17,11 @@ dialogs, menus and tooltips render in a portal under `<body>`, outside any inner
 Inside a title bar, `--ui-color-surface-hover` and `--ui-color-focus` take the title bar's hover
 and focus values, so controls stay visible on it.
 
-Use the toolbar's **Theme** switch to compare themes.
+The retro theme also reads `data-palette` (`teal`, `blue`, `lavender`, `orange`, `brown`) and
+`data-mode` (`light`, `dark`) on the same element as `data-theme`. A palette sets palette values,
+and a mode maps them to the semantic tokens.
+
+Use the toolbar's **Theme**, **Palette** and **Mode** switches to compare them.
 
 ## Colors
 
