@@ -86,6 +86,9 @@ export type { ToggleProps } from './toggle/Toggle'
 export { ToggleGroup } from './toggle-group/ToggleGroup'
 export type { ToggleGroupProps } from './toggle-group/ToggleGroup'
 
+export { ToastProvider, createToastManager } from './toast/Toast'
+export type { ToastManager, ToastProviderProps } from './toast/Toast'
+
 export { Toolbar, ToolbarButton } from './toolbar/Toolbar'
 export type { ToolbarButtonProps, ToolbarProps } from './toolbar/Toolbar'
 

@@ -106,6 +106,7 @@ lists the tokens, and "Foundations/Palettes" shows every palette in both modes.
 | `DockedPanel` | Non-modal panel attached to the `left` or `right` edge of its parent, in the page flow. It takes the parent's height, and its body scrolls. Its header has the page's colors, and its background is the raised surface. `onClose` adds a close button, and Escape inside the panel calls it. |
 | `DropdownMenu*` | `DropdownMenuRadioItem` closes the menu when selected. |
 | `Toolbar`, `ToolbarButton` | Framed row of controls. Arrow keys move focus between them. Pass each control to `ToolbarButton` as `render`, and give the toolbar an `aria-label`. |
+| `ToastProvider`, `createToastManager` | Toasts in the bottom-right corner. Create a manager, pass it to `ToastProvider`, and call `manager.add({ title, description })` from anywhere. `type: 'error'` colors the title bar; give errors `priority: 'high'`. `timeout: 0` keeps a toast until it is closed. |
 | `Tooltip*` | `TooltipTrigger` requires a `render` element, so it never nests a button in a button. |
 | `ScrollArea`, `Slider` | `Slider`'s `thumbLabel` names its thumbs for assistive technology. |
 | `Select*` | Single-choice select. Pass `items` (value → label) so `SelectValue` shows the label. The list opens below the trigger. `showIcon={false}` on `SelectTrigger` hides the chevron. |

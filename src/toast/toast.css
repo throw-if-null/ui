@@ -1,0 +1,49 @@
+/* The manager lists the newest toast first, so column-reverse puts it nearest the corner. */
+.ui-toast-viewport {
+  position: fixed;
+  right: var(--ui-space-4);
+  bottom: var(--ui-space-4);
+  z-index: var(--ui-z-toast);
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--ui-space-2);
+  width: min(22rem, calc(100vw - 2 * var(--ui-space-4)));
+  pointer-events: none;
+}
+
+.ui-toast {
+  overflow: hidden;
+  pointer-events: auto;
+  translate: var(--toast-swipe-movement-x, 0) var(--toast-swipe-movement-y, 0);
+  transition:
+    opacity calc(2 * var(--ui-duration)),
+    translate calc(2 * var(--ui-duration)) ease-out;
+}
+
+.ui-toast[data-swiping] {
+  transition: none;
+}
+
+.ui-toast[data-starting-style],
+.ui-toast[data-ending-style] {
+  opacity: 0;
+  translate: 0 var(--ui-space-3);
+}
+
+/* Toasts over the manager's limit wait until a newer one closes. */
+.ui-toast[data-limited] {
+  display: none;
+}
+
+.ui-toast-description {
+  margin: 0;
+  padding: var(--ui-space-3);
+  overflow-wrap: anywhere;
+}
+
+/* The title bar's focus color can fail contrast on the danger color, so focus uses its text color. */
+.ui-toast[data-type="error"] > .ui-chrome-titlebar {
+  background-color: var(--ui-color-danger);
+  color: var(--ui-color-danger-text);
+  --ui-color-focus: var(--ui-color-danger-text);
+}

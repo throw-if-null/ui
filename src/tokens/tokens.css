@@ -83,6 +83,7 @@
   /* Stacking */
   --ui-z-overlay: 50;
   --ui-z-popover: 60;
+  --ui-z-toast: 65;
   --ui-z-tooltip: 70;
 }
 
