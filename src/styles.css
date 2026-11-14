@@ -13,6 +13,7 @@
 @import "./badge/badge.css" layer(ui);
 @import "./button/button.css" layer(ui);
 @import "./dialog/dialog.css" layer(ui);
+@import "./docked-panel/docked-panel.css" layer(ui);
 @import "./dropdown-menu/dropdown-menu.css" layer(ui);
 @import "./input/input.css" layer(ui);
 @import "./label/label.css" layer(ui);

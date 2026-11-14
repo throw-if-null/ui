@@ -103,6 +103,7 @@ lists the tokens, and "Foundations/Palettes" shows every palette in both modes.
 | `Dialog*` | Modal window. `DialogHeader` is the title bar and holds `DialogTitle`. Put `DialogDescription` in the body. |
 | `AlertDialog*` | Modal confirmation without a close button. `AlertDialogAction` and `AlertDialogCancel` close it. |
 | `Sheet*` | Modal panel on the `left` or `right` edge. `SheetHeader` is the title bar. |
+| `DockedPanel` | Non-modal panel attached to the `left` or `right` edge of its parent, in the page flow. It takes the parent's height, and its body scrolls. `onClose` adds a close button, and Escape inside the panel calls it. |
 | `DropdownMenu*` | `DropdownMenuRadioItem` closes the menu when selected. |
 | `Tooltip*` | `TooltipTrigger` requires a `render` element, so it never nests a button in a button. |
 | `ScrollArea`, `Slider` | `Slider`'s `thumbLabel` names its thumbs for assistive technology. |

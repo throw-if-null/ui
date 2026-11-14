@@ -24,6 +24,9 @@ export type {
   DialogProps, DialogTitleProps, DialogTriggerProps,
 } from './dialog/Dialog'
 
+export { DockedPanel } from './docked-panel/DockedPanel'
+export type { DockedPanelProps, DockedPanelSide } from './docked-panel/DockedPanel'
+
 export {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuRadioGroup, DropdownMenuRadioItem,
   DropdownMenuSeparator, DropdownMenuTrigger,
