@@ -1,0 +1,9 @@
+// An assets-only Cloudflare Worker that serves the Storybook build. The CI workflow deploys it.
+{
+  "name": "ui-storybook",
+  "compatibility_date": "2026-11-18",
+  "assets": { "directory": "./storybook-static" },
+  "routes": [{ "pattern": "ui.appsandtools.work", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false
+}

@@ -8,6 +8,9 @@ The first theme is `retro`: windows with colored title bars, outlines, hard offs
 accent colors. It uses Space Mono for titles, labels and buttons, and IBM Plex Sans for body text.
 It has five color palettes, each in a light and a dark mode.
 
+The published Storybook at <https://ui.appsandtools.work> shows every component in every theme,
+palette and mode.
+
 ## Install
 
 The package is private and published to GitHub Packages.
@@ -137,6 +140,21 @@ npm run lint
 npm run typecheck
 npm run build                     # dist/index.js, dist/index.d.ts, dist/styles.css, dist/fonts/
 ```
+
+### Storybook site
+
+On every push to `main`, after the checks pass, the CI workflow deploys the Storybook build to
+<https://ui.appsandtools.work>. `wrangler.jsonc` configures the site: a Cloudflare Worker that serves
+only the static files in `storybook-static/`, on the `ui.appsandtools.work` custom domain. Cloudflare
+creates the DNS record and the certificate for that hostname.
+
+The deploy job reads two repository secrets:
+
+- `CLOUDFLARE_API_TOKEN`: a Cloudflare API token made from the "Edit Cloudflare Workers" template.
+- `CLOUDFLARE_ACCOUNT_ID`: the ID of the Cloudflare account that holds the `appsandtools.work` zone.
+
+To serve the build locally as Cloudflare serves it, run `npm run build-storybook`, then
+`npx wrangler dev`.
 
 ### Release
 
