@@ -36,7 +36,8 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "changeset": "changeset",
-    "release": "npm run build && changeset publish"
+    "release": "npm run build && changeset publish",
+    "test:deploy": "node --test deploy/deploy.test.mjs"
   },
   "peerDependencies": {
     "react": "^19.0.0",

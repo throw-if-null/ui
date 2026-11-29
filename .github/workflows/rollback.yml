@@ -1,0 +1,60 @@
+name: Rollback
+
+# Points the image's `main` tag at an earlier build and deploys it.
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Full commit hash of the build to deploy
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: write
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+
+jobs:
+  rollback:
+    runs-on: ubuntu-${{ vars.UBUNTU_VERSION }}
+    timeout-minutes: 20
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      SHA: ${{ inputs.sha }}
+    steps:
+      - name: Check the commit hash
+        run: |
+          if [[ ! "$SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::sha must be a full 40-character commit hash"
+            exit 1
+          fi
+      - uses: actions/checkout@v7
+      - name: Read the image name
+        run: grep '^IMAGE=' deploy/.env.production >> "$GITHUB_ENV"
+      - name: Install Proton Pass CLI and log in
+        uses: protonpass/install-cli-action@v1.1.0
+        with:
+          version: 2.7.1
+          platform: linux-x86_64
+          hash: 3e9520fe79ab4698e03905c8bf0fff4889b3028975e832a5f801a9c82008b612
+        env:
+          PROTON_PASS_PERSONAL_ACCESS_TOKEN: ${{ secrets.PASS_CLI_PAT }}
+      - name: Check that the secrets resolve
+        run: pass-cli run --env-file deploy/.env.production -- true
+      - name: Point main at the build
+        run: |
+          echo "$GITHUB_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker buildx imagetools create --tag "$IMAGE:main" "$IMAGE:sha-$SHA"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Deploy
+        run: pass-cli run --env-file deploy/.env.production -- deploy/deploy.sh "$SHA"
+      - name: Log out of Proton Pass
+        if: always()
+        continue-on-error: true
+        run: pass-cli logout --force

@@ -8,9 +8,19 @@ on:
 permissions:
   contents: read
 
+# Runs for pushes to main queue in push order, so an older commit never deploys after a newer one.
+# A newer waiting run replaces an older waiting run, so the newest commit always deploys.
+concurrency:
+  group: ${{ github.event_name == 'push' && 'ci-main' || format('ci-{0}', github.run_id) }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-${{ vars.UBUNTU_VERSION }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -23,4 +33,69 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm test
+      - run: npm run test:deploy
       - run: npm run build-storybook
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v7
+        with:
+          name: storybook-static
+          path: storybook-static
+          retention-days: 1
+
+  # Runs apart from `check`, so the Proton Pass token never shares a runner with `npm ci` and the
+  # dependencies' install scripts.
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-${{ vars.UBUNTU_VERSION }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          name: storybook-static
+          path: storybook-static
+      - name: Read the image name
+        run: grep '^IMAGE=' deploy/.env.production >> "$GITHUB_ENV"
+      - name: Build the image
+        run: |
+          echo "$GITHUB_SHA" > storybook-static/version.txt
+          docker build -f deploy/Dockerfile -t "$IMAGE:sha-$GITHUB_SHA" .
+      - name: Test the image
+        run: IMAGE_UNDER_TEST="$IMAGE:sha-$GITHUB_SHA" EXPECTED_VERSION="$GITHUB_SHA" node --test deploy/image.test.mjs
+      # With PROTON_PASS_PERSONAL_ACCESS_TOKEN set, the action also logs in. The login and the
+      # secret check come before any push, so an expired token or a missing grant leaves `main` on
+      # the image that is deployed.
+      - name: Install Proton Pass CLI and log in
+        uses: protonpass/install-cli-action@v1.1.0
+        with:
+          version: 2.7.1
+          platform: linux-x86_64
+          hash: 3e9520fe79ab4698e03905c8bf0fff4889b3028975e832a5f801a9c82008b612
+        env:
+          PROTON_PASS_PERSONAL_ACCESS_TOKEN: ${{ secrets.PASS_CLI_PAT }}
+      - name: Check that the secrets resolve
+        run: pass-cli run --env-file deploy/.env.production -- true
+      - name: Push the image
+        run: |
+          echo "$GITHUB_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:sha-$GITHUB_SHA"
+          docker tag "$IMAGE:sha-$GITHUB_SHA" "$IMAGE:main"
+          docker push "$IMAGE:main"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Deploy
+        run: pass-cli run --env-file deploy/.env.production -- deploy/deploy.sh "$GITHUB_SHA"
+      - name: Log out of Proton Pass
+        if: always()
+        continue-on-error: true
+        run: pass-cli logout --force
