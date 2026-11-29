@@ -8,6 +8,9 @@ The first theme is `retro`: windows with colored title bars, outlines, hard offs
 accent colors. It uses Space Mono for titles, labels and buttons, and IBM Plex Sans for body text.
 It has five color palettes, each in a light and a dark mode.
 
+The published Storybook at <https://ui.appsandtools.work> shows every component in every theme,
+palette and mode.
+
 ## Install
 
 The package is private and published to GitHub Packages.
@@ -136,7 +139,58 @@ npm test                          # every story as a browser test, with accessib
 npm run lint
 npm run typecheck
 npm run build                     # dist/index.js, dist/index.d.ts, dist/styles.css, dist/fonts/
+npm run test:deploy               # the deploy script against an HTTP stub
 ```
+
+### Deployment
+
+Three systems share the deployment of the Storybook site:
+
+| System | Owns |
+|---|---|
+| Proton Pass | Secrets, in the vault `throw-if-null`, folder `ui` |
+| GitHub | Code, environment variables, image builds and deploys |
+| Coolify Cloud | The UpCloud server, the Caddy proxy, TLS, and the app `tin-ui` |
+
+`deploy/.env.production` holds the deploy settings and is committed. A secret in it is a `pass://`
+reference, which `pass-cli run` replaces with the value from Proton Pass when the command starts. A
+reference names the vault, the item title and the field. It cannot name a folder, so item titles
+must be unique in the vault: with two matching titles, Proton Pass uses one of them without an error.
+
+On every push to `main`, after the checks pass, the CI workflow's `deploy` job:
+
+1. Writes the commit hash to `storybook-static/version.txt` and builds the image
+   `ghcr.io/throw-if-null/ui-storybook` from `deploy/Dockerfile`.
+2. Runs `deploy/image.test.mjs` against the image.
+3. Logs in to Proton Pass and checks that the secrets resolve, before anything is pushed.
+4. Pushes the image as `sha-<commit hash>` and as `main`. The Coolify app follows `main`.
+5. Runs `deploy/deploy.sh`, which asks Coolify to redeploy and waits until the site's `/version.txt`
+   serves the commit hash.
+
+To redeploy from a machine that is logged in to `pass-cli`, pass the commit that `main` points at:
+
+```bash
+pass-cli run --env-file deploy/.env.production -- deploy/deploy.sh <commit hash>
+```
+
+To deploy an earlier build, run the Rollback workflow with its full commit hash. It points `main` at
+`sha-<commit hash>` and deploys it.
+
+| Secret | Stored in | Scope |
+|---|---|---|
+| Coolify API token | Proton Pass item `ui-coolify-deploy-token`, field `password` | `deploy` permission, app `tin-ui` only |
+| Proton Pass token `gh-actions-ui` | GitHub secret `PROTON_PASS_PERSONAL_ACCESS_TOKEN` | Viewer on the item `ui-coolify-deploy-token` only |
+
+GHCR pushes use the workflow's `GITHUB_TOKEN`. Coolify pulls the image with the registry credentials
+configured on the server.
+
+Both tokens expire after one year:
+
+- Coolify API token: create a new one with the same scope, and replace the password of the Proton
+  Pass item.
+- Proton Pass token: `pass-cli personal-access-token renew --personal-access-token-name gh-actions-ui --expiration 1y`
+  issues a new token and invalidates the old one. Store it with
+  `gh secret set PROTON_PASS_PERSONAL_ACCESS_TOKEN`.
 
 ### Release
 
