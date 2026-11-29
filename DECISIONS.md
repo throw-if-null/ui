@@ -1,0 +1,188 @@
+# Decisions
+
+The project decision log of Coral's [*Deciding and escalating*](https://coral.appsandtools.work/guides/deciding-and-escalating)
+protocol. Append-only: one entry per decision. A reversed decision gets a new entry that names the entry it
+supersedes. Read it after `CORAL-CONTRACT.md` and `CORAL.md`. A decision recorded here is settled.
+
+Entries D-01 to D-10 decide the native migration planned in
+[`docs/framework-independent-migration.md`](docs/framework-independent-migration.md), on the evidence in
+[`docs/migration/`](docs/migration/). The backlog is the GitHub Project
+[throw-if-null/ui — Native Web Migration](https://github.com/orgs/throw-if-null/projects/7).
+
+## D-01 Public markup, state and event contract
+
+- **Date**: 2026-11-29
+- **Decision**: The native release's public contract is: the documented subset of the existing `ui-*` classes; the
+  configuration attributes `data-variant`, `data-size`, `data-tone`, `data-side` and `data-type`; state expressed only
+  through native and ARIA state (`:disabled`, `aria-disabled`, `aria-pressed`, `aria-expanded`, `aria-checked`,
+  `aria-selected`, `aria-orientation`, `[open]`, `:popover-open`); and `ui:`-prefixed `CustomEvent`s for transitions
+  the platform has no event for. An event is dispatched on the component root after the state is applied, with
+  `bubbles: true`, `cancelable: false`, `composed: false` and a typed `detail`, for user-initiated changes only: a
+  programmatic setter emits nothing. Each component documents which attributes the consumer owns and which its
+  controller owns; a controller never writes a consumer-owned attribute. Semantic token names, `@layer ui`, the root
+  styling in `tokens.css`, and the `data-theme`, `data-palette` and `data-mode` attributes stay unchanged.
+- **Reason**: Keeps the selectors the CSS already uses and that consumers' own CSS does not target, so promoting
+  them breaks nothing. Renaming hooks to `data-ui-*` or new classes was rejected as churn without consumer benefit.
+- **Decided by**: Mirza Merdovic
+- **Revisit when**: A consumer needs a styling or behavior hook the contract lacks.
+- **Issue**: #23
+
+## D-02 Browser and accessibility support
+
+- **Date**: 2026-11-29
+- **Decision**: The browser floor is the browserslist query `baseline 2024`: Chrome and Edge 130, Firefox 132,
+  Safari and iOS Safari 18.2 (browserslist 4.29.6, baseline-browser-mapping 2.11.40). Required behavior may rely on
+  `<dialog>` with `showModal()`, the Popover API, `:has()`, `:modal`, `inert`, `@starting-style` and
+  `transition-behavior`. Invoker commands (`commandfor`), CSS anchor positioning, `dialog[closedby]`, `overlay` exit
+  transitions, `field-sizing`, customizable `<select>` and `interestfor` are progressive enhancement only, each with a
+  working fallback. CI tests in Chromium; Firefox and WebKit are added for a component whose behavior depends on the
+  engine. The accessibility target is WCAG 2.2 AA for documented usages, with WAI-ARIA APG patterns for composite
+  widgets. Manual screen-reader checks use Orca with Firefox and Chromium on Fedora; every other platform is
+  recorded as a gap unless the maintainer adds it.
+- **Reason**: Baseline 2024 covers every native feature the planned components need. "Widely available" would
+  exclude `@starting-style` entry transitions; "latest two versions" would exclude devices that lag on Safari
+  updates.
+- **Decided by**: Mirza Merdovic
+- **Revisit when**: A required behavior needs a feature outside Baseline 2024, or a consumer reports users below the
+  floor.
+- **Issue**: #24
+
+## D-03 Packaging, release boundary and legacy line
+
+- **Date**: 2026-11-29
+- **Decision**: `@throw-if-null/ui` stays one package. The native core ships as **1.0.0**, a breaking release that
+  removes the React components, React and React DOM peer dependencies, and the Base UI dependency. The React API
+  ends at 0.7.x; consumers on `^0.7.0` stay there until they migrate. A legacy fix, if ever needed, comes from a
+  `legacy/0.x` branch cut from the last 0.x tag and is published under the dist-tag `legacy`, after approval. No React
+  adapters are built. Until cutover, the native code lives on `main` beside the React code: a staging entry builds to
+  `dist/native/` and stays out of `package.json` `exports`; CI tests both. A CSS change during staging that keeps the
+  legacy rendering identical still changes `styles.css`, so it gets a patch changeset and ships as 0.7.x. The roach
+  trial uses an `npm pack` tarball; no prerelease is published unless the maintainer asks for one. Registry (GitHub
+  Packages, private) and license (`UNLICENSED`) are unchanged.
+- **Reason**: roach is the only consumer and pins `^0.7.0`, which never resolves to 1.0.0. A same-package subpath
+  cannot remove the React peer dependency for native consumers. A separate package would rename the library; React
+  adapters would be maintained for one consumer that can render native markup from JSX.
+- **Decided by**: Mirza Merdovic
+- **Revisit when**: A consumer needs the React API after cutover.
+- **Issue**: #25
+
+## D-04 Runtime dependency policy
+
+- **Date**: 2026-11-29
+- **Decision**: The native core has no runtime dependency by default. A runtime dependency for one capability needs
+  the evaluation record of the plan's section 6.3, a real-browser PoC on the actual markup, and the maintainer's
+  approval for that capability. A new development dependency is approved in the issue that adds it. UI-029 decides
+  popup positioning by comparing a local module (flip, shift, available height, transform origin) with
+  `@floating-ui/dom`; keyboard and selection behavior stays local unless that PoC shows a library is clearly safer.
+- **Reason**: Replacing Base UI with another mandatory library repeats the coupling the migration removes. A ban on
+  every dependency would force a local positioning engine even if it proves worse.
+- **Decided by**: Mirza Merdovic
+- **Revisit when**: A PoC shows a local implementation cannot meet the accessibility criteria.
+- **Issue**: #26
+
+## D-05 Feature parity boundaries
+
+- **Date**: 2026-11-29
+- **Decision**: The native release keeps, changes or drops existing behavior as follows.
+  - Multi-thumb Slider: deferred to a P2 follow-up (UI-036). The native Slider is a single-thumb
+    `<input type="range">`; array values go.
+  - Toast swipe dismissal: dropped. The close button dismisses.
+  - Toast limit: kept, as a manager option with default 3; older toasts beyond it wait until one closes.
+  - Toast F6 shortcut: dropped. The viewport is a named `region` reachable with Tab.
+  - Toast role: no `role="dialog"`. Normal toasts are announced through a polite live region, `priority: 'high'`
+    toasts through an assertive one.
+  - ScrollArea: the native thin scrollbar replaces the custom overlay scrollbar, subject to the screenshot review in
+    UI-025.
+  - Select: two tiers. A styled native `<select>` for text options, and a custom select-only combobox for rich
+    options such as color swatches. Values are strings.
+  - Dialog and Sheet exit transitions: in CSS where the browser supports them; elsewhere they close without one.
+    Entry transitions work at the D-02 floor.
+  - Outside-click dismissal: Dialog and Sheet close on a backdrop click; AlertDialog does not.
+  - Base UI's prop surface (`render`, function `className`, event details, `nativeButton`, `focusableWhenDisabled`,
+    `alignItemWithTrigger`, toast `update` and `promise`) is not carried over. The migration guide maps each roach
+    usage.
+  - The `Input` story `ForwardsRef` is retired: the native element is the input.
+- **Reason**: No consumer uses multiple thumbs, swipe, timed toasts or the F6 shortcut. The F6 shortcut would need a
+  document listener for the page's lifetime, which `[LIB-5]` forbids. A swipe needs a single-pointer alternative
+  anyway. A native `<select>` cannot render swatches outside Chromium.
+- **Decided by**: Mirza Merdovic
+- **Revisit when**: A consumer needs a dropped behavior.
+- **Issue**: #27
+
+## D-06 Planning artifacts
+
+- **Date**: 2026-11-29
+- **Decision**: The migration plan is `docs/framework-independent-migration.md`. `docs/migration/discovery.md` and
+  `docs/migration/component-inventory.md` are the evidence the issues cite. The GitHub Project
+  [#7](https://github.com/orgs/throw-if-null/projects/7) holds the backlog, and this file holds the decisions; no
+  backlog or decision copy is kept in `docs/`.
+- **Reason**: One source of truth for the work and one for decisions.
+- **Decided by**: Mirza Merdovic
+- **Revisit when**: The project or this log cannot hold what a later session needs.
+
+## D-07 Error model
+
+- **Date**: 2026-11-29
+- **Decision**: The native package declares one error model: `UiError`, a subclass of `Error` with `category`,
+  `code` and `message`. The categories are `invalid-markup` (a supplied element or a required part is missing or
+  wrong), `invalid-argument` (an option is out of range) and `invalid-state` (the element is already enhanced, or the
+  handle is destroyed). Each component owns its codes, prefixed with its name (`toggle/not-a-button`). A `create*`
+  function validates everything before it changes the DOM, so a failure leaves the markup untouched. The class and
+  the code type are public contract. Nothing logs; the consumer presents errors. The model lives in the crosscut
+  `src/ui-error/`. At cutover the README contract replaces "raises no errors of its own" with this model.
+- **Reason**: `[ERR-1]`, `[ERR-2]`, `[LIB-8]` and `[LIB-10]` require a declared model once the package validates its
+  input. Silent no-ops would hide mistakes; ad-hoc `Error`s break `[ERR-2]`.
+- **Decided by**: Mirza Merdovic
+- **Revisit when**: A failure fits no category.
+- **Issue**: #28
+
+## D-08 Controller lifecycle and ownership
+
+- **Date**: 2026-11-29
+- **Decision**: A controller marks its root element with a non-enumerable property keyed by
+  `Symbol.for('@throw-if-null/ui:<component>')`. A second `create*` on a marked element raises `invalid-state`.
+  `destroy()` is idempotent and removes the marker, every listener (one `AbortController` per instance), timers,
+  positioning subscriptions and every attribute the controller added; a destroyed handle's methods raise
+  `invalid-state`; the element can be enhanced again. A listener on `document` or `window` that an instance adds while
+  its popup is open and removes when the popup closes or the instance is destroyed is instance-owned and allowed under
+  `[LIB-5]`; a listener that lives as long as the page is a global handler and is not allowed. Native mechanisms
+  (popover light dismissal, dialog `cancel`) come first. The shared parts become a crosscut, named for the concern
+  (for example `src/enhancement-lifecycle/`), only if UI-019 finds the invariant across the slice's two controllers.
+  No composition helper (`enhance(root, registry)`) until the HTMX fixture shows a need.
+- **Reason**: The marker lives on the caller's element, not in the module (`[LIB-3]`). It is not serialized into HTML,
+  so an HTMX history snapshot restores as a fresh element; a `data-*` marker would restore elements that look
+  enhanced and have no listeners. A caller-created scope would add API and detect duplicates only within one scope.
+- **Decided by**: Mirza Merdovic
+- **Revisit when**: The HTMX or React fixture shows the marker is insufficient, or a composition helper is needed.
+- **Issue**: #29
+
+## D-09 Documentation and test harness
+
+- **Date**: 2026-11-29
+- **Decision**: Native stories use `@storybook/html-vite` at the installed Storybook version (10.6.9) in a second
+  configuration, `.storybook-native/`, with `*.stories.ts` files, and run in a second Vitest project with the same
+  accessibility rule (`test: 'error'`, `context: 'body'`) and theme toolbar. CI tests and builds both Storybooks. The
+  deployed site stays the legacy Storybook until cutover; CI uploads the native build as an artifact. At cutover the
+  native configuration becomes `.storybook/` and the deploy serves it. Visual regression uses Vitest browser mode's
+  screenshot assertion, with baselines generated and compared only in CI's Linux Chromium and updated through a
+  reviewed CI run.
+- **Reason**: Keeps executable stories, the a11y addon, the theme toolbar and the deploy flow. Native stories inside
+  the React Storybook would render through React, which can overwrite controller-owned DOM. Local screenshots differ
+  from CI's because font rendering differs.
+- **Decided by**: Mirza Merdovic
+- **Revisit when**: `@storybook/html-vite` falls behind the Storybook version, or CI screenshots prove unstable.
+- **Issue**: #30
+
+## D-10 Payload budgets
+
+- **Date**: 2026-11-29
+- **Decision**: Provisional budgets, gzip: the complete stylesheet ≤ 6 KB; 0 KB of design-system JS on a CSS-only
+  page; the common interactive set (Toggle, ToggleGroup, Toolbar, Dialog, Tooltip, DropdownMenu, Toast) ≤ 10 KB in
+  total; the custom Select ≤ 5 KB; fonts reported, not budgeted. A regression above 5 % and 0.5 KB in the same
+  scenario warns. Budgets change only through a reviewed entry here. UI-019 confirms or revises these values from
+  the vertical slice's measurements, in a new entry.
+- **Reason**: Measured at 0.7.0: the stylesheet is 5.1 KB gzip; the design system adds 80.9 KB gzip of JS to a React
+  consumer that uses every export.
+- **Decided by**: Mirza Merdovic
+- **Revisit when**: UI-019 measures the vertical slice.
+- **Issue**: #41
