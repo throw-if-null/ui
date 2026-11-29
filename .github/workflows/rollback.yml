@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   rollback:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-${{ vars.UBUNTU_VERSION }}
     timeout-minutes: 20
     concurrency:
       group: deploy-production
