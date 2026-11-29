@@ -8,6 +8,8 @@
     "rootDir": "src",
     "types": []
   },
-  "include": ["src"],
-  "exclude": ["src/**/*.stories.tsx"]
+  /* The legacy entry and the modules it imports. The empty include replaces the one inherited from
+     tsconfig.app.json, which would also emit the stories and the native modules. */
+  "files": ["src/index.ts"],
+  "include": []
 }

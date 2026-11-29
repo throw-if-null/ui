@@ -138,7 +138,8 @@ npm run storybook                 # http://localhost:6006
 npm test                          # every story as a browser test, with accessibility checks
 npm run lint
 npm run typecheck
-npm run build                     # dist/index.js, dist/index.d.ts, dist/styles.css, dist/fonts/
+npm run build                     # dist/index.js, dist/index.d.ts, dist/styles.css, dist/fonts/, dist/native/
+npm run test:native               # the unpublished native build in dist/native/; run the build first
 npm run test:deploy               # the deploy script against an HTTP stub
 ```
 

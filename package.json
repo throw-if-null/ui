@@ -9,7 +9,8 @@
     "url": "git+https://github.com/throw-if-null/ui.git"
   },
   "files": [
-    "dist"
+    "dist",
+    "!dist/native"
   ],
   "exports": {
     ".": {
@@ -29,7 +30,7 @@
     "node": "^20.19.0 || >=22.12.0"
   },
   "scripts": {
-    "build": "vite build && vite build --config vite.styles.config.ts && tsc -p tsconfig.build.json",
+    "build": "vite build && vite build --config vite.styles.config.ts && tsc -p tsconfig.build.json && vite build --config vite.native.config.ts && tsc -p tsconfig.native.build.json",
     "typecheck": "tsc -b",
     "lint": "eslint .",
     "test": "vitest run",
@@ -37,7 +38,8 @@
     "build-storybook": "storybook build",
     "changeset": "changeset",
     "release": "npm run build && changeset publish",
-    "test:deploy": "node --test deploy/deploy.test.mjs"
+    "test:deploy": "node --test deploy/deploy.test.mjs",
+    "test:native": "node --test \"src/**/*.test.mjs\""
   },
   "peerDependencies": {
     "react": "^19.0.0",
