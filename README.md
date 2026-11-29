@@ -178,8 +178,8 @@ To deploy an earlier build, run the Rollback workflow with its full commit hash.
 
 | Secret | Stored in | Scope |
 |---|---|---|
-| Coolify API token | Proton Pass item `ui-coolify-deploy-token`, field `password` | `deploy` permission, app `tin-ui` only |
-| Proton Pass token `gh-actions-ui` | GitHub secret `PROTON_PASS_PERSONAL_ACCESS_TOKEN` | Viewer on the item `ui-coolify-deploy-token` only |
+| Coolify API token | Proton Pass item `coolify` (folder `ui`), field `ui_deploy_token` | `deploy` permission, app `tin-ui` only |
+| Proton Pass token `gh-actions-ui` | GitHub secret `PASS_CLI_PAT` | Viewer on the item `coolify` only |
 
 GHCR pushes use the workflow's `GITHUB_TOKEN`. Coolify pulls the image with the registry credentials
 configured on the server.
@@ -192,24 +192,24 @@ One-time setup, for a new server or app:
    `main`, exposed port 80 and the domain `https://ui.appsandtools.work`. Its UUID goes in
    `deploy/.env.production`. The server needs registry credentials for `ghcr.io`.
 3. Coolify: an API token with only the `deploy` permission, limited to the app. Store it in the
-   Proton Pass item `ui-coolify-deploy-token` in the folder `ui`.
+   field `ui_deploy_token` of the Proton Pass item `coolify` in the folder `ui`. The token for GitHub
+   can read every field of that item, so the item holds no other secrets.
 4. Proton Pass: a token for GitHub that can read only that item:
 
    ```bash
    pass-cli personal-access-token create --name gh-actions-ui --expiration 1y
    pass-cli personal-access-token access grant --personal-access-token-name gh-actions-ui \
-     --vault-name throw-if-null --item-title ui-coolify-deploy-token --role viewer
+     --vault-name throw-if-null --item-title coolify --role viewer
    ```
 
-5. GitHub: store that token with `gh secret set PROTON_PASS_PERSONAL_ACCESS_TOKEN`.
+5. GitHub: store that token with `gh secret set PASS_CLI_PAT`.
 
 Both tokens expire after one year:
 
-- Coolify API token: create a new one with the same scope, and replace the password of the Proton
-  Pass item.
+- Coolify API token: create a new one with the same scope, and replace the `ui_deploy_token` field
+  of the Proton Pass item.
 - Proton Pass token: `pass-cli personal-access-token renew --personal-access-token-name gh-actions-ui --expiration 1y`
-  issues a new token and invalidates the old one. Store it with
-  `gh secret set PROTON_PASS_PERSONAL_ACCESS_TOKEN`.
+  issues a new token and invalidates the old one. Store it with `gh secret set PASS_CLI_PAT`.
 
 ### Release
 
