@@ -15,6 +15,8 @@ Layout:
 - `src/class-name/`, `src/window-chrome/`: internal crosscuts. `class-name` merges a consumer
   `className` with a component's base class. `window-chrome` holds the frame, title bar and overlay
   styles that every window-like component shares.
+- `deploy/`: the Storybook image and the Coolify deploy script, outside the package. README's
+  "Deployment" section describes the flow.
 
 Rules for this package:
 
@@ -27,7 +29,8 @@ Rules for this package:
 - Every export in `src/index.ts` is semver contract. A PR that changes the contract or the styles adds
   a changeset (`npx changeset`).
 
-Commands: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run storybook`.
+Commands: `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:deploy`, `npm run build`,
+`npm run storybook`.
 `npm test` needs Playwright's Chromium: `npx playwright install chromium`.
 
 ## Coral

@@ -1,0 +1,102 @@
+// Feature: deploy. Boundary: the command deploy/deploy.sh <hash> and its environment; the outcome is
+// the exit code, the output, and the requests Coolify and the site receive.
+//
+// One HTTP stub plays both Coolify and the site.
+import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
+import { createServer } from 'node:http'
+import { fileURLToPath } from 'node:url'
+import { test } from 'node:test'
+
+const SCRIPT = fileURLToPath(new URL('./deploy.sh', import.meta.url))
+const HASH = '0123456789abcdef0123456789abcdef01234567'
+const OLD = 'fedcba9876543210fedcba9876543210fedcba98'
+
+async function runDeploy(args, { deployStatus, version, unset = [] }) {
+  const requests = []
+  let polls = 0
+  const server = createServer((req, res) => {
+    requests.push({ method: req.method, url: req.url, authorization: req.headers.authorization })
+    if (req.method === 'POST' && req.url.startsWith('/api/v1/deploy')) {
+      res.writeHead(deployStatus, { 'content-type': 'application/json' })
+      res.end('{}')
+    } else if (req.method === 'GET' && req.url.startsWith('/version.txt')) {
+      res.writeHead(200, { 'content-type': 'text/plain' })
+      res.end(version(polls++))
+    } else {
+      res.writeHead(404)
+      res.end()
+    }
+  })
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  const stub = `http://127.0.0.1:${server.address().port}`
+  const env = {
+    PATH: process.env.PATH,
+    COOLIFY_API_URL: `${stub}/api/v1`,
+    COOLIFY_APP_UUID: 'test-uuid',
+    COOLIFY_API_TOKEN: 'test-token-123',
+    SITE_URL: stub,
+    DEPLOY_TIMEOUT_SECONDS: '3',
+    DEPLOY_POLL_INTERVAL_SECONDS: '1',
+  }
+  for (const name of unset) delete env[name]
+  try {
+    const child = spawn(SCRIPT, args, { env })
+    let stdout = ''
+    let stderr = ''
+    child.stdout.on('data', chunk => (stdout += chunk))
+    child.stderr.on('data', chunk => (stderr += chunk))
+    const code = await new Promise((resolve, reject) => {
+      child.on('error', reject)
+      child.on('close', resolve)
+    })
+    return { code, stdout, stderr, requests }
+  } finally {
+    await new Promise(resolve => server.close(resolve))
+  }
+}
+
+test('deploy-succeeds-when-site-serves-hash', async () => {
+  // Given Coolify answers 200 and the site serves an old hash first, then the new hash with a newline.
+  const r = await runDeploy([HASH], { deployStatus: 200, version: n => (n < 2 ? OLD : `${HASH}\n`) })
+  assert.equal(r.code, 0)
+  const deploys = r.requests.filter(q => q.method === 'POST')
+  assert.equal(deploys.length, 1)
+  assert.equal(deploys[0].url, '/api/v1/deploy?uuid=test-uuid')
+  assert.equal(deploys[0].authorization, 'Bearer test-token-123')
+})
+
+test('deploy-fails-when-coolify-rejects', async () => {
+  const r = await runDeploy([HASH], { deployStatus: 401, version: () => HASH })
+  assert.equal(r.code, 1)
+  assert.match(r.stderr, /401/)
+  assert.equal(r.requests.filter(q => q.url.startsWith('/version.txt')).length, 0)
+})
+
+test('deploy-fails-when-site-never-serves-hash', async () => {
+  const r = await runDeploy([HASH], { deployStatus: 200, version: () => '<html>Bad Gateway</html>' })
+  assert.equal(r.code, 1)
+  assert.match(r.stderr, /version\.txt/)
+})
+
+test('deploy-rejects-invalid-hash', async () => {
+  for (const args of [[], ['abc123']]) {
+    const r = await runDeploy(args, { deployStatus: 200, version: () => HASH })
+    assert.equal(r.code, 2)
+    assert.equal(r.requests.length, 0)
+  }
+})
+
+test('deploy-rejects-missing-config', async () => {
+  const r = await runDeploy([HASH], { deployStatus: 200, version: () => HASH, unset: ['COOLIFY_API_TOKEN'] })
+  assert.equal(r.code, 2)
+  assert.match(r.stderr, /COOLIFY_API_TOKEN/)
+  assert.equal(r.requests.length, 0)
+})
+
+test('deploy-never-prints-token', async () => {
+  for (const opts of [{ deployStatus: 401 }, { deployStatus: 200, version: () => OLD }]) {
+    const r = await runDeploy([HASH], { version: () => OLD, ...opts })
+    assert.doesNotMatch(r.stdout + r.stderr, /test-token-123/)
+  }
+})
