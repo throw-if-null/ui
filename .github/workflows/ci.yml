@@ -14,6 +14,10 @@ concurrency:
   group: ${{ github.event_name == 'push' && 'ci-main' || format('ci-{0}', github.run_id) }}
   cancel-in-progress: false
 
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+
 jobs:
   check:
     runs-on: ubuntu-${{ vars.UBUNTU_VERSION }}

@@ -26,6 +26,9 @@ Rules for this package:
   `src/index.ts`.
 - Stories import only from `../index`. A story is the component's test: give interactive behavior a
   `play` function. Every story must pass the accessibility check.
+- Every workflow sets `defaults.run.shell` to `bash --noprofile --norc -euo pipefail {0}`, so a
+  `run` step stops at the first failing command, failing pipe stage or unset variable. GitHub's
+  implicit `bash -e` ignores a failure on the left of a pipe.
 - Every export in `src/index.ts` is semver contract. A PR that changes the contract or the styles adds
   a changeset (`npx changeset`).
 
