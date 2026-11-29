@@ -16,6 +16,7 @@ permissions:
 jobs:
   rollback:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     concurrency:
       group: deploy-production
       cancel-in-progress: false

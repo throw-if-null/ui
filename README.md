@@ -184,6 +184,25 @@ To deploy an earlier build, run the Rollback workflow with its full commit hash.
 GHCR pushes use the workflow's `GITHUB_TOKEN`. Coolify pulls the image with the registry credentials
 configured on the server.
 
+One-time setup, for a new server or app:
+
+1. DNS: an `A` record from `ui.appsandtools.work` to the server's IP address, DNS only, so that
+   Coolify's Caddy obtains the certificate.
+2. Coolify: a Docker Image application with the image `ghcr.io/throw-if-null/ui-storybook`, tag
+   `main`, exposed port 80 and the domain `https://ui.appsandtools.work`. Its UUID goes in
+   `deploy/.env.production`. The server needs registry credentials for `ghcr.io`.
+3. Coolify: an API token with only the `deploy` permission, limited to the app. Store it in the
+   Proton Pass item `ui-coolify-deploy-token` in the folder `ui`.
+4. Proton Pass: a token for GitHub that can read only that item:
+
+   ```bash
+   pass-cli personal-access-token create --name gh-actions-ui --expiration 1y
+   pass-cli personal-access-token access grant --personal-access-token-name gh-actions-ui \
+     --vault-name throw-if-null --item-title ui-coolify-deploy-token --role viewer
+   ```
+
+5. GitHub: store that token with `gh secret set PROTON_PASS_PERSONAL_ACCESS_TOKEN`.
+
 Both tokens expire after one year:
 
 - Coolify API token: create a new one with the same scope, and replace the password of the Proton

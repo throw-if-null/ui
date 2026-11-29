@@ -52,6 +52,21 @@ test('image-serves-version', async () => {
   assert.equal((await res.text()).trim(), expectedVersion)
 })
 
+test('image-revalidates-unhashed-files', async () => {
+  for (const path of ['/', '/iframe.html', '/index.json', '/version.txt']) {
+    const res = await fetch(`${base}${path}`)
+    assert.equal(res.headers.get('cache-control'), 'no-cache', path)
+  }
+})
+
+test('image-caches-hashed-assets', async () => {
+  const html = await (await fetch(`${base}/iframe.html`)).text()
+  const asset = html.match(/assets\/[^"']+\.js/)[0]
+  const res = await fetch(`${base}/${asset}`)
+  assert.equal(res.status, 200)
+  assert.equal(res.headers.get('cache-control'), 'public, max-age=31536000, immutable')
+})
+
 test('image-returns-404-for-missing-path', async () => {
   assert.equal((await fetch(`${base}/does-not-exist`)).status, 404)
 })

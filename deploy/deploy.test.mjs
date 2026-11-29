@@ -12,12 +12,13 @@ const SCRIPT = fileURLToPath(new URL('./deploy.sh', import.meta.url))
 const HASH = '0123456789abcdef0123456789abcdef01234567'
 const OLD = 'fedcba9876543210fedcba9876543210fedcba98'
 
-async function runDeploy(args, { deployStatus, version, unset = [] }) {
+async function runDeploy(args, { deployStatus, version, unset = [], env: overrides = {} }) {
   const requests = []
   let polls = 0
   const server = createServer((req, res) => {
     requests.push({ method: req.method, url: req.url, authorization: req.headers.authorization })
     if (req.method === 'POST' && req.url.startsWith('/api/v1/deploy')) {
+      if (deployStatus === 'no answer') return
       res.writeHead(deployStatus, { 'content-type': 'application/json' })
       res.end('{}')
     } else if (req.method === 'GET' && req.url.startsWith('/version.txt')) {
@@ -38,6 +39,8 @@ async function runDeploy(args, { deployStatus, version, unset = [] }) {
     SITE_URL: stub,
     DEPLOY_TIMEOUT_SECONDS: '3',
     DEPLOY_POLL_INTERVAL_SECONDS: '1',
+    DEPLOY_REQUEST_TIMEOUT_SECONDS: '2',
+    ...overrides,
   }
   for (const name of unset) delete env[name]
   try {
@@ -52,6 +55,7 @@ async function runDeploy(args, { deployStatus, version, unset = [] }) {
     })
     return { code, stdout, stderr, requests }
   } finally {
+    server.closeAllConnections()
     await new Promise(resolve => server.close(resolve))
   }
 }
@@ -92,6 +96,21 @@ test('deploy-rejects-missing-config', async () => {
   assert.equal(r.code, 2)
   assert.match(r.stderr, /COOLIFY_API_TOKEN/)
   assert.equal(r.requests.length, 0)
+})
+
+test('deploy-rejects-unresolved-token', async () => {
+  // Given the token is still a Proton Pass reference, because the script ran outside pass-cli run.
+  const token = 'pass://throw-if-null/ui-coolify-deploy-token/password'
+  const r = await runDeploy([HASH], { deployStatus: 200, version: () => HASH, env: { COOLIFY_API_TOKEN: token } })
+  assert.equal(r.code, 2)
+  assert.match(r.stderr, /COOLIFY_API_TOKEN/)
+  assert.equal(r.requests.length, 0)
+})
+
+test('deploy-fails-when-coolify-does-not-answer', { timeout: 20_000 }, async () => {
+  const r = await runDeploy([HASH], { deployStatus: 'no answer', version: () => HASH })
+  assert.equal(r.code, 1)
+  assert.equal(r.requests.filter(q => q.url.startsWith('/version.txt')).length, 0)
 })
 
 test('deploy-never-prints-token', async () => {
