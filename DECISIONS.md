@@ -1,8 +1,13 @@
 # Decisions
 
-The project decision log of Coral's [*Deciding and escalating*](https://coral.appsandtools.work/guides/deciding-and-escalating)
-protocol. Append-only: one entry per decision. A reversed decision gets a new entry that names the entry it
-supersedes. Read it after `CORAL-CONTRACT.md` and `CORAL.md`. A decision recorded here is settled.
+The project follows [Coral](https://github.com/throw-if-null/coral), a set of rules for organising code in a
+repository. `CORAL.md` records the Coral version (0.8.0) and the scopes the project adopts; `CORAL-CONTRACT.md`
+lists every rule in force. An ID in brackets, such as `[ERR-1]`, names a Coral rule.
+
+This file is the project decision log of Coral's
+[*Deciding and escalating*](https://coral.appsandtools.work/guides/deciding-and-escalating) protocol. Append-only:
+one entry per decision. A reversed decision gets a new entry that names the entry it supersedes. Read it after
+`CORAL-CONTRACT.md` and `CORAL.md`. A decision recorded here is settled.
 
 Entries D-01 to D-10 decide the native migration planned in
 [`docs/framework-independent-migration.md`](docs/framework-independent-migration.md), on the evidence in
@@ -130,9 +135,7 @@ Entries D-01 to D-10 decide the native migration planned in
   function validates everything before it changes the DOM, so a failure leaves the markup untouched. The class and
   the code type are public contract. Nothing logs; the consumer presents errors. The model lives in the crosscut
   `src/ui-error/`. At cutover the README contract replaces "raises no errors of its own" with this model.
-- **Reason**: The project follows [Coral](https://github.com/throw-if-null/coral/tree/v0.8.0) 0.8.0, which `CORAL.md`
-  adopts and `CORAL-CONTRACT.md` lists rule by rule. Once the package validates its own input, four Coral rules
-  require a declared error model:
+- **Reason**: Once the package validates its own input, four Coral rules require a declared error model:
   - `[ERR-1]` ([`ARCHITECTURE.md`](https://github.com/throw-if-null/coral/blob/v0.8.0/ARCHITECTURE.md)): one small,
     stable, structured error model per published package.
   - `[ERR-2]` ([`PRODUCTION.md`](https://github.com/throw-if-null/coral/blob/v0.8.0/PRODUCTION.md)): errors are raised
