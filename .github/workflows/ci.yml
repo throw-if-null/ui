@@ -55,6 +55,9 @@ jobs:
     concurrency:
       group: deploy-production
       cancel-in-progress: false
+    env:
+      # Runners have no system keyring.
+      PROTON_PASS_KEY_PROVIDER: fs
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -72,15 +75,20 @@ jobs:
           docker build -f deploy/Dockerfile -t "$IMAGE:sha-$GITHUB_SHA" .
       - name: Test the image
         run: IMAGE_UNDER_TEST="$IMAGE:sha-$GITHUB_SHA" EXPECTED_VERSION="$GITHUB_SHA" node --test deploy/image.test.mjs
-      # With PROTON_PASS_PERSONAL_ACCESS_TOKEN set, the action also logs in. The login and the
-      # secret check come before any push, so an expired token or a missing grant leaves `main` on
-      # the image that is deployed.
-      - name: Install Proton Pass CLI and log in
-        uses: protonpass/install-cli-action@v1.1.0
-        with:
-          version: 2.7.1
-          platform: linux-x86_64
-          hash: 3e9520fe79ab4698e03905c8bf0fff4889b3028975e832a5f801a9c82008b612
+      - name: Install Proton Pass CLI
+        run: |
+          deploy/install-pass-cli.sh "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      # The login and the secret check come before any push, so an expired token or a missing grant
+      # leaves `main` on the image that is deployed. Without a token, pass-cli login falls back to a
+      # browser login and waits.
+      - name: Log in to Proton Pass
+        run: |
+          if [[ -z "$PROTON_PASS_PERSONAL_ACCESS_TOKEN" ]]; then
+            echo "::error::The PASS_CLI_PAT secret is not set"
+            exit 1
+          fi
+          pass-cli login
         env:
           PROTON_PASS_PERSONAL_ACCESS_TOKEN: ${{ secrets.PASS_CLI_PAT }}
       - name: Check that the secrets resolve
