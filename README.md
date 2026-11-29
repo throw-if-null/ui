@@ -163,22 +163,26 @@ On every push to `main`, after the checks pass, the CI workflow's `deploy` job:
    `ghcr.io/throw-if-null/ui-storybook` from `deploy/Dockerfile`.
 2. Runs `deploy/image.test.mjs` against the image.
 3. Logs in to Proton Pass and checks that the secrets resolve, before anything is pushed.
-4. Pushes the image as `sha-<commit hash>` and as `main`. The Coolify app follows `main`.
-5. Runs `deploy/deploy.sh`, which asks Coolify to redeploy and waits until the site's `/version.txt`
-   serves the commit hash.
+4. Pushes the image as `sha-<commit hash>`. Image tags are never moved.
+5. Runs `deploy/deploy.sh`, which sets the Coolify app's image tag to `sha-<commit hash>`, asks
+   Coolify to deploy it, and waits until the site's `/version.txt` serves the commit hash.
 
-To redeploy from a machine that is logged in to `pass-cli`, pass the commit that `main` points at:
+The app's image tag in Coolify always names the deployed build. The deploy sets it, so a tag edited
+by hand in Coolify lasts until the next deploy.
+
+To deploy from a machine that is logged in to `pass-cli`, pass a commit whose image is in GHCR:
 
 ```bash
 pass-cli run --env-file deploy/.env.production -- deploy/deploy.sh <commit hash>
 ```
 
-To deploy an earlier build, run the Rollback workflow with its full commit hash. It points `main` at
-`sha-<commit hash>` and deploys it.
+To deploy an earlier build, run the Rollback workflow with its full commit hash. It checks that
+`sha-<commit hash>` exists in GHCR, then runs the same script. The next push to `main` deploys the
+new commit again.
 
 | Secret | Stored in | Scope |
 |---|---|---|
-| Coolify API token | Proton Pass item `coolify` (folder `ui`), field `ui_deploy_token` | `deploy` permission, app `tin-ui` only |
+| Coolify API token | Proton Pass item `coolify` (folder `ui`), field `ui_deploy_token` | `deploy` and `write` permissions, app `tin-ui` only |
 | Proton Pass token `gh-actions-ui` | GitHub secret `PASS_CLI_PAT` | Viewer on the vault `throw-if-null` |
 
 GHCR pushes use the workflow's `GITHUB_TOKEN`. Coolify pulls the image with the registry credentials
@@ -188,11 +192,13 @@ One-time setup, for a new server or app:
 
 1. DNS: an `A` record from `ui.appsandtools.work` to the server's IP address, DNS only, so that
    Coolify's Caddy obtains the certificate.
-2. Coolify: a Docker Image application with the image `ghcr.io/throw-if-null/ui-storybook`, tag
-   `main`, exposed port 80 and the domain `https://ui.appsandtools.work`. Its UUID goes in
-   `deploy/.env.production`. The server needs registry credentials for `ghcr.io`.
-3. Coolify: an API token with only the `deploy` permission, limited to the app. Store it in the
-   field `ui_deploy_token` of the Proton Pass item `coolify` in the folder `ui`.
+2. Coolify: a Docker Image application with the image `ghcr.io/throw-if-null/ui-storybook`, any
+   tag (the first deploy replaces it), exposed port 80 and the domain
+   `https://ui.appsandtools.work`. Its UUID goes in `deploy/.env.production`. The server needs
+   registry credentials for `ghcr.io`.
+3. Coolify: an API token with the `deploy` and `write` permissions, limited to the app. `write`
+   lets the deploy set the image tag. Store it in the field `ui_deploy_token` of the Proton Pass
+   item `coolify` in the folder `ui`.
 4. Proton Pass: a token for GitHub with read access to the vault. A grant on a single item fails
    with `Error decrypting item key` (pass-cli 2.7.1), so the token can read every item in
    `throw-if-null`:

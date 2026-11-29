@@ -1,6 +1,6 @@
 name: Rollback
 
-# Points the image's `main` tag at an earlier build and deploys it.
+# Deploys an earlier build: points the Coolify app at the image tag sha-<commit> and deploys it.
 on:
   workflow_dispatch:
     inputs:
@@ -11,7 +11,7 @@ on:
 
 permissions:
   contents: read
-  packages: write
+  packages: read
 
 defaults:
   run:
@@ -54,10 +54,10 @@ jobs:
           PROTON_PASS_PERSONAL_ACCESS_TOKEN: ${{ secrets.PASS_CLI_PAT }}
       - name: Check that the secrets resolve
         run: pass-cli run --env-file deploy/.env.production -- true
-      - name: Point main at the build
+      - name: Check that the image exists
         run: |
           echo "$GITHUB_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-          docker buildx imagetools create --tag "$IMAGE:main" "$IMAGE:sha-$SHA"
+          docker buildx imagetools inspect "$IMAGE:sha-$SHA" > /dev/null
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Deploy

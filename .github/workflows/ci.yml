@@ -79,8 +79,8 @@ jobs:
         run: |
           deploy/install-pass-cli.sh "$RUNNER_TEMP/bin"
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
-      # The login and the secret check come before any push, so an expired token or a missing grant
-      # leaves `main` on the image that is deployed. Without a token, pass-cli login falls back to a
+      # The login and the secret check come before the push, so an expired token or a missing grant
+      # fails the job before anything changes. Without a token, pass-cli login falls back to a
       # browser login and waits.
       - name: Log in to Proton Pass
         run: |
@@ -97,8 +97,6 @@ jobs:
         run: |
           echo "$GITHUB_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
           docker push "$IMAGE:sha-$GITHUB_SHA"
-          docker tag "$IMAGE:sha-$GITHUB_SHA" "$IMAGE:main"
-          docker push "$IMAGE:main"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Deploy

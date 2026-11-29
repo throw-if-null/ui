@@ -12,22 +12,30 @@ const SCRIPT = fileURLToPath(new URL('./deploy.sh', import.meta.url))
 const HASH = '0123456789abcdef0123456789abcdef01234567'
 const OLD = 'fedcba9876543210fedcba9876543210fedcba98'
 
-async function runDeploy(args, { deployStatus, version, unset = [], env: overrides = {} }) {
+async function runDeploy(args, { tagStatus = 200, deployStatus, version, unset = [], env: overrides = {} }) {
   const requests = []
   let polls = 0
   const server = createServer((req, res) => {
-    requests.push({ method: req.method, url: req.url, authorization: req.headers.authorization })
-    if (req.method === 'POST' && req.url.startsWith('/api/v1/deploy')) {
-      if (deployStatus === 'no answer') return
-      res.writeHead(deployStatus, { 'content-type': 'application/json' })
-      res.end('{}')
-    } else if (req.method === 'GET' && req.url.startsWith('/version.txt')) {
-      res.writeHead(200, { 'content-type': 'text/plain' })
-      res.end(version(polls++))
-    } else {
-      res.writeHead(404)
-      res.end()
-    }
+    let body = ''
+    req.on('data', chunk => (body += chunk))
+    req.on('end', () => {
+      const { authorization, 'content-type': contentType } = req.headers
+      requests.push({ method: req.method, url: req.url, authorization, contentType, body })
+      if (req.method === 'PATCH' && req.url === '/api/v1/applications/test-uuid') {
+        res.writeHead(tagStatus, { 'content-type': 'application/json' })
+        res.end('{}')
+      } else if (req.method === 'POST' && req.url.startsWith('/api/v1/deploy')) {
+        if (deployStatus === 'no answer') return
+        res.writeHead(deployStatus, { 'content-type': 'application/json' })
+        res.end('{}')
+      } else if (req.method === 'GET' && req.url.startsWith('/version.txt')) {
+        res.writeHead(200, { 'content-type': 'text/plain' })
+        res.end(version(polls++))
+      } else {
+        res.writeHead(404)
+        res.end()
+      }
+    })
   })
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   const stub = `http://127.0.0.1:${server.address().port}`
@@ -64,10 +72,25 @@ test('deploy-succeeds-when-site-serves-hash', async () => {
   // Given Coolify answers 200 and the site serves an old hash first, then the new hash with a newline.
   const r = await runDeploy([HASH], { deployStatus: 200, version: n => (n < 2 ? OLD : `${HASH}\n`) })
   assert.equal(r.code, 0)
+  const tags = r.requests.filter(q => q.method === 'PATCH')
+  assert.equal(tags.length, 1)
+  assert.equal(tags[0].url, '/api/v1/applications/test-uuid')
+  assert.equal(tags[0].authorization, 'Bearer test-token-123')
+  assert.match(tags[0].contentType, /application\/json/)
+  assert.deepEqual(JSON.parse(tags[0].body), { docker_registry_image_tag: `sha-${HASH}` })
   const deploys = r.requests.filter(q => q.method === 'POST')
   assert.equal(deploys.length, 1)
   assert.equal(deploys[0].url, '/api/v1/deploy?uuid=test-uuid')
   assert.equal(deploys[0].authorization, 'Bearer test-token-123')
+  assert.ok(r.requests.indexOf(tags[0]) < r.requests.indexOf(deploys[0]), 'the tag is set before the deploy')
+})
+
+test('deploy-fails-when-coolify-rejects-tag', async () => {
+  const r = await runDeploy([HASH], { tagStatus: 403, deployStatus: 200, version: () => HASH })
+  assert.equal(r.code, 1)
+  assert.match(r.stderr, /403/)
+  assert.equal(r.requests.filter(q => q.method === 'POST').length, 0)
+  assert.equal(r.requests.filter(q => q.url.startsWith('/version.txt')).length, 0)
 })
 
 test('deploy-fails-when-coolify-rejects', async () => {
@@ -114,7 +137,7 @@ test('deploy-fails-when-coolify-does-not-answer', { timeout: 20_000 }, async () 
 })
 
 test('deploy-never-prints-token', async () => {
-  for (const opts of [{ deployStatus: 401 }, { deployStatus: 200, version: () => OLD }]) {
+  for (const opts of [{ tagStatus: 403, deployStatus: 200 }, { deployStatus: 401 }, { deployStatus: 200, version: () => OLD }]) {
     const r = await runDeploy([HASH], { version: () => OLD, ...opts })
     assert.doesNotMatch(r.stdout + r.stderr, /test-token-123/)
   }
