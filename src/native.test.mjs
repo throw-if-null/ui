@@ -1,13 +1,15 @@
 // Feature: the native build. Boundary: the modules `npm run build` writes to dist/native/, read as
-// files and imported as a consumer imports them. Run `npm run build` first.
+// files and imported as a consumer imports them, and the package `npm pack` makes. Run
+// `npm run build` first.
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 
+const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const SRC = fileURLToPath(new URL('.', import.meta.url))
 const NATIVE = fileURLToPath(new URL('../dist/native/', import.meta.url))
 const ENTRY = new URL('../dist/native/native.js', import.meta.url).href
@@ -30,6 +32,32 @@ function inNewNode(probe, ...args) {
   assert.equal(status, 0, stderr)
   return JSON.parse(output[3])
 }
+
+test('legacy-build-unchanged: the legacy files are built and the exports are those of 0.7', () => {
+  for (const file of ['dist/index.js', 'dist/index.d.ts', 'dist/styles.css']) {
+    assert.ok(existsSync(join(ROOT, file)), `${file} is missing`)
+  }
+  assert.ok(readdirSync(join(ROOT, 'dist/fonts')).some(file => file.endsWith('.woff2')))
+  const { exports } = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
+  assert.deepEqual(exports, {
+    '.': { types: './dist/index.d.ts', import: './dist/index.js' },
+    './styles.css': './dist/styles.css',
+    './package.json': './package.json',
+  })
+})
+
+test('legacy-build-unchanged: no native module is in the legacy output or the tarball', () => {
+  const [{ files }] = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json'], { cwd: ROOT, encoding: 'utf8' }))
+  const packed = files.map(file => file.path)
+  assert.ok(packed.includes('dist/index.js'))
+  assert.deepEqual(packed.filter(path => path.startsWith('dist/native/')), [])
+  for (const file of modules) {
+    const stem = file.replace(/\.js$/, '')
+    for (const legacy of [`dist/${stem}.js`, `dist/${stem}.d.ts`]) {
+      assert.ok(!existsSync(join(ROOT, legacy)), `the legacy build emitted ${legacy}`)
+    }
+  }
+})
 
 test('native-output-framework-free', () => {
   const framework = /^(react|react-dom|@base-ui\/react)(\/|$)/
