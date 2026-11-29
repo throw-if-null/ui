@@ -46,6 +46,13 @@ test('image-serves-story-frame', async () => {
   assert.match(res.headers.get('content-type'), /text\/html/)
 })
 
+test('image-allows-same-origin-framing', async () => {
+  // Storybook renders each story in an iframe of the same origin.
+  const res = await fetch(`${base}/iframe.html`)
+  assert.notEqual(res.headers.get('x-frame-options')?.toUpperCase(), 'DENY')
+  assert.doesNotMatch(res.headers.get('content-security-policy') ?? '', /frame-ancestors\s+'none'/)
+})
+
 test('image-serves-version', async () => {
   const res = await fetch(`${base}/version.txt`)
   assert.equal(res.status, 200)

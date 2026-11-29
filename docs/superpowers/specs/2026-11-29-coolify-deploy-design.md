@@ -58,9 +58,11 @@ reference, never the secret itself.
 
 ### Image
 
-`deploy/Dockerfile` starts from a pinned `caddy` Alpine image and copies `storybook-static/` and
-`deploy/Caddyfile` into it. The Caddyfile serves the files over plain HTTP on port 80; Coolify's
-Caddy terminates TLS. Before the image build, CI writes the commit hash to
+`deploy/Dockerfile` starts from a pinned `static-web-server` image, chosen for its size (17 MB with
+the Storybook build, against 73 MB with Caddy), and copies `storybook-static/` and `deploy/sws.toml`
+into it. It serves the files over plain HTTP on port 80, without compression; Coolify's Caddy
+terminates TLS. Hashed files under `/assets/` are cached as immutable, and every other file is
+revalidated. Before the image build, CI writes the commit hash to
 `storybook-static/version.txt`.
 
 The image is `ghcr.io/throw-if-null/ui-storybook` with two tags:
@@ -130,9 +132,8 @@ and token rotation. PR #15 (Cloudflare) is closed.
 
 ## Left to the builder
 
-- The pinned Caddy and `pass-cli` versions, and the install method (`protonpass/install-cli-action`
+- The pinned image and `pass-cli` versions, and the install method (`protonpass/install-cli-action`
   or the install script with a checksum check).
 - Poll interval and timeout.
 - Whether a `pass://` reference by vault name resolves under an item-only grant. If it does not,
   use the vault's share ID in the reference.
-- Cache headers in the Caddyfile.

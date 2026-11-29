@@ -1,0 +1,28 @@
+[general]
+host = "::"
+port = 80
+root = "/public"
+log-level = "error"
+
+# Replaced by the headers below: the built-in rules give HTML a one-day max-age.
+cache-control-headers = false
+
+# Its X-Frame-Options: DENY would block Storybook, which renders each story in a same-origin iframe.
+security-headers = false
+
+# Compressing each response costs memory and CPU on a one-vCPU server.
+compression = false
+
+[advanced]
+
+# Every file is revalidated, so a browser never keeps an iframe.html that points at chunks a newer
+# deploy removed.
+[[advanced.headers]]
+source = "**"
+headers = { Cache-Control = "no-cache" }
+
+# Files under /assets/ have a content hash in their names. A later entry replaces the header that an
+# earlier entry set.
+[[advanced.headers]]
+source = "/assets/**"
+headers = { Cache-Control = "public, max-age=31536000, immutable" }
