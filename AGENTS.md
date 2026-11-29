@@ -12,7 +12,7 @@ Layout:
   (`DECISIONS.md` D-03). `npm run build` writes it to `dist/native/`, one module per source module,
   outside `exports` and the published tarball. Native modules are the `.ts` files it imports: no JSX,
   no React or Base UI, and relative imports end in `.js`. The `*.test.mjs` files beside them test
-  `dist/native/` with `node --test`.
+  `dist/native/` with `node --test`. Every native controller follows `docs/controller-lifecycle.md`.
 - `src/ui-error/`: the crosscut `UiError`, the error model of the native API (`DECISIONS.md` D-07).
 - `src/styles.css`: the package stylesheet. It imports every CSS file into the cascade layer `ui`.
 - `src/tokens/`: palette and semantic tokens with default-theme values.

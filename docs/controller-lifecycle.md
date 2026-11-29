@@ -1,0 +1,54 @@
+# Native controller lifecycle
+
+A controller adds a component's behavior to markup that is already on the page. Every native controller
+follows the lifecycle on this page, and each controller's tests check it. A component's documentation links
+here and adds what is specific to it: its markup, its options, the attributes its controller adds and its
+error codes.
+
+The native API is not published yet. It replaces the React API in 1.0.0 ([`DECISIONS.md`](../DECISIONS.md)
+D-03).
+
+## Importing
+
+Importing a native module changes nothing: it reads no DOM, adds no listener and sets no global. A controller
+exists only after a `create*` call.
+
+## Creating a controller
+
+A component's `create*` function takes the component's root element and returns a handle that controls it.
+
+`create*` checks the element, the parts the component requires and the options before it changes the DOM. If a
+check fails, it raises a `UiError` and leaves the markup as it was:
+
+| Mistake | `category` |
+|---|---|
+| The element, or a part the component requires, is missing or wrong. | `invalid-markup` |
+| An option is out of range. | `invalid-argument` |
+| The element already has a controller of this component. | `invalid-state` |
+
+`UiError` is exported by the native entry. Its declaration in
+[`src/ui-error/ui-error.ts`](../src/ui-error/ui-error.ts) documents `category`, `code` and `message`.
+
+## One controller per element
+
+A controller marks its root element. A second `create*` of the same component on a marked element raises
+`invalid-state`, and the first handle keeps control.
+
+The mark is a property of the element object, not an attribute, so it is not part of the HTML. Neither a copy
+made by `cloneNode()` nor an element parsed from HTML (by `innerHTML`, from a server response or from a restored
+history snapshot) has a mark or a controller. Call `create*` on it.
+
+## Destroying a controller
+
+`destroy()` removes everything the controller added: its listeners, its timers, its positioning subscriptions,
+the attributes it added and the mark. Call it before you remove the element from the page.
+
+- A second `destroy()` does nothing.
+- After `destroy()`, every other method of the handle raises `invalid-state`.
+- After `destroy()`, `create*` on the same element returns a new handle. The old handle stays destroyed.
+
+## Listeners outside the element
+
+A controller adds a listener to `document` or `window` only while its popup is open, and removes it when the
+popup closes or the controller is destroyed. No controller keeps a listener for the life of the page, and no
+controller installs a global error handler or writes to the console.
