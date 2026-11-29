@@ -112,10 +112,10 @@ Entries D-01 to D-10 decide the native migration planned in
 ## D-06 Planning artifacts
 
 - **Date**: 2026-11-29
-- **Decision**: The migration plan is `docs/framework-independent-migration.md`. `docs/migration/discovery.md` and
-  `docs/migration/component-inventory.md` are the evidence the issues cite. The GitHub Project
-  [#7](https://github.com/orgs/throw-if-null/projects/7) holds the backlog, and this file holds the decisions; no
-  backlog or decision copy is kept in `docs/`.
+- **Decision**: The migration plan is `docs/framework-independent-migration.md`; its status line marks the sections
+  that the project and this file replace. `docs/migration/discovery.md` and `docs/migration/component-inventory.md` are
+  the evidence the issues cite. The GitHub Project [#7](https://github.com/orgs/throw-if-null/projects/7) holds the
+  backlog, and this file holds the decisions. No other copy of either is kept.
 - **Reason**: One source of truth for the work and one for decisions.
 - **Decided by**: Mirza Merdovic
 - **Revisit when**: The project or this log cannot hold what a later session needs.
@@ -181,8 +181,8 @@ Entries D-01 to D-10 decide the native migration planned in
   total; the custom Select ≤ 5 KB; fonts reported, not budgeted. A regression above 5 % and 0.5 KB in the same
   scenario warns. Budgets change only through a reviewed entry here. UI-019 confirms or revises these values from
   the vertical slice's measurements, in a new entry.
-- **Reason**: Measured at 0.7.0: the stylesheet is 5.1 KB gzip; the design system adds 80.9 KB gzip of JS to a React
-  consumer that uses every export.
+- **Reason**: Set from the 0.7.0 measurements in `docs/migration/discovery.md` section 4. The plan's 18 KiB ceiling for
+  the stylesheet is far above its measured size and would not catch a regression.
 - **Decided by**: Mirza Merdovic
 - **Revisit when**: UI-019 measures the vertical slice.
 - **Issue**: #41

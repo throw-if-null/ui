@@ -3,7 +3,7 @@
 Inventory at `93f3107` (0.7.0). Sources: `src/index.ts`, every component's `.tsx`, `.css` and story, Base UI 1.9.0
 as installed, and roach `main` at `c28dfdd` (the only consumer). Base UI behavior marked *(DOM capture)* is inferred
 from Base UI's documented behavior and must be confirmed by UI-003's rendered-DOM capture before UI-012 freezes the
-selector map.
+selector map. Issue keys (`UI-xxx`) map to issue numbers in [#31](https://github.com/throw-if-null/ui/issues/31).
 
 Category: **A** CSS on semantic HTML, **B** native browser behavior, **C** local DOM controller, **D** difficult
 parity that needs a PoC or a decision.
@@ -41,7 +41,7 @@ parity that needs a PoC or a decision.
 
 Every exported `*Props` type that extends `ComponentProps<typeof Base…>` publishes Base UI's whole prop surface,
 including `render`, state-function `className` and `style`, and Base UI event details. None of that has a native
-equivalent. The migration guide lists it as removed at the release boundary (D-03).
+equivalent. It is removed at 1.0.0 (D-03, D-05), and the migration guide (UI-044) maps each roach usage.
 
 ## 2. Per family
 
@@ -67,8 +67,7 @@ equivalent. The migration guide lists it as removed at the release boundary (D-0
 - **Stories**: label association and typing; `ForwardsRef` (a React `ref` reaches the input).
 - **roach**: `type` text/number/url, `min`, `step`, `readOnly`, `autoFocus`, `ref`, controlled `value`, key handlers.
 - **Native target**: `<input class="ui-input">`; `<div class="ui-input-group"><span class="ui-input-group-icon"
-  aria-hidden="true">…</span><input class="ui-input"></div>`. `ForwardsRef` has no native meaning: the element is
-  the input. No JS.
+  aria-hidden="true">…</span><input class="ui-input"></div>`. No JS.
 
 ### Label, Textarea, Badge, Text, Overline
 
@@ -126,9 +125,9 @@ some browsers lack; the fallback is the fixed `min-height` and vertical resize.
 - **roach**: always controlled (`open`, `onOpenChange`), content and footer `className`.
 - **Native target**: `<dialog class="ui-chrome ui-dialog" aria-labelledby aria-describedby>` opened with
   `showModal()`, `::backdrop` with `--ui-color-overlay`, close button in `<form method="dialog">`. Page scroll lock in
-  CSS with `:root:has(dialog:modal)`. A small controller only for what the platform lacks: outside-click dismissal
-  and exit transitions in browsers without `overlay` transitions. Not tested today, to add as criteria: initial focus,
-  focus return, outside click, nested dialogs.
+  CSS with `:root:has(dialog:modal)`. A small controller only for outside-click dismissal; exit transitions run in
+  CSS where the browser supports them (D-05). Not tested today, to add as criteria: initial focus, focus return,
+  outside click, nested dialogs.
 
 ### AlertDialog
 
@@ -182,9 +181,8 @@ As Dialog, with `side` (`right` default) and slide transitions. roach: two contr
 - **Stories**: ArrowRight raises the value by one (asserts the `aria-valuenow` attribute); disabled renders.
 - **roach**: one slider, `min`/`max`/`step`, `value={[n]}`, `thumbLabel`.
 - **Native target**: `<input type="range" class="ui-slider" aria-label>`. Firefox styles the filled part with
-  `::-moz-range-progress`; Chromium and WebKit need a `--ui-slider-fill` custom property that a tiny controller sets
-  (CSSOM writes are allowed under a strict CSP). A native range has no `aria-valuenow` attribute, so `KeyboardStep`
-  must assert the value instead: a criterion change.
+  `::-moz-range-progress`; Chromium and WebKit need a `--ui-slider-fill` custom property that a small controller sets
+  (CSSOM writes are allowed under a strict CSP). A native range has no `aria-valuenow` attribute.
 
 ### Toggle
 
@@ -215,7 +213,8 @@ As Dialog, with `side` (`right` default) and slide transitions. roach: two contr
 - **Base UI provides**: `role="toolbar"`, `aria-orientation`, `data-orientation`, roving tabindex, disabled items stay
   focusable *(DOM capture)*.
 - **Stories**: named toolbar; toggles keep their own state; ArrowRight/ArrowLeft move focus; hover shows a tooltip.
-- **roach**: map tools (two toggles with tooltips) and zoom (ghost buttons, `disabled`).
+- **roach**: map tools and zoom. Each map tool is
+  `TooltipTrigger render={<ToolbarButton render={<Toggle …/>} />}`; zoom uses ghost buttons, some `disabled`.
 - **Native target**: `<div role="toolbar" class="ui-chrome ui-toolbar" aria-label aria-orientation>`; a controller owns
   `tabindex` only. Toggle owns `aria-pressed`; tooltip owns `aria-describedby`. Disjoint attributes let the three
   behaviors share one `<button>`.
@@ -244,7 +243,7 @@ As Dialog, with `side` (`right` default) and slide transitions. roach: two contr
   only, two providers.
 - **Native target**: `createToastManager({ viewport })` returning an instance with `add`, `close` and `destroy`; text
   set with `textContent`; persistent polite and assertive live regions; no `role="dialog"`; a limit option with
-  default 3; no swipe and no F6 shortcut (D-05). The role change alters an existing criterion.
+  default 3; no swipe and no F6 shortcut (D-05).
 
 ### Tokens, themes, palettes
 
@@ -288,7 +287,7 @@ Wrapper-set attributes keep working: `data-variant`, `data-size`, `data-tone`, `
 |---|---|---|
 | Button `Secondary`, `Disabled` | Callback (`onClick` called once / not called) | Restate as native `click` reaching a listener once / not at all |
 | Input `WithLabel`, Label, Textarea | DOM | Given changes only |
-| Input `ForwardsRef` | React-only | Retire: no native meaning (approval needed) |
+| Input `ForwardsRef` | React-only | Retired (D-05): the native element is the input |
 | Text `Sizes`, Overline `AsSectionHeading` | DOM, computed style | Given changes only |
 | Separator, Badge, ScrollArea, Slider `Disabled`, variant stories | Render + a11y | Given changes only |
 | Window `Default` / `Closable` | DOM / callback | Given / restate close as a click on the close button |
@@ -304,4 +303,5 @@ Wrapper-set attributes keep working: `data-variant`, `data-size`, `data-tone`, `
 | Toast `ErrorStaysUntilClosed` | DOM | Given changes only |
 | Palettes, Themes | Computed style | Given changes only |
 
-Every row is a change of expected behavior under the protocol, approved with its test diff in the component's issue.
+Each row is ported under the behavioral-verification change process; [`discovery.md`](discovery.md) section 2 states
+why.

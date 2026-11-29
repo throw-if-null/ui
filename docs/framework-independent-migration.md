@@ -5,7 +5,7 @@
 **Revision:** 2 — repository-grounded, 2026-11-29  
 **Baseline:** `main` at [`93f3107355dc688348a0e1af73c749aad50c54c3`](https://github.com/throw-if-null/ui/commit/93f3107355dc688348a0e1af73c749aad50c54c3), package version `0.7.0`  
 **Audience:** Maintainer, Claude Code, contributors  
-**Status:** Proposed architecture and component-specific backlog; implementation and release decisions pending maintainer approval.
+**Status:** Architecture reference, partly superseded. [`DECISIONS.md`](../DECISIONS.md) (D-01 to D-10) replaces the decisions in section 2.4 and the budgets in section 8.1. The GitHub Project [throw-if-null/ui — Native Web Migration](https://github.com/orgs/throw-if-null/projects/7) replaces the project setup, backlog, issue template and kickoff in sections 11, 12, 13 and 15. Where any passage differs from those two, they hold.
 
 ## 0. Executive summary and how to use this document
 
