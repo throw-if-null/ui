@@ -179,7 +179,7 @@ To deploy an earlier build, run the Rollback workflow with its full commit hash.
 | Secret | Stored in | Scope |
 |---|---|---|
 | Coolify API token | Proton Pass item `coolify` (folder `ui`), field `ui_deploy_token` | `deploy` permission, app `tin-ui` only |
-| Proton Pass token `gh-actions-ui` | GitHub secret `PASS_CLI_PAT` | Viewer on the item `coolify` only |
+| Proton Pass token `gh-actions-ui` | GitHub secret `PASS_CLI_PAT` | Viewer on the vault `throw-if-null` |
 
 GHCR pushes use the workflow's `GITHUB_TOKEN`. Coolify pulls the image with the registry credentials
 configured on the server.
@@ -192,14 +192,15 @@ One-time setup, for a new server or app:
    `main`, exposed port 80 and the domain `https://ui.appsandtools.work`. Its UUID goes in
    `deploy/.env.production`. The server needs registry credentials for `ghcr.io`.
 3. Coolify: an API token with only the `deploy` permission, limited to the app. Store it in the
-   field `ui_deploy_token` of the Proton Pass item `coolify` in the folder `ui`. The token for GitHub
-   can read every field of that item, so the item holds no other secrets.
-4. Proton Pass: a token for GitHub that can read only that item:
+   field `ui_deploy_token` of the Proton Pass item `coolify` in the folder `ui`.
+4. Proton Pass: a token for GitHub with read access to the vault. A grant on a single item fails
+   with `Error decrypting item key` (pass-cli 2.7.1), so the token can read every item in
+   `throw-if-null`:
 
    ```bash
    pass-cli personal-access-token create --name gh-actions-ui --expiration 1y
    pass-cli personal-access-token access grant --personal-access-token-name gh-actions-ui \
-     --vault-name throw-if-null --item-title coolify --role viewer
+     --vault-name throw-if-null --role viewer
    ```
 
 5. GitHub: store that token with `gh secret set PASS_CLI_PAT`.
