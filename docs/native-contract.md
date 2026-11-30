@@ -11,13 +11,15 @@ of the Base UI markup to its native replacement. The native API is not published
 
 The native API keeps these parts of 0.7 as they are (D-01):
 
-- The cascade layer `ui`, which holds all package CSS. README's "Cascade layers and Tailwind" says how to order it
-  with the consumer's layers.
-- The root styling in `src/tokens/tokens.css`: the text color, background, body font and line height of the root
-  element. It uses `:where(:root)`, which has zero specificity, so a consumer rule on `html` overrides it.
+- The cascade layer `ui`, which holds all package CSS. README's
+  [Cascade layers and Tailwind](../README.md#cascade-layers-and-tailwind) says how to order it with the consumer's
+  layers.
+- The root styling in [`src/tokens/tokens.css`](../src/tokens/tokens.css): the text color, background, body font and
+  line height of the root element. It uses `:where(:root)`, which has zero specificity, so a consumer rule on `html`
+  overrides it.
 - The theme attributes `data-theme`, `data-palette` and `data-mode`, with the values and defaults that README's
-  "Use" lists.
-- The semantic token names that README's "Tokens and themes" lists.
+  [Use](../README.md#use) lists.
+- The semantic token names that README's [Tokens and themes](../README.md#tokens-and-themes) lists.
 
 ## Component page template
 
