@@ -1,10 +1,13 @@
 /* Repeats :hover so that a pressed toggle keeps its color under the pointer. */
+.ui-toggle[aria-pressed="true"],
+.ui-toggle[aria-pressed="true"]:hover,
 .ui-toggle[data-pressed],
 .ui-toggle[data-pressed]:hover {
   background-color: var(--ui-color-accent);
   color: var(--ui-color-accent-text);
 }
 
+.ui-toggle[aria-pressed="true"]:not([data-variant="ghost"]),
 .ui-toggle[data-pressed]:not([data-variant="ghost"]) {
   translate: var(--ui-press-offset) var(--ui-press-offset);
   box-shadow: var(--ui-shadow-pressed);

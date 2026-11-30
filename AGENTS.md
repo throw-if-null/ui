@@ -30,6 +30,24 @@ Rules for this package:
 
 - Component CSS reads only semantic tokens, never `--ui-palette-*`. A new visual property that themes
   must control becomes a semantic token in `src/tokens/tokens.css` and in every theme.
+- Until cutover, component CSS styles both the Base UI markup and the native markup (`DECISIONS.md`
+  D-03), and the legacy rendering must not change: legacy stories and the Visual comparison pass. A
+  rule that keys on a Base UI state hook lists the native selector first and the legacy selector
+  after it, one per line, and keeps its declarations:
+
+  ```css
+  .ui-toggle[aria-pressed="true"],
+  .ui-toggle[data-pressed] {
+  ```
+
+  Pair two selectors only if they have the same specificity and `docs/migration/dom-baseline/` shows
+  that the legacy markup has the native state exactly when it has the hook. The legacy markup then
+  matches both and renders as before, and deleting the legacy selector does not change how the native
+  markup renders. Inside `:not()`, add the native state as another argument under the same
+  conditions. Where no such pair exists, add a rule that only the native markup matches and leave the
+  legacy rule as it is. `docs/migration/component-inventory.md` section 3 lists each hook and its
+  native replacement. At cutover, delete every selector, `:not()` argument, rule and declaration that
+  serves only the legacy markup.
 - A new component gets its own folder. Register its CSS in `src/styles.css` and its exports in
   `src/index.ts`.
 - Stories import only from `../index`. A story is the component's test: give interactive behavior a
