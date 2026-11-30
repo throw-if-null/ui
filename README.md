@@ -227,3 +227,60 @@ Both tokens expire after one year:
 The Release workflow opens PRs with `GITHUB_TOKEN`. The repository setting "Allow GitHub Actions to
 create and approve pull requests" must be on. GitHub does not run workflows on PRs that
 `GITHUB_TOKEN` opens, so CI does not run on the "Version packages" PR.
+
+#### Legacy 0.x fixes
+
+Once `main` releases 1.x, a 0.x fix ships from the branch `legacy/0.x` under the dist-tag `legacy`
+([D-03](DECISIONS.md#d-03-packaging-release-boundary-and-legacy-line)). Publishing under `legacy`
+leaves `latest` on 1.x. A consumer that pins `^0.7.0` gets the fix through its version range. The
+Release workflow runs only on pushes to `main`, so a maintainer versions and publishes the fix by
+hand. While `main` releases 0.x, a 0.x fix follows the steps above.
+
+1. Cut `legacy/0.x` from the last 0.x tag. Later fixes reuse the branch.
+
+   ```bash
+   git fetch origin --tags
+   git switch -c legacy/0.x "$(git tag --list 'v0.*' --sort=-v:refname | head -n 1)"
+   git push -u origin legacy/0.x
+   ```
+
+2. Make the fix on a branch from `legacy/0.x`, add a patch changeset with `npx changeset`, and open
+   the PR against the legacy branch: `gh pr create --base legacy/0.x`. CI checks the PR.
+
+3. After the PR is merged, version the package on `legacy/0.x`. `changeset version` raises the
+   version in `package.json` and writes `CHANGELOG.md`.
+
+   ```bash
+   git switch legacy/0.x
+   git pull
+   npx changeset version
+   git commit -am "Version packages"
+   git push
+   ```
+
+4. Check the package. The output ends with the registry `https://npm.pkg.github.com`, the tag
+   `legacy` and the new version.
+
+   ```bash
+   npm ci
+   npm run build
+   npm publish --dry-run --tag legacy
+   ```
+
+5. Only after the maintainer approves the release, publish it and push the git tag that
+   `changeset publish` creates. Publishing needs a token with the `write:packages` scope. npm reads
+   it from `NODE_AUTH_TOKEN` through the `.npmrc` lines from [Install](#install), placed in the user
+   `~/.npmrc`.
+
+   ```bash
+   gh auth refresh -s write:packages
+   export NODE_AUTH_TOKEN=$(gh auth token)
+   npm run release -- --tag legacy
+   git push origin "v$(node -p "require('./package.json').version")"
+   ```
+
+   `npm run release` builds the package and runs `changeset publish`. Without `--tag legacy`,
+   Changesets publishes under `latest`, and `latest` moves from 1.x to the 0.x fix.
+
+6. Check the dist-tags with `npm view @throw-if-null/ui dist-tags`: `latest` names the 1.x version
+   and `legacy` the new 0.x version.
