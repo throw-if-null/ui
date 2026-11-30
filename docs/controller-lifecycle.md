@@ -2,11 +2,9 @@
 
 A controller adds a component's behavior to markup that is already on the page. Every native controller
 follows the lifecycle on this page, and each controller's tests check it. A component's documentation links
-here and adds what is specific to it: its markup, its options, the attributes its controller adds and its
-error codes.
-
-The native API is not published yet. It replaces the React API in 1.0.0 ([`DECISIONS.md`](../DECISIONS.md)
-D-03).
+here and adds what is specific to it, in the sections of the
+[component page template](native-contract.md#component-page-template). [`native-contract.md`](native-contract.md)
+also says what the native API keeps from 0.7 and when it is published.
 
 ## Importing
 
