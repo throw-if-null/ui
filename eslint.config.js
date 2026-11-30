@@ -11,10 +11,14 @@ export default defineConfig([
     extends: [
       js.configs.recommended,
       tseslint.configs.recommended,
-      reactHooks.configs.flat.recommended,
     ],
     languageOptions: {
       globals: globals.browser,
     },
+  },
+  // React code is .tsx. The native modules are .ts and use no React.
+  {
+    files: ['**/*.tsx'],
+    extends: [reactHooks.configs.flat.recommended],
   },
 ])

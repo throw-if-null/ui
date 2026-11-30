@@ -8,6 +8,12 @@ Base UI. `README.md` describes the public contract and how consumers install and
 Layout:
 
 - `src/index.ts`: the public export list.
+- `src/native.ts`: the staging entry of the framework-free API, which replaces the React API in 1.0.0
+  (`DECISIONS.md` D-03). `npm run build` writes it to `dist/native/`, one module per source module,
+  outside `exports` and the published tarball. Native modules are the `.ts` files it imports: no JSX,
+  no React or Base UI, and relative imports end in `.js`. The `*.test.mjs` files beside them test
+  `dist/native/` with `node --test`. Every native controller follows `docs/controller-lifecycle.md`.
+- `src/ui-error/`: the crosscut `UiError`, the error model of the native API (`DECISIONS.md` D-07).
 - `src/styles.css`: the package stylesheet. It imports every CSS file into the cascade layer `ui`.
 - `src/tokens/`: palette and semantic tokens with default-theme values.
 - `src/themes/`: one file per theme, overriding semantic tokens under `[data-theme="<name>"]`.
@@ -33,8 +39,9 @@ Rules for this package:
   a changeset (`npx changeset`).
 
 Commands: `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:deploy`, `npm run build`,
-`npm run storybook`.
-`npm test` needs Playwright's Chromium: `npx playwright install chromium`.
+`npm run test:native`, `npm run storybook`.
+`npm test` needs Playwright's Chromium: `npx playwright install chromium`. `npm run test:native` needs
+`npm run build` first.
 
 ## Coral
 
