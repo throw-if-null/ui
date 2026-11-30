@@ -23,6 +23,8 @@ Layout:
   styles that every window-like component shares.
 - `deploy/`: the Storybook image and the Coolify deploy script, outside the package. README's
   "Deployment" section describes the flow.
+- `legacy-baseline/`: the rendered DOM and screenshots of every legacy story state, outside the
+  package. README's "Legacy baseline" section describes how to refresh them.
 
 Rules for this package:
 
@@ -39,7 +41,7 @@ Rules for this package:
   a changeset (`npx changeset`).
 
 Commands: `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:deploy`, `npm run build`,
-`npm run test:native`, `npm run storybook`.
+`npm run test:native`, `npm run storybook`, `npm run capture:dom`, `npm run test:visual`.
 `npm test` needs Playwright's Chromium: `npx playwright install chromium`. `npm run test:native` needs
 `npm run build` first.
 

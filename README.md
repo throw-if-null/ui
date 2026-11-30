@@ -141,7 +141,29 @@ npm run typecheck
 npm run build                     # dist/index.js, dist/index.d.ts, dist/styles.css, dist/fonts/, dist/native/
 npm run test:native               # the unpublished native build in dist/native/; run the build first
 npm run test:deploy               # the deploy script against an HTTP stub
+npm run capture:dom               # rewrites the legacy DOM capture in docs/migration/dom-baseline/
+npm run test:visual               # screenshot comparison; skipped unless CI or UI_VISUAL=1 is set
 ```
+
+### Legacy baseline
+
+`legacy-baseline/` records how the React components render, as evidence for the native migration
+([`docs/migration/component-inventory.md`](docs/migration/component-inventory.md)). It renders every
+story without its play function, plus a few fixtures for usages no story shows, and drives each
+through the states listed in `legacy-baseline/states.ts`: open, highlighted, pressed and so on.
+
+- **DOM capture**: `npm run capture:dom` rewrites one file per component family in
+  `docs/migration/dom-baseline/`. Review the diff before committing it.
+- **Screenshots**: every story state in the default theme and the ten retro combinations, compared
+  with `legacy-baseline/__screenshots__/` by the Visual workflow on every pull request and push to
+  `main`. Font rendering differs between machines, so baselines come only from CI. A failed
+  comparison uploads the `visual-diffs` artifact with the reference, actual and diff images. Locally,
+  `UI_VISUAL=1 npm run test:visual` compares against the CI baselines and writes none.
+
+To update the baselines, for a new story or state or an intended visual change, run the Visual
+workflow manually on the branch (Actions → Visual → Run workflow). It renders every screenshot in CI
+and opens a pull request with them against that branch. Review the images and merge it. GitHub runs
+no checks on that pull request, because `GITHUB_TOKEN` opened it.
 
 ### Deployment
 

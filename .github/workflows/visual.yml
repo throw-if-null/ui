@@ -1,0 +1,128 @@
+name: Visual
+
+# Compares screenshots of every legacy story state with the baselines in
+# legacy-baseline/__screenshots__/ (D-09). Screenshots are compared only here, in CI's Linux
+# Chromium, because font rendering differs between machines.
+#
+# Run the workflow manually on a branch to regenerate the baselines: `generate` renders them, and
+# `propose` opens a pull request with them against that branch.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+
+jobs:
+  compare:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-${{ vars.UBUNTU_VERSION }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      # Until the first baselines are merged there is nothing to compare, and the job passes.
+      - id: baselines
+        name: Check for baselines
+        run: |
+          if [[ -d legacy-baseline/__screenshots__ ]]; then
+            echo "exist=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::No visual baselines yet. Run the Visual workflow on main to propose them."
+            echo "exist=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.baselines.outputs.exist == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - if: steps.baselines.outputs.exist == 'true'
+        run: npm ci
+      - if: steps.baselines.outputs.exist == 'true'
+        run: npx playwright install --with-deps chromium
+      - if: steps.baselines.outputs.exist == 'true'
+        run: npm run test:visual
+      # The reference, actual and diff image of every screenshot that differs.
+      - if: failure() && steps.baselines.outputs.exist == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-diffs
+          path: .vitest/attachments
+          retention-days: 7
+
+  generate:
+    if: github.event_name == 'workflow_dispatch' && github.ref_type == 'branch'
+    runs-on: ubuntu-${{ vars.UBUNTU_VERSION }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # Starts from an empty folder, so a removed story or state loses its screenshots.
+      - run: |
+          rm -rf legacy-baseline/__screenshots__
+          npm run test:visual -- --update
+      - uses: actions/upload-artifact@v7
+        with:
+          name: visual-baselines
+          path: legacy-baseline/__screenshots__
+          if-no-files-found: error
+          retention-days: 7
+
+  # Runs apart from `generate`, so the write token never shares a runner with `npm ci` and the
+  # dependencies' install scripts. It takes only PNG files from the artifact and runs none of them.
+  propose:
+    needs: generate
+    runs-on: ubuntu-${{ vars.UBUNTU_VERSION }}
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: visual-baselines
+          path: ${{ runner.temp }}/visual-baselines
+      - name: Replace the baselines with the generated ones
+        run: |
+          rm -rf legacy-baseline/__screenshots__
+          cd "$RUNNER_TEMP/visual-baselines"
+          find . -type f -name '*.png' -exec install -D -m 644 {} "$GITHUB_WORKSPACE/legacy-baseline/__screenshots__/{}" \;
+      # GitHub runs no workflow on a pull request that GITHUB_TOKEN opens, so the pull request has
+      # no checks. The comparison runs on the base branch once it is merged.
+      - name: Open a pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BASE: ${{ github.ref_name }}
+          BRANCH: visual-baselines/${{ github.run_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          git add --all legacy-baseline/__screenshots__
+          if git diff --cached --quiet; then
+            echo "::notice::The generated baselines equal the committed ones."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$BRANCH"
+          git commit -m "Update the visual baselines" -m "Generated in CI's Linux Chromium by $RUN_URL."
+          git push origin "$BRANCH"
+          gh pr create --base "$BASE" --head "$BRANCH" --title "Update the visual baselines on $BASE" --body "$(cat <<EOF
+          Screenshots of every legacy story state in the default theme and the ten retro combinations,
+          generated in CI's Linux Chromium by $RUN_URL.
+
+          Review every added, changed and removed image before merging. This pull request has no checks:
+          GitHub runs no workflow on a pull request that GITHUB_TOKEN opens. The Visual workflow compares
+          against these baselines on $BASE after the merge.
+          EOF
+          )"

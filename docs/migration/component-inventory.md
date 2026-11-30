@@ -1,9 +1,11 @@
 # Native migration: component parity matrix
 
 Inventory at `93f3107` (0.7.0). Sources: `src/index.ts`, every component's `.tsx`, `.css` and story, Base UI 1.9.0
-as installed, and roach `main` at `c28dfdd` (the only consumer). Base UI behavior marked *(DOM capture)* is inferred
-from Base UI's documented behavior and must be confirmed by UI-003's rendered-DOM capture before UI-012 freezes the
-selector map. Issue keys (`UI-xxx`) map to issue numbers in [#31](https://github.com/throw-if-null/ui/issues/31).
+as installed, and roach `main` at `c28dfdd` (the only consumer). The rendered DOM that UI-003 captured confirms the Base
+UI markup, attributes and focus behavior stated here: [`dom-baseline/`](dom-baseline/) holds one file per family, and
+README's "Legacy baseline" section says how to refresh it. Each family's "Not tested today" list names behavior that
+no story asserts; the family's issue adds those criteria. Issue keys (`UI-xxx`) map to issue numbers in
+[#31](https://github.com/throw-if-null/ui/issues/31).
 
 Category: **A** CSS on semantic HTML, **B** native browser behavior, **C** local DOM controller, **D** difficult
 parity that needs a PoC or a decision.
@@ -48,8 +50,10 @@ equivalent. It is removed at 1.0.0 (D-03, D-05), and the migration guide (UI-044
 ### Button
 
 - **Exports**: `Button`; types `ButtonProps`, `ButtonSize`, `ButtonVariant`.
-- **Base UI provides**: `<button type="button">`, `data-disabled`, `focusableWhenDisabled`, `nativeButton={false}`
-  for non-button elements (role, tabindex, key handling *(DOM capture)*).
+- **Base UI provides**: `<button type="button">`, `data-disabled` beside `disabled`, `focusableWhenDisabled`, and
+  `nativeButton={false}` for a non-button element. On a `<label>`, it adds `role="button"` and `tabindex="0"`, and
+  Enter and Space activate it. Disabled, the `<label>` has `aria-disabled="true"`, `data-disabled` and
+  `tabindex="-1"`: Tab skips it, and a click does not reach the input inside it.
 - **CSS hooks**: `data-variant`, `data-size` (set by the wrapper), `[data-disabled]` (Base UI), `:hover`, `:active`,
   `:focus-visible`. No attribute means `secondary` and `md` already.
 - **Stories**: `Secondary` click calls once; `Disabled` click does not call; variant and size stories render and
@@ -58,6 +62,8 @@ equivalent. It is removed at 1.0.0 (D-03, D-05), and the migration guide (UI-044
   `<Button nativeButton={false} render={<label />} disabled>` around a hidden file input.
 - **Native target**: `<button class="ui-button" data-variant data-size type>`. Disabled look from `:disabled` and from
   `[aria-disabled="true"]` for a `<label>` or `<a>`. No JS.
+- **Not tested today**, to add as criteria: Enter and Space activate the button, the focus ring, and a disabled
+  `<label>` button that Tab skips and whose click does not reach its input.
 
 ### Input, InputGroup
 
@@ -68,21 +74,26 @@ equivalent. It is removed at 1.0.0 (D-03, D-05), and the migration guide (UI-044
 - **roach**: `type` text/number/url, `min`, `step`, `readOnly`, `autoFocus`, `ref`, controlled `value`, key handlers.
 - **Native target**: `<input class="ui-input">`; `<div class="ui-input-group"><span class="ui-input-group-icon"
   aria-hidden="true">…</span><input class="ui-input"></div>`. No JS.
+- **Not tested today**, to add as criteria: a disabled input does not take typing, and the group's icon is hidden from
+  assistive technology.
 
 ### Label, Textarea, Badge, Text, Overline
 
 Plain elements with classes today; the wrappers add `data-variant` (Badge), `data-size`/`data-tone` (Text), and the
 element choice (`as`). Native targets are the same elements and attributes. Stories: Label and Textarea association,
 Text tag and zero margin, Overline heading role and `text-transform`. `Textarea` uses `field-sizing: content`, which
-some browsers lack; the fallback is the fixed `min-height` and vertical resize.
+some browsers lack; the fallback is the fixed `min-height` and vertical resize. Not tested today, to add as criteria:
+typing into Textarea, and Textarea growing with its content.
 
 ### Separator
 
-- **Base UI provides**: `<div role="separator" aria-orientation data-orientation>` *(DOM capture)*.
+- **Base UI provides**: `<div role="separator" aria-orientation data-orientation>`, with both attributes in either
+  orientation.
 - **CSS hooks**: `[data-orientation="horizontal"|"vertical"]`.
 - **Native target**: `<hr class="ui-separator">` (horizontal) and `<hr class="ui-separator"
   aria-orientation="vertical">`; CSS keys on `aria-orientation` and resets `<hr>` margins. Visual check of roach's
   `groupSeparator` override.
+- **Not tested today**, to add as criteria: the separator role and its vertical orientation. The stories only render.
 
 ### Window
 
@@ -104,6 +115,8 @@ some browsers lack; the fallback is the fixed `min-height` and vertical resize.
 - **Native target**: CSS-only structure (UI-024) plus a controller that turns Escape inside the panel into a close
   request (UI-034). Every popup controller that consumes Escape must cancel the `keydown` event, or the panel closes
   too: native popovers do not cancel it.
+- **Not tested today**, to add as criteria: Escape in an open DropdownMenu inside the panel closes only the menu, and
+  Escape pressed outside the panel does not close it.
 
 ### ScrollArea
 
@@ -113,49 +126,62 @@ some browsers lack; the fallback is the fixed `min-height` and vertical resize.
 - **Native target**: `<div class="ui-scroll-area" tabindex="0">` with `overflow: auto`, `overscroll-behavior: contain`,
   `scrollbar-width: thin`, `scrollbar-color` from tokens. The always-visible thin scrollbar differs from today's overlay
   scrollbar; D-05 accepts the difference, subject to the UI-025 screenshot review.
+- **Not tested today**, to add as criteria: the overflowing viewport takes focus (`tabindex="0"`) and scrolls with the
+  keyboard, the scrollbar shows on hover and while scrolling, and dragging the thumb scrolls.
 
 ### Dialog
 
 - **Exports**: `Dialog`, `DialogTrigger`, `DialogClose`, `DialogContent` (`showCloseButton`, `closeLabel`),
   `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter`, and their 8 props types.
-- **Base UI provides**: portal to `<body>`, backdrop element, modal focus trap, initial focus, focus return,
-  outside-click and Escape dismissal, page scroll lock, `aria-labelledby`/`aria-describedby` wiring, mount until the
-  exit transition ends (`data-starting-style`/`data-ending-style`), nested dialogs.
+- **Base UI provides**: portal to `<body>`, backdrop element, modal focus trap, initial focus on the first tabbable
+  element, focus return to the trigger, outside-click and Escape dismissal, page scroll lock (`overflow: hidden` on
+  `<body>`), `aria-hidden="true"` on the rest of the page, `aria-labelledby`/`aria-describedby` wiring, mount until
+  the exit transition ends (`data-starting-style`/`data-ending-style`), nested dialogs.
 - **Stories**: named dialog with description; close button color equals title color; close button and Escape close.
 - **roach**: always controlled (`open`, `onOpenChange`), content and footer `className`.
 - **Native target**: `<dialog class="ui-chrome ui-dialog" aria-labelledby aria-describedby>` opened with
   `showModal()`, `::backdrop` with `--ui-color-overlay`, close button in `<form method="dialog">`. Page scroll lock in
   CSS with `:root:has(dialog:modal)`. A small controller only for outside-click dismissal; exit transitions run in
-  CSS where the browser supports them (D-05). Not tested today, to add as criteria: initial focus, focus return,
-  outside click, nested dialogs.
+  CSS where the browser supports them (D-05).
+- **Not tested today**, to add as criteria: initial focus, focus return, outside click, Tab staying inside the dialog,
+  page scroll lock, nested dialogs.
 
 ### AlertDialog
 
 - **Exports**: 9 components and 8 types. `AlertDialogAction` (default `primary`) runs `onClick` then closes;
-  `AlertDialogCancel` (default `secondary`) closes; no close button; no outside-click dismissal *(DOM capture)*.
+  `AlertDialogCancel` (default `secondary`) closes; no close button. Initial focus goes to the first footer button
+  (Cancel in the stories). A click outside leaves it open and moves focus to `<body>`; Escape closes it.
 - **Stories**: Cancel does not call the action; Delete calls it once; both close.
 - **roach**: controlled, `AlertDialogTrigger render={<Button variant="danger" …/>}`, Action `onClick` deletes.
 - **Native target**: `<dialog role="alertdialog" class="ui-chrome ui-alert-dialog">` with a `<form method="dialog">`
   whose buttons carry `value="cancel"` and `value="confirm"`. The consumer acts on `close` when `returnValue` is
   `confirm`. No JS beyond opening it.
+- **Not tested today**, to add as criteria: initial focus, focus return, a click outside does not close it, Escape
+  closes it without the action.
 
 ### Sheet
 
 As Dialog, with `side` (`right` default) and slide transitions. roach: two controlled sheets, `showCloseButton={false}`,
-`aria-label` on the content. Native target: `<dialog class="ui-chrome ui-sheet" data-side>`.
+`aria-label` on the content. Native target: `<dialog class="ui-chrome ui-sheet" data-side>`. Not tested today, to add
+as criteria: Escape, outside click, initial focus, focus return, the left side.
 
 ### DropdownMenu
 
 - **Exports**: 7 components and 7 types. `DropdownMenuContent` defaults `side="bottom"`, `align="start"`,
   `sideOffset={6}`; `DropdownMenuRadioItem` closes on select by default (`closeOnClick={false}` keeps it open).
 - **Base UI provides**: trigger `aria-haspopup="menu"`/`aria-expanded`, positioning with collision handling,
-  `role="menu"`, `menuitem`, `menuitemradio` with `aria-checked`, focus moves into the menu, arrow keys, Home/End,
-  typeahead, Escape and outside click close and return focus, `data-highlighted`, `data-disabled`, transitions.
+  `role="menu"`, `menuitem`, `menuitemradio` with `aria-checked`, arrow keys, Home/End, typeahead, Escape and outside
+  click close and return focus to the trigger, `data-highlighted`, `data-disabled`, transitions. Opened by a click,
+  the menu itself takes focus and ArrowDown then focuses the first item; opened with Enter, the first item takes
+  focus. Arrow keys also focus disabled items (`aria-disabled="true"`). The menu is modal: page scroll locks while it
+  is open.
 - **Stories**: radio item selects, closes, and the menu reopens; action item runs once and closes.
 - **roach**: one menu: controlled radio group, separator, one action item, ghost `sm` trigger.
 - **Native target**: trigger `<button aria-haspopup="menu" aria-expanded>` and `<div popover role="menu">`; the popover
   gives light dismissal and top-layer stacking; a controller adds APG keyboard and focus, radio state and its
   event, close-on-activate, and positioning (UI-029).
+- **Not tested today**, to add as criteria: opening with Enter, Space and ArrowDown, arrow keys, Home/End, typeahead,
+  Escape and outside click closing with focus back on the trigger, disabled items, `closeOnClick={false}`.
 
 ### Select
 
@@ -163,8 +189,11 @@ As Dialog, with `side` (`right` default) and slide transitions. roach: two contr
   `alignItemWithTrigger` default `false`), `SelectItem`, `SelectSeparator`, and 6 types; `SelectProps<Value>` is
   generic over the value type.
 - **Base UI provides**: `role="combobox"` trigger and `role="listbox"` popup, `items` map for the displayed label,
-  placeholder state (`data-placeholder`), keyboard and typeahead, selection indicator, hidden input for forms,
-  positioning with `--anchor-width`/`--available-height`, transitions.
+  placeholder state (`data-placeholder`), keyboard and typeahead, selection indicator, hidden input for forms (a
+  visually hidden `<input aria-hidden="true" tabindex="-1">` beside the trigger, rendered even without `name`),
+  positioning with `--anchor-width`/`--available-height`, transitions. Opening moves focus to the selected option,
+  or to the popup when nothing is selected; arrow keys move focus between options, disabled ones included; Escape
+  returns focus to the trigger.
 - **Stories**: shows the label, not the value; choosing closes and updates the label; no-chevron trigger works;
   (DockedPanel) Escape closes only the popup.
 - **roach**: 3 controlled selects, string values, `items`, `align="end"`, `showIcon={false}`, swatch content in the
@@ -172,17 +201,24 @@ As Dialog, with `side` (`right` default) and slide transitions. roach: two contr
 - **Native target**: two tiers. A styled native `<select class="ui-select">` for plain text options (CSS only,
   native forms). A custom APG select-only combobox for rich options, with a hidden input when it has a `name`.
   Values become strings: the generic `Value` type has no HTML equivalent.
+- **Not tested today**, to add as criteria: opening with Enter, Space and ArrowDown, arrow keys, Home/End, typeahead,
+  Enter choosing the focused option, Escape outside a DockedPanel, outside click, focus back on the trigger, the
+  placeholder, a disabled trigger and disabled options, the form value.
 
 ### Slider
 
 - **Exports**: `Slider` (`thumbLabel`; one thumb per value), `SliderProps`.
-- **Base UI provides**: track, indicator, thumbs with hidden range inputs *(DOM capture)*, keyboard, pointer drag,
-  multi-thumb ordering, `data-disabled`.
+- **Base UI provides**: a `role="group"` root, control, track, indicator (inline `width` in percent) and one thumb per
+  value. Each thumb holds a visually hidden `<input type="range">` that has the `slider` role and carries the name
+  from `thumbLabel`, `aria-valuenow`, `min`, `max`, `step`, `value` and `disabled`; Tab focuses that input. Keyboard,
+  pointer drag, multi-thumb ordering, and `data-disabled` and `data-orientation` on every part.
 - **Stories**: ArrowRight raises the value by one (asserts the `aria-valuenow` attribute); disabled renders.
 - **roach**: one slider, `min`/`max`/`step`, `value={[n]}`, `thumbLabel`.
 - **Native target**: `<input type="range" class="ui-slider" aria-label>`. Firefox styles the filled part with
   `::-moz-range-progress`; Chromium and WebKit need a `--ui-slider-fill` custom property that a small controller sets
   (CSSOM writes are allowed under a strict CSP). A native range has no `aria-valuenow` attribute.
+- **Not tested today**, to add as criteria: pointer drag, Home/End and Page Up/Page Down, clamping to `min`, `max` and
+  `step`, a disabled slider ignoring keys and Tab, the form value.
 
 ### Toggle
 
@@ -195,48 +231,63 @@ As Dialog, with `side` (`right` default) and slide transitions. roach: two contr
   property, and consumer CSS on `.status[data-pressed]`.
 - **Native target**: `<button class="ui-button ui-toggle" type="button" aria-pressed="false">`. A controller flips
   `aria-pressed` on activation and emits one change event; CSS keys on `[aria-pressed="true"]`.
+- **Not tested today**, to add as criteria: Space and Enter toggle it, a controlled `pressed`, a disabled toggle.
 
 ### ToggleGroup
 
 - **Exports**: `ToggleGroup`, `ToggleGroupProps` (`value`/`defaultValue` arrays, `onValueChange`, `multiple`,
   `disabled`, `orientation`).
-- **Base UI provides**: `role="group"`, at-most-one selection unless `multiple`, roving focus with arrow keys
-  *(DOM capture)*, disabled group.
+- **Base UI provides**: `role="group"` with `data-orientation`, and `data-multiple` when `multiple` is set;
+  at-most-one selection unless `multiple`; roving focus: one toggle has `tabindex="0"` and the others `-1`, and the
+  tab stop starts on the first toggle even when another one is pressed; arrow keys move focus and the tab stop, and
+  Space presses the focused toggle. A disabled group disables every toggle (`disabled`, `aria-disabled="true"`), so
+  Tab skips the group.
 - **Stories**: pressing one releases the previously pressed one.
 - **roach**: five groups, all single-selection, one allowing an empty value, one `disabled`.
 - **Native target**: `<div role="group" class="ui-toggle-group" aria-label>`; one group controller owns its toggles'
   `aria-pressed` (no per-toggle controllers inside a group).
+- **Not tested today**, to add as criteria: `multiple` keeps several toggles pressed, roving focus with one tab stop,
+  pressing the pressed toggle to empty the value, a disabled group, vertical orientation.
 
 ### Toolbar
 
 - **Exports**: `Toolbar`, `ToolbarButton`, and 2 types.
-- **Base UI provides**: `role="toolbar"`, `aria-orientation`, `data-orientation`, roving tabindex, disabled items stay
-  focusable *(DOM capture)*.
+- **Base UI provides**: `role="toolbar"`, `aria-orientation`, `data-orientation`, roving tabindex over its items. A
+  disabled item stays focusable: it gets `aria-disabled="true"` and `data-disabled` instead of `disabled`, arrow keys
+  focus it, and Enter does not activate it.
 - **Stories**: named toolbar; toggles keep their own state; ArrowRight/ArrowLeft move focus; hover shows a tooltip.
 - **roach**: map tools and zoom. Each map tool is
   `TooltipTrigger render={<ToolbarButton render={<Toggle …/>} />}`; zoom uses ghost buttons, some `disabled`.
 - **Native target**: `<div role="toolbar" class="ui-chrome ui-toolbar" aria-label aria-orientation>`; a controller owns
   `tabindex` only. Toggle owns `aria-pressed`; tooltip owns `aria-describedby`. Disjoint attributes let the three
   behaviors share one `<button>`.
+- **Not tested today**, to add as criteria: disabled items stay focusable and do not activate, Home/End,
+  ArrowUp/ArrowDown in a vertical toolbar, Tab leaving the toolbar in one step.
 
 ### Tooltip
 
 - **Exports**: `TooltipProvider` (shared `delay`), `Tooltip`, `TooltipTrigger` (`render` required),
   `TooltipContent` (`side="top"`, `align="center"`, `sideOffset={6}`), and 4 types.
 - **Base UI provides**: opens on hover after the delay and on focus, closes on leave, blur and Escape, hoverable popup,
-  positioning, transitions.
+  positioning, transitions. The popup has no `role`, and the trigger gets no `aria-describedby`: assistive technology
+  reads only the trigger's own name.
 - **Stories**: exactly one button; hover shows, unhover removes; Tab focus shows.
 - **roach**: app-wide `TooltipProvider delay={0}`; tooltips on toolbar toggles and buttons.
 - **Native target**: `<div role="tooltip" popover="manual" class="ui-tooltip">` and `aria-describedby` on the trigger;
   a controller handles hover/focus timing, Escape, hover persistence (WCAG 1.4.13) and positioning. A shared delay
   becomes a caller-created group object, not module state.
+- **Not tested today**, to add as criteria: Escape closes it, the open delay, the popup staying open while hovered
+  (WCAG 1.4.13), closing on blur, the trigger's accessible description.
 
 ### Toast
 
 - **Exports**: `ToastProvider`, `createToastManager`, `ToastManager`, `ToastProviderProps`.
-- **Base UI provides**: manager with `add`/`close`/`update`/`promise`, timers (default timeout), limit 3
-  (`data-limited`), swipe dismissal (`data-swiping`, `--toast-swipe-movement-*`), `role="dialog"` toasts, a hidden
-  `role="alert"` copy for `priority: 'high'`, F6 viewport focus, `data-type`, transitions.
+- **Base UI provides**: manager with `add`/`close`/`update`/`promise`, timers (default timeout), limit 3 (toasts
+  beyond the newest three get `data-limited` and `inert`), swipe dismissal (`data-swiping`,
+  `--toast-swipe-movement-*`), a `role="region"` viewport named "Notifications" with `aria-live="polite"`,
+  `role="dialog"` toasts, F6 viewport focus, `data-type`, transitions. A `priority: 'high'` toast is
+  `role="alertdialog"` with `aria-hidden="true"`; a visually hidden `role="alert"` copy of its title and description
+  announces it.
 - **Stories**: a toast is a named dialog with a description; an error is announced through an alert containing title
   and description and stays until closed.
 - **roach**: one module-level manager, `add({ title, description, type: 'error', priority: 'high', timeout: 0 })`
@@ -244,6 +295,8 @@ As Dialog, with `side` (`right` default) and slide transitions. roach: two contr
 - **Native target**: `createToastManager({ viewport })` returning an instance with `add`, `close` and `destroy`; text
   set with `textContent`; persistent polite and assertive live regions; no `role="dialog"`; a limit option with
   default 3; no swipe and no F6 shortcut (D-05).
+- **Not tested today**, to add as criteria: a normal toast closes after its timeout, the limit, the close button of a
+  normal toast, where focus goes when a toast closes.
 
 ### Tokens, themes, palettes
 
@@ -252,6 +305,7 @@ As Dialog, with `side` (`right` default) and slide transitions. roach: two contr
   two theme scopes stay independent.
 - **Native target**: unchanged CSS and data. Native top-layer elements inherit tokens from their DOM ancestors, so a
   dialog placed inside a themed subtree takes that theme. The README's "theme on `<html>`" advice stays valid.
+- **Not tested today**, to add as criteria: the contrast pairs in the default theme.
 
 ### Crosscuts
 
@@ -261,23 +315,23 @@ As Dialog, with `side` (`right` default) and slide transitions. roach: two contr
 
 ## 3. Base UI state hooks in the CSS
 
-| Hook | Rule sites | Native replacement to confirm in UI-012 |
-|---|---|---|
-| `[data-disabled]` | button, select trigger and item, menu item, slider control | `:disabled`; `[aria-disabled="true"]` for non-button and composite items |
-| `[data-pressed]` | toggle (3) | `[aria-pressed="true"]` |
-| `[data-highlighted]` | menu item, select item | `:focus-visible` for roving-focus items; `[data-ui-active]` or `aria-selected`-driven class for active-descendant listbox |
-| `[data-placeholder]` | select value | controller-owned attribute on the custom trigger; `:has(option:checked[value=""])` for native select |
-| `[data-orientation]` | separator, toolbar | `[aria-orientation]` |
-| `[data-starting-style]`, `[data-ending-style]` | dialog, alert dialog, sheet (×2), menu, select popup, tooltip, toast, backdrop | `@starting-style` plus `[open]`/`:popover-open`; exit transitions where `overlay` is supported |
-| `[data-hovering]`, `[data-scrolling]` | scroll-area scrollbar | none: native scrollbars (D-05) |
-| `[data-swiping]` | toast | none: no swipe (D-05) |
-| `[data-limited]` | toast | a controller-owned state for toasts over the limit (D-05) |
-| `[data-type="error"]` | toast | keep: the toast controller sets `data-type` |
-| `--available-height`, `--anchor-width`, `--transform-origin` | menu, select popup, tooltip | set by the positioning module (UI-029) |
-| `--toast-swipe-movement-x/y` | toast | none: no swipe (D-05) |
-| `.ui-chrome-backdrop` element | dialog, alert dialog, sheet | `::backdrop` |
-| `.ui-*-positioner` elements | menu, select, tooltip | none: the popover element is positioned itself |
-| `:has(:focus-visible)` on `.ui-slider-thumb` | slider | `.ui-slider:focus-visible` |
+| Hook | Rule sites | Rendered by Base UI 1.9.0 (UI-003 capture) | Native replacement to confirm in UI-012 |
+|---|---|---|---|
+| `[data-disabled]` | button, select trigger and item, menu item, slider control | Button and select trigger: beside `disabled`. Select item, menu item and toolbar item: beside `aria-disabled="true"`, without `disabled`. Slider: on every part. | `:disabled`; `[aria-disabled="true"]` for non-button and composite items |
+| `[data-pressed]` | toggle (3) | On a pressed toggle, with `aria-pressed="true"`. Also on a select or menu trigger while its popup is open; no rule targets it there. | `[aria-pressed="true"]` |
+| `[data-highlighted]` | menu item, select item | On the item or option that has DOM focus and `tabindex="0"`. Neither popup uses `aria-activedescendant`. | `:focus-visible` for roving-focus items; `[data-ui-active]` or `aria-selected`-driven class for active-descendant listbox |
+| `[data-placeholder]` | select value | On the trigger and its value while nothing is selected. | controller-owned attribute on the custom trigger; `:has(option:checked[value=""])` for native select |
+| `[data-orientation]` | separator, toolbar | On separator, toolbar and its items, toggle group, menu separator, slider parts and scroll-area scrollbar. Separator and toolbar also carry `aria-orientation`. | `[aria-orientation]` |
+| `[data-starting-style]`, `[data-ending-style]` | dialog, alert dialog, sheet (×2), menu, select popup, tooltip, toast, backdrop | On every rule site, only while the element enters or leaves. A leaving popup also gets `data-closed`. | `@starting-style` plus `[open]`/`:popover-open`; exit transitions where `overlay` is supported |
+| `[data-hovering]`, `[data-scrolling]` | scroll-area scrollbar | `data-hovering` on the scrollbar while the pointer is in the scroll area. `data-scrolling` on root, viewport, scrollbar and thumb until 500 ms after the last scroll. | none: native scrollbars (D-05) |
+| `[data-swiping]` | toast | Not captured: the capture does not swipe. Base UI 1.9.0 documents it. | none: no swipe (D-05) |
+| `[data-limited]` | toast | On each toast beyond the newest three, with `inert`. | a controller-owned state for toasts over the limit (D-05) |
+| `[data-type="error"]` | toast | On the toast and on its title, description and close button. | keep: the toast controller sets `data-type` |
+| `--available-height`, `--anchor-width`, `--transform-origin` | menu, select popup, tooltip | Inline on the menu, select and tooltip positioners, with `--available-width` and `--anchor-height`. | set by the positioning module (UI-029) |
+| `--toast-swipe-movement-x/y` | toast | Inline on every toast, `0px` at rest. | none: no swipe (D-05) |
+| `.ui-chrome-backdrop` element | dialog, alert dialog, sheet | Rendered beside a second, unstyled Base UI backdrop. | `::backdrop` |
+| `.ui-*-positioner` elements | menu, select, tooltip | Rendered as the popup's parent. | none: the popover element is positioned itself |
+| `:has(:focus-visible)` on `.ui-slider-thumb` | slider | The focusable element is the visually hidden `<input type="range">` inside the thumb. | `.ui-slider:focus-visible` |
 
 Wrapper-set attributes keep working: `data-variant`, `data-size`, `data-tone`, `data-side`, `data-type`.
 
