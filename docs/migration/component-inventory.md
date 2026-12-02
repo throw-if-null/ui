@@ -199,7 +199,8 @@ as criteria: Escape, outside click, initial focus, focus return, the left side.
 - **roach**: 3 controlled selects, string values, `items`, `align="end"`, `showIcon={false}`, swatch content in the
   trigger and in items.
 - **Native target**: two tiers. A styled native `<select class="ui-select">` for plain text options (CSS only,
-  native forms). A custom APG select-only combobox for rich options, with a hidden input when it has a `name`.
+  native forms). A custom select for rich options: a combobox trigger and a listbox popup with roving focus
+  (D-13), with a hidden input when it has a `name`.
   Values become strings: the generic `Value` type has no HTML equivalent.
 - **Not tested today**, to add as criteria: opening with Enter, Space and ArrowDown, arrow keys, Home/End, typeahead,
   Enter choosing the focused option, Escape outside a DockedPanel, outside click, focus back on the trigger, the
