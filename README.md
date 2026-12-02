@@ -134,16 +134,55 @@ Storybook shows each component and its states.
 ```bash
 npm ci
 npx playwright install chromium   # browser for the story tests
-npm run storybook                 # http://localhost:6006
-npm test                          # every story as a browser test, with accessibility checks
+npm run storybook                 # the React Storybook, http://localhost:6006
+npm run storybook:native          # the native Storybook, http://localhost:6007
+npm test                          # every story of both Storybooks as a browser test, with accessibility checks
 npm run lint
 npm run typecheck
 npm run build                     # dist/index.js, dist/index.d.ts, dist/styles.css, dist/fonts/, dist/native/
 npm run test:native               # the unpublished native build in dist/native/; run the build first
 npm run test:deploy               # the deploy script against an HTTP stub
 npm run capture:dom               # rewrites the legacy DOM capture in docs/migration/dom-baseline/
-npm run test:visual               # screenshot comparison; skipped unless CI or UI_VISUAL=1 is set
+npm run test:visual               # legacy screenshot comparison; skipped unless CI or UI_VISUAL=1 is set
+npm run test:visual:native        # native screenshot comparison; skipped unless CI or UI_VISUAL=1 is set
 ```
+
+### Native stories
+
+`.storybook-native/` is the Storybook of the framework-free API (`src/native.ts`), built with
+`@storybook/html-vite` ([D-09](DECISIONS.md#d-09-documentation-and-test-harness)). It loads the
+`*.stories.ts` files in `src/` and in `.storybook-native/`. The React Storybook in `.storybook/` loads
+`*.stories.tsx`, so neither Storybook renders the other's stories. Both have the same theme toolbar,
+which sets `data-theme`, `data-palette` and `data-mode` on `<html>`, and both fail a story on an
+accessibility violation anywhere in `<body>`.
+
+- `npm test` runs the stories of both, in the Vitest projects `storybook` (React) and
+  `storybook-native`.
+- CI builds both Storybooks. Until cutover, the deploy serves the React Storybook only. Each CI run
+  uploads the native build as the artifact `storybook-native-static`, kept for 7 days. To view it,
+  serve the unzipped folder with a static file server.
+- `.storybook-native/ThemeToolbar.stories.ts` tests the theme toolbar.
+
+### Visual regression
+
+The Visual workflow compares screenshots with baselines on every pull request and push to `main`:
+
+| Set | Screenshots | Baselines | Command |
+|---|---|---|---|
+| Legacy | every legacy story state ([Legacy baseline](#legacy-baseline)) | `legacy-baseline/__screenshots__/` | `npm run test:visual` |
+| Native | every native story, rendered without its play function | `native-visual/__screenshots__/` | `npm run test:visual:native` |
+
+Each screenshot is taken in the default theme and the ten retro combinations, at 800×600. Font
+rendering differs between machines, so baselines come only from CI. A screenshot with any mismatched
+pixel fails, and so does a screenshot without a baseline. A failed comparison uploads the
+`visual-diffs` artifact with the reference, actual and diff images, and the screenshots that have no
+baseline. Until the first baselines of a set are merged, the workflow skips that set with a notice.
+Locally, either command with `UI_VISUAL=1` compares against the CI baselines and writes none.
+
+To update the baselines, for a new story or state or an intended visual change, run the Visual
+workflow manually on the branch (Actions → Visual → Run workflow). It renders every screenshot of
+both sets in CI and opens a pull request with them against that branch. Review the images and merge
+it. GitHub runs no checks on that pull request, because `GITHUB_TOKEN` opened it.
 
 ### Legacy baseline
 
@@ -154,16 +193,8 @@ through the states listed in `legacy-baseline/states.ts`: open, highlighted, pre
 
 - **DOM capture**: `npm run capture:dom` rewrites one file per component family in
   `docs/migration/dom-baseline/`. Review the diff before committing it.
-- **Screenshots**: every story state in the default theme and the ten retro combinations, compared
-  with `legacy-baseline/__screenshots__/` by the Visual workflow on every pull request and push to
-  `main`. Font rendering differs between machines, so baselines come only from CI. A failed
-  comparison uploads the `visual-diffs` artifact with the reference, actual and diff images. Locally,
-  `UI_VISUAL=1 npm run test:visual` compares against the CI baselines and writes none.
-
-To update the baselines, for a new story or state or an intended visual change, run the Visual
-workflow manually on the branch (Actions → Visual → Run workflow). It renders every screenshot in CI
-and opens a pull request with them against that branch. Review the images and merge it. GitHub runs
-no checks on that pull request, because `GITHUB_TOKEN` opened it.
+- **Screenshots**: every story state, compared with `legacy-baseline/__screenshots__/` as
+  [Visual regression](#visual-regression) describes.
 
 ### Deployment
 
