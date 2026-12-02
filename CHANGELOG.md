@@ -1,5 +1,11 @@
 # @throw-if-null/ui
 
+## 0.7.1
+
+### Patch Changes
+
+- 5b562ab: The pressed style of `.ui-toggle` also applies to `aria-pressed="true"`, not only to Base UI's `data-pressed`. `Toggle` renders as before: Base UI sets both attributes together.
+
 ## 0.7.0
 
 ### Minor Changes
