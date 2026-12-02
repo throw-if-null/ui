@@ -43,6 +43,7 @@
     "test:deploy": "node --test deploy/deploy.test.mjs",
     "test:native": "node --test \"src/**/*.test.mjs\"",
     "test:visual": "vitest run --config vitest.legacy-baseline.config.ts --project legacy-visual",
+    "test:visual:native": "vitest run --config vitest.native-visual.config.ts",
     "capture:dom": "vitest run --config vitest.legacy-baseline.config.ts --project legacy-dom --update"
   },
   "peerDependencies": {
