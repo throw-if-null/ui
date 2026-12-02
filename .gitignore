@@ -1,6 +1,7 @@
 node_modules
 dist
 storybook-static
+storybook-native-static
 coverage
 .vitest
 *.log

@@ -2,6 +2,8 @@ import { defineConfig } from 'vite'
 
 // Builds the framework-free entry into dist/native/, one module per source module, so that a
 // consumer loads only the modules it imports. Runs after the legacy build, which empties dist/.
+// The native Storybook loads this file too: a plugin or option added here, except under `build`,
+// also applies to it.
 export default defineConfig({
   build: {
     outDir: 'dist/native',
