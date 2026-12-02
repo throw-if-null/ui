@@ -304,9 +304,9 @@ Entries D-01 to D-10 decide the native migration planned in
 - **Reason**: A text-only story tests the toolbar and the screenshot pipeline without anticipating a component's
   criteria, which need the maintainer's approval of criterion text and test diff together. Failing on a missing
   baseline keeps a new story from passing uncompared, as for legacy stories. Screenshots without the play function
-  follow D-12's rules for the legacy set. One `compare` job keeps a single check for both sets. The default Vite
-  configuration loads the React plugin, which put React's dev-mode script into the native preview. Importing from
-  `../native.js` tests the staging entry that consumers will import.
+  follow D-12's rules for the legacy set, so native and legacy screenshots can be compared. With both sets in one
+  job, the "Visual / compare" check covers both. The default Vite configuration loads the React plugin, which put
+  React's dev-mode script into the native preview.
 - **Decided by**: Mirza Merdovic
 - **Revisit when**: A component story needs screenshots after interaction; the native Storybook build slows CI enough
   to delay deploys; UI-011 exports the palette list; documentation pages are added to the native Storybook.
