@@ -20,13 +20,20 @@ Layout:
 - `src/tokens/`: palette and semantic tokens with default-theme values.
 - `src/themes/`: one file per theme, overriding semantic tokens under `[data-theme="<name>"]`.
 - `src/<component>/`: one folder per component: `<Name>.tsx`, `<name>.css` and `<Name>.stories.tsx`.
+  A native story of the component is `<Name>.stories.ts` in the same folder.
 - `src/class-name/`, `src/window-chrome/`: internal crosscuts. `class-name` merges a consumer
   `className` with a component's base class. `window-chrome` holds the frame, title bar and overlay
   styles that every window-like component shares.
 - `deploy/`: the Storybook image and the Coolify deploy script, outside the package. README's
   "Deployment" section describes the flow.
+- `.storybook/`, `.storybook-native/`: the React Storybook, which loads `*.stories.tsx`, and the
+  native Storybook (`@storybook/html-vite`, `DECISIONS.md` D-09), which loads `*.stories.ts`. Both
+  have the same theme toolbar and accessibility check. README's "Native stories" section describes
+  them.
 - `legacy-baseline/`: the rendered DOM and screenshots of every legacy story state, outside the
-  package. README's "Legacy baseline" section describes how to refresh them.
+  package. README's "Legacy baseline" and "Visual regression" sections describe how to refresh them.
+- `native-visual/`: the screenshots of every native story, outside the package. README's "Visual
+  regression" section describes how to refresh them.
 
 Rules for this package:
 
@@ -52,8 +59,9 @@ Rules for this package:
   serves only the legacy markup.
 - A new component gets its own folder. Register its CSS in `src/styles.css` and its exports in
   `src/index.ts`.
-- Stories import only from `../index`. A story is the component's test: give interactive behavior a
-  `play` function. Every story must pass the accessibility check.
+- A React story imports only from `../index`. A native story imports only from `../native.js` and
+  uses no React or Base UI. A story is the component's test: give interactive behavior a `play`
+  function. Every story must pass the accessibility check.
 - Every workflow sets `defaults.run.shell` to `bash --noprofile --norc -euo pipefail {0}`, so a
   `run` step stops at the first failing command, failing pipe stage or unset variable. GitHub's
   implicit `bash -e` ignores a failure on the left of a pipe.
@@ -61,7 +69,8 @@ Rules for this package:
   a changeset (`npx changeset`).
 
 Commands: `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:deploy`, `npm run build`,
-`npm run test:native`, `npm run storybook`, `npm run capture:dom`, `npm run test:visual`.
+`npm run test:native`, `npm run storybook`, `npm run storybook:native`, `npm run capture:dom`,
+`npm run test:visual`, `npm run test:visual:native`.
 `npm test` needs Playwright's Chromium: `npx playwright install chromium`. `npm run test:native` needs
 `npm run build` first.
 
