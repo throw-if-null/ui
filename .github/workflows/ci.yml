@@ -42,6 +42,14 @@ jobs:
           name: storybook-static
           path: storybook-static
           retention-days: 1
+      # The native Storybook is not deployed until cutover (D-09). The artifact lets a reviewer open it.
+      - run: npm run build-storybook:native
+      - uses: actions/upload-artifact@v7
+        with:
+          name: storybook-native-static
+          path: storybook-native-static
+          if-no-files-found: error
+          retention-days: 7
 
   # Runs apart from `check`, so the Proton Pass token never shares a runner with `npm ci` and the
   # dependencies' install scripts.
