@@ -31,6 +31,7 @@ jobs:
       # merged, publishes the new version to GitHub Packages.
       - uses: changesets/action@v2
         with:
+          version-script: npm run version-packages
           publish-script: npm run release
           pr-title: Version packages
           commit-message: Version packages
