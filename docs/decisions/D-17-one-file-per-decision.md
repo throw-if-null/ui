@@ -13,4 +13,4 @@
   break and a duplicate ID merges without a conflict; one file, the protocol's default.
 - **Decided by**: Mirza Merdovic
 - **Revisit when**: Coral's protocol defines a decision log of several files; the index and the files disagree.
-- **Issue**: the pull request that adds this entry
+- **Issue**: #94
