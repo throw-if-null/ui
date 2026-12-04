@@ -325,6 +325,5 @@ Entries D-01 to D-10 decide the native migration planned in
   filtered by paths, because a required check from a workflow that does not run stays pending. Every push to `main`
   is still compared, so a screenshot that changes through a file outside the list fails on `main`.
 - **Decided by**: Mirza Merdovic
-- **Revisit when**: A screenshot changes through a file outside the list; branch protection requires
-  "Visual / compare".
+- **Revisit when**: A screenshot changes through a file outside the list.
 - **Issue**: #91
