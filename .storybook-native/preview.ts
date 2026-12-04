@@ -1,6 +1,6 @@
 import type { Decorator, Preview } from '@storybook/html-vite'
 import '../src/styles.css'
-import { retroPalettes } from '../src/themes/palettes'
+import { retroPalettes } from '../src/native.js'
 
 // The theme goes on <html>, as README tells consumers to put it, so that the root styling of
 // tokens.css (page background, text color and font) and every element in <body> follow it.
