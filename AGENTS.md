@@ -80,6 +80,10 @@ Load `CORAL-CONTRACT.md` before you change code. It holds every `[auto]` and `[r
 rule that applies to this project, plus the project's accepted exceptions and extensions. It is
 generated. Do not edit it.
 
+Read `DECISIONS.md` before you change code. It indexes the project's decisions, one file each in
+`docs/decisions/`. A decision recorded there is settled: apply it and cite its ID in the commit
+message.
+
 Load https://coral.appsandtools.work/guides/deciding-and-escalating before you change code. It is
 the protocol for which decisions are yours, which you verify first, and which a human makes. It
 defines no rule.
