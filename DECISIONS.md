@@ -342,4 +342,4 @@ Entries D-01 to D-10 decide the native migration planned in
 - **Decided by**: Mirza Merdovic
 - **Revisit when**: The bypass gets used for pull requests other than those two; CI's `check` should also block
   merges; the Release workflow opens its pull request with a token that triggers checks.
-- **Issue**: the pull request that adds this entry
+- **Issue**: #92
