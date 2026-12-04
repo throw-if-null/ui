@@ -35,3 +35,4 @@ D-01 to D-10 decide the native migration planned in
 | D-15 | [Visual comparison only for pull requests that change a rendering input](docs/decisions/D-15-visual-comparison-only-for-pull-requests-that-change-a-rendering-input.md) | 2026-12-04 |  |
 | D-16 | [Visual comparison required on main](docs/decisions/D-16-visual-comparison-required-on-main.md) | 2026-12-04 |  |
 | D-17 | [One file per decision](docs/decisions/D-17-one-file-per-decision.md) | 2026-12-04 |  |
+| D-18 | [Native foundations: palette data, ported stories and Tokens page](docs/decisions/D-18-native-foundations-palette-data-ported-stories-and-tokens-page.md) | 2026-12-04 |  |
