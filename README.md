@@ -150,7 +150,7 @@ npm run test:visual:native        # native screenshot comparison; skipped unless
 ### Native stories
 
 `.storybook-native/` is the Storybook of the framework-free API (`src/native.ts`), built with
-`@storybook/html-vite` ([D-09](DECISIONS.md#d-09-documentation-and-test-harness)). It loads the
+`@storybook/html-vite` ([D-09](docs/decisions/D-09-documentation-and-test-harness.md)). It loads the
 `*.stories.ts` files in `src/` and in `.storybook-native/`, and the MDX pages in `.storybook-native/`.
 The React Storybook in `.storybook/` loads `*.stories.tsx` and every MDX file in `src/`, so neither
 Storybook renders the other's stories or pages. Both have the same theme toolbar, which sets
@@ -181,7 +181,9 @@ screenshots depend on: the package sources and stories, either Storybook configu
 tests and baselines, a Vite, Vitest or TypeScript configuration, `package.json`, `package-lock.json`
 or the workflow itself (`RENDERING_INPUTS` in `.github/workflows/visual.yml`). Any other pull request
 passes "Visual / compare" without a comparison
-([D-15](DECISIONS.md#d-15-visual-comparison-only-for-pull-requests-that-change-a-rendering-input)).
+([D-15](docs/decisions/D-15-visual-comparison-only-for-pull-requests-that-change-a-rendering-input.md)).
+Branch protection on `main` requires "Visual / compare" to pass
+([D-16](docs/decisions/D-16-visual-comparison-required-on-main.md)).
 
 Each screenshot is taken in the default theme and the ten retro combinations, at 800×600. Font
 rendering differs between machines, so baselines come only from CI. A screenshot with any mismatched
@@ -193,7 +195,9 @@ Locally, either command with `UI_VISUAL=1` compares against the CI baselines and
 To update the baselines, for a new story or state or an intended visual change, run the Visual
 workflow manually on the branch (Actions → Visual → Run workflow). It renders every screenshot of
 both sets in CI and opens a pull request with them against that branch. Review the images and merge
-it. GitHub runs no checks on that pull request, because `GITHUB_TOKEN` opened it.
+it. GitHub runs no checks on that pull request, because `GITHUB_TOKEN` opened it. A baseline pull
+request against `main` therefore never gets the required check: a repository admin merges it with
+"Merge without waiting for requirements to be met".
 
 ### Legacy baseline
 
@@ -291,12 +295,14 @@ Both tokens expire after one year:
 
 The Release workflow opens PRs with `GITHUB_TOKEN`. The repository setting "Allow GitHub Actions to
 create and approve pull requests" must be on. GitHub does not run workflows on PRs that
-`GITHUB_TOKEN` opens, so CI does not run on the "Version packages" PR.
+`GITHUB_TOKEN` opens, so CI does not run on the "Version packages" PR, and the check that branch
+protection requires never reports. A repository admin merges that PR with "Merge without waiting for
+requirements to be met".
 
 #### Legacy 0.x fixes
 
 Once `main` releases 1.x, a 0.x fix ships from the branch `legacy/0.x` under the dist-tag `legacy`
-([D-03](DECISIONS.md#d-03-packaging-release-boundary-and-legacy-line)). Publishing under `legacy`
+([D-03](docs/decisions/D-03-packaging-release-boundary-and-legacy-line.md)). Publishing under `legacy`
 leaves `latest` on 1.x. A consumer that pins `^0.7.0` gets the fix through its version range. The
 Release workflow runs only on pushes to `main`, so a maintainer versions and publishes the fix by
 hand. While `main` releases 0.x, a 0.x fix follows the steps above.
