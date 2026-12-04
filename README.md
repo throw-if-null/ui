@@ -151,10 +151,11 @@ npm run test:visual:native        # native screenshot comparison; skipped unless
 
 `.storybook-native/` is the Storybook of the framework-free API (`src/native.ts`), built with
 `@storybook/html-vite` ([D-09](DECISIONS.md#d-09-documentation-and-test-harness)). It loads the
-`*.stories.ts` files in `src/` and in `.storybook-native/`. The React Storybook in `.storybook/` loads
-`*.stories.tsx`, so neither Storybook renders the other's stories. Both have the same theme toolbar,
-which sets `data-theme`, `data-palette` and `data-mode` on `<html>`, and both fail a story on an
-accessibility violation anywhere in `<body>`.
+`*.stories.ts` files in `src/` and in `.storybook-native/`, and the MDX pages in `.storybook-native/`.
+The React Storybook in `.storybook/` loads `*.stories.tsx` and every MDX file in `src/`, so neither
+Storybook renders the other's stories or pages. Both have the same theme toolbar, which sets
+`data-theme`, `data-palette` and `data-mode` on `<html>`, and both fail a story on an accessibility
+violation anywhere in `<body>`.
 
 - `npm test` runs the stories of both, in the Vitest projects `storybook` (React) and
   `storybook-native`.
@@ -162,6 +163,9 @@ accessibility violation anywhere in `<body>`.
   uploads the native build as the artifact `storybook-native-static`, kept for 7 days. To view it,
   serve the unzipped folder with a static file server.
 - `.storybook-native/ThemeToolbar.stories.ts` tests the theme toolbar.
+- The "Foundations/Tokens" page of each Storybook, `src/tokens/Tokens.mdx` and
+  `.storybook-native/Tokens.mdx`, renders `src/tokens/TokensContent.mdx`, which holds the text of
+  both.
 
 ### Visual regression
 
