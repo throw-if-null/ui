@@ -178,6 +178,8 @@ tests and baselines, a Vite, Vitest or TypeScript configuration, `package.json`,
 or the workflow itself (`RENDERING_INPUTS` in `.github/workflows/visual.yml`). Any other pull request
 passes "Visual / compare" without a comparison
 ([D-15](DECISIONS.md#d-15-visual-comparison-only-for-pull-requests-that-change-a-rendering-input)).
+Branch protection on `main` requires "Visual / compare" to pass
+([D-16](DECISIONS.md#d-16-visual-comparison-required-on-main)).
 
 Each screenshot is taken in the default theme and the ten retro combinations, at 800×600. Font
 rendering differs between machines, so baselines come only from CI. A screenshot with any mismatched
@@ -189,7 +191,9 @@ Locally, either command with `UI_VISUAL=1` compares against the CI baselines and
 To update the baselines, for a new story or state or an intended visual change, run the Visual
 workflow manually on the branch (Actions → Visual → Run workflow). It renders every screenshot of
 both sets in CI and opens a pull request with them against that branch. Review the images and merge
-it. GitHub runs no checks on that pull request, because `GITHUB_TOKEN` opened it.
+it. GitHub runs no checks on that pull request, because `GITHUB_TOKEN` opened it. A baseline pull
+request against `main` therefore never gets the required check: a repository admin merges it with
+"Merge without waiting for requirements to be met".
 
 ### Legacy baseline
 
@@ -287,7 +291,9 @@ Both tokens expire after one year:
 
 The Release workflow opens PRs with `GITHUB_TOKEN`. The repository setting "Allow GitHub Actions to
 create and approve pull requests" must be on. GitHub does not run workflows on PRs that
-`GITHUB_TOKEN` opens, so CI does not run on the "Version packages" PR.
+`GITHUB_TOKEN` opens, so CI does not run on the "Version packages" PR, and the check that branch
+protection requires never reports. A repository admin merges that PR with "Merge without waiting for
+requirements to be met".
 
 #### Legacy 0.x fixes
 
