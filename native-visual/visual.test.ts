@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/html-vite'
 import { composeStory } from 'storybook/preview-api'
 import { describe, expect, inject, test } from 'vitest'
 import { page } from 'vitest/browser'
-import { retroPalettes, type ColorMode, type RetroPalette } from '../src/themes/palettes'
+import { retroPalettes, type ColorMode, type RetroPalette } from '../src/native.js'
 
 declare module 'vitest' {
   export interface ProvidedContext {

@@ -302,7 +302,7 @@ as criteria: Escape, outside click, initial focus, focus return, the left side.
 ### Tokens, themes, palettes
 
 - **Exports**: `retroPalettes`, `RetroPalette`, `ColorMode`. Already framework-free.
-- **Stories**: `Palettes` checks 27 contrast pairs in 10 retro combinations and that palettes differ; `Themes` checks
+- **Stories**: `Palettes` checks 24 contrast pairs in 10 retro combinations and that palettes differ; `Themes` checks
   two theme scopes stay independent.
 - **Native target**: unchanged CSS and data. Native top-layer elements inherit tokens from their DOM ancestors, so a
   dialog placed inside a themed subtree takes that theme. The README's "theme on `<html>`" advice stays valid.
