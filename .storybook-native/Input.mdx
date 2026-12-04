@@ -1,0 +1,64 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as InputStories from '../src/input/Input.stories'
+
+<Meta of={InputStories} />
+
+# Input
+
+The `ui-input` class styles a single-line `<input>`. Input has no controller.
+
+## Markup
+
+```html
+<label class="ui-label" for="house-name">Name</label>
+<input class="ui-input" id="house-name" name="name">
+```
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`ui-input`</td><td>`<input>` of a text type, such as `text`, `number`, `url` or `search`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`id`</td><td>`<input>`, referenced by the `for` of its label</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`disabled`</td><td>`<input>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`placeholder`</td><td>`<input>`</td><td>text</td><td></td><td>consumer</td></tr>
+  </tbody>
+</table>
+
+- A disabled input renders at 50 % opacity with a not-allowed cursor.
+- The placeholder has the muted text color.
+
+## Accessible name and keyboard
+
+The input has its native role, such as `textbox` or `spinbutton` for `type="number"`. A `<label for>`, a
+`<label>` around the input, `aria-label` or `aria-labelledby` names it. The browser handles every key. The
+focus ring is a 2px outline in `--ui-color-focus`, shown on `:focus-visible`. A disabled input is out of the Tab
+order and cannot be focused.
+
+## Forms
+
+The input submits its `value` under its `name`, and a form reset restores the `value` attribute. A disabled
+input submits nothing. `required`, `min`, `max`, `step` and `pattern` use the browser's validation.
+
+## Without JavaScript
+
+Input works without JavaScript.
+
+## Migrating from 0.7
+
+```tsx
+<Label htmlFor="house-name">Name</Label>
+<Input id="house-name" name="name" disabled={saving} />
+```
+
+```html
+<label class="ui-label" for="house-name">Name</label>
+<input class="ui-input" id="house-name" name="name" disabled>
+```
+
+- `ref` reached the `<input>`: the element is the input.
+- A controlled `value` and `onChange` become the `value` property and an `input` listener.
+- Base UI's Field attributes and event details have no native equivalent.

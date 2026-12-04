@@ -23,9 +23,11 @@ The native API keeps these parts of 0.7 as they are (D-01):
 
 ## Component page template
 
-Each native component has one documentation page. Copy the template below and replace each placeholder in angle
-brackets. Leave out a section marked "Only" when it does not apply. Link to `DECISIONS.md`, the controller lifecycle
-and README for what they define instead of restating it.
+Each native component has one documentation page in the native Storybook, `.storybook-native/<Component>.mdx`,
+which `<Meta of={…} />` attaches to the component's stories. Copy the template below and replace each placeholder in
+angle brackets. Leave out a section marked "Only" when it does not apply. Storybook's MDX does not render Markdown
+tables, so write the table as an HTML `<table>`. Link to `DECISIONS.md`, the controller lifecycle and README for what
+they define instead of restating it.
 
 ~~~markdown
 # <Component>
