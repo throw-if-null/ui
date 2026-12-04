@@ -165,12 +165,19 @@ accessibility violation anywhere in `<body>`.
 
 ### Visual regression
 
-The Visual workflow compares screenshots with baselines on every pull request and push to `main`:
+The Visual workflow compares two sets of screenshots with their baselines:
 
 | Set | Screenshots | Baselines | Command |
 |---|---|---|---|
 | Legacy | every legacy story state ([Legacy baseline](#legacy-baseline)) | `legacy-baseline/__screenshots__/` | `npm run test:visual` |
 | Native | every native story, rendered without its play function | `native-visual/__screenshots__/` | `npm run test:visual:native` |
+
+It compares both sets on every push to `main`, and on every pull request that changes a file the
+screenshots depend on: the package sources and stories, either Storybook configuration, the visual
+tests and baselines, a Vite, Vitest or TypeScript configuration, `package.json`, `package-lock.json`
+or the workflow itself (`RENDERING_INPUTS` in `.github/workflows/visual.yml`). Any other pull request
+passes "Visual / compare" without a comparison
+([D-15](DECISIONS.md#d-15-visual-comparison-only-for-pull-requests-that-change-a-rendering-input)).
 
 Each screenshot is taken in the default theme and the ten retro combinations, at 800×600. Font
 rendering differs between machines, so baselines come only from CI. A screenshot with any mismatched
