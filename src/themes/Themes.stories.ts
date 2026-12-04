@@ -4,7 +4,8 @@ import { expect } from 'storybook/test'
 // The same components render in two theme scopes on one page. Each scope must take only its own
 // theme: the package keeps no global state that one scope could leak into the other. The markup is
 // what the legacy story renders (docs/migration/dom-baseline/foundations-themes.html), without the
-// tabindex and generated ids that Base UI adds.
+// tabindex and generated ids that Base UI adds. The buttons have Button's native markup, which
+// leaves out default values.
 const twoScopes = () => `
   <div style="display: flex; gap: 24px">
     ${(['default', 'retro'] as const).map(theme => `
@@ -14,7 +15,7 @@ const twoScopes = () => `
             <span class="ui-chrome-title" id="themes-${theme}-title">${theme} theme</span>
           </div>
           <div class="ui-window-body">
-            <button type="button" class="ui-button" data-variant="primary" data-size="md">${theme}</button>
+            <button type="button" class="ui-button" data-variant="primary">${theme}</button>
           </div>
         </section>
       </div>`).join('')}
