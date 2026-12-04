@@ -309,12 +309,14 @@ hand. While `main` releases 0.x, a 0.x fix follows the steps above.
    the PR against the legacy branch: `gh pr create --base legacy/0.x`. CI checks the PR.
 
 3. After the PR is merged, version the package on `legacy/0.x`. `changeset version` raises the
-   version in `package.json` and writes `CHANGELOG.md`.
+   version in `package.json` and writes `CHANGELOG.md`; `npm install --package-lock-only` copies the
+   version into `package-lock.json`.
 
    ```bash
    git switch legacy/0.x
    git pull
    npx changeset version
+   npm install --package-lock-only --ignore-scripts
    git commit -am "Version packages"
    git push
    ```

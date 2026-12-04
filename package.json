@@ -39,6 +39,7 @@
     "build-storybook": "storybook build",
     "build-storybook:native": "storybook build -c .storybook-native -o storybook-native-static",
     "changeset": "changeset",
+    "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts",
     "release": "npm run build && changeset publish",
     "test:deploy": "node --test deploy/deploy.test.mjs",
     "test:native": "node --test \"src/**/*.test.mjs\"",
