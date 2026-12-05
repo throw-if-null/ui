@@ -42,7 +42,7 @@ history snapshot) has a mark or a controller. Call `create*` on it.
 the attributes it added and the mark. Call it before you remove the element from the page.
 
 - A second `destroy()` does nothing.
-- After `destroy()`, every other method of the handle raises `invalid-state`.
+- After `destroy()`, every other method and property of the handle raises `invalid-state`.
 - After `destroy()`, `create*` on the same element returns a new handle. The old handle stays destroyed.
 
 ## Listeners outside the element

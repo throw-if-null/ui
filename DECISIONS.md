@@ -37,4 +37,5 @@ D-01 to D-10 decide the native migration planned in
 | D-17 | [One file per decision](docs/decisions/D-17-one-file-per-decision.md) | 2026-12-04 |  |
 | D-18 | [Native foundations: palette data, ported stories and Tokens page](docs/decisions/D-18-native-foundations-palette-data-ported-stories-and-tokens-page.md) | 2026-12-04 | D-19 |
 | D-19 | [Native Button, Input and Label](docs/decisions/D-19-native-button-input-and-label.md) | 2026-12-05 | D-21 |
+| D-20 | [Native Toggle](docs/decisions/D-20-native-toggle.md) | 2026-12-05 |  |
 | D-21 | [Native Dialog](docs/decisions/D-21-native-dialog.md) | 2026-12-05 |  |
