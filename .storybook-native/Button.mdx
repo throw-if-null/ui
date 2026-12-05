@@ -55,8 +55,6 @@ Disabled:
   Import
   <input type="file" name="house" accept=".json" disabled>
 </label>
-
-<a class="ui-button" role="link" aria-disabled="true">Open map</a>
 ```
 
 ## Classes and attributes
@@ -71,7 +69,7 @@ Disabled:
     <tr><td>`data-size`</td><td>the `ui-button` element</td><td>`sm`, `md`, `icon`, `icon-sm`</td><td>`md`</td><td>consumer</td></tr>
     <tr><td>`type`</td><td>`<button>`</td><td>`button`, `submit`, `reset`</td><td>`submit`</td><td>consumer</td></tr>
     <tr><td>`disabled`</td><td>`<button>`, or the file input of a label</td><td></td><td></td><td>consumer</td></tr>
-    <tr><td>`aria-disabled`</td><td>`<label>` or `<a>`</td><td>`true`</td><td></td><td>consumer</td></tr>
+    <tr><td>`aria-disabled`</td><td>`<label>`</td><td>`true`</td><td></td><td>consumer</td></tr>
     <tr><td>`aria-label`</td><td>a button with `data-size` `icon` or `icon-sm`</td><td>the name</td><td></td><td>consumer</td></tr>
   </tbody>
 </table>
@@ -137,7 +135,5 @@ Every form of Button works without JavaScript.
   `role="button"` or `tabindex`: the file input inside it takes the focus.
 - Remove `hidden` from the file input of a label: `hidden` takes it out of the Tab order. Set `disabled` on the
   input and `aria-disabled="true"` on the label together.
-- `focusableWhenDisabled`: `aria-disabled="true"` without `disabled` keeps a `<button>` focusable and gives it
-  the disabled look. The browser still dispatches `click`, so the listener checks the attribute.
 - CSS that reads `[data-disabled]` reads `:disabled` and `[aria-disabled="true"]` instead.
 - A function as `className`, and Base UI's event details, have no native equivalent.

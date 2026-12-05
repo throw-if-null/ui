@@ -42,7 +42,7 @@
   outline-offset: 2px;
 }
 
-/* :disabled on a <button>; aria-disabled="true" on a <label> or <a>, which have no disabled
+/* :disabled on a <button>; aria-disabled="true" on a <label>, which has no disabled
    attribute. */
 .ui-button:disabled,
 .ui-button[aria-disabled="true"],
