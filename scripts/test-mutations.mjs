@@ -29,8 +29,8 @@
 //
 // Every entry runs in a temporary copy of the working tree (tracked and untracked files that git
 // does not ignore, with `node_modules` linked), so the working tree itself is never written, and an
-// interrupted run leaves nothing in it. The runner removes the copy when it ends, and on SIGINT or
-// SIGTERM. Each distinct test also runs once without a change: a test that fails or runs no test
+// interrupted run leaves nothing in it. The runner removes the copy when it ends, and on SIGINT,
+// SIGTERM or SIGHUP. Each distinct test also runs once without a change: a test that fails or runs no test
 // there cannot show that a change kills it.
 import { spawn, spawnSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'

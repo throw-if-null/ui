@@ -39,12 +39,13 @@ export function ciCheckCommands(yaml) {
   return commands
 }
 
-// `ci` is the command of the step in ci.yml. REVIEW: a step that CI runs differently here (`install`,
-// `native`) says so in its own function.
+// `ci` is the command of the step in ci.yml. A step that runs differently here (`checkBrowsers`,
+// `nativeTests`) says how in its own function.
 export const NOT_RUN_HERE = ['npm ci']
 export const STEPS = [
   { name: 'lint', ci: 'npm run lint', run: () => command('npm run lint') },
   { name: 'typecheck', ci: 'npm run typecheck', run: () => command('npm run typecheck') },
+  { name: 'script tests', ci: 'npm run test:scripts', run: () => command('npm run test:scripts') },
   { name: 'build', ci: 'npm run build', run: () => command('npm run build') },
   { name: 'browsers installed', ci: 'npx playwright install --with-deps chromium firefox webkit', run: checkBrowsers },
   { name: 'native tests', ci: 'npm run test:native', run: nativeTests },

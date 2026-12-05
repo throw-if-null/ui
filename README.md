@@ -155,14 +155,14 @@ npm run test:scripts              # the tests of scripts/
 ### Verify locally
 
 `npm run verify` runs the steps of the `check` job in `.github/workflows/ci.yml`, in the same order, in
-your checkout: lint, typecheck, build, the Playwright browser check, the native tests, the story tests,
-the deploy tests and both Storybook builds. It does not run `npm ci`, so install first. It stops at
-the first failing step and ends with one line per step: passed, failed or not run. Run it before you
-merge a branch. CI stays the gate on GitHub
+your checkout: lint, typecheck, the tests of `scripts/`, build, the Playwright browser check, the
+native tests, the story tests, the deploy tests and both Storybook builds. It does not run `npm ci`, so
+install first. It stops at the first failing step and ends with one line per step: passed, failed or
+not run. Run it before you merge a branch. CI stays the gate on GitHub
 ([D-16](docs/decisions/D-16-visual-comparison-required-on-main.md),
 [D-22](docs/decisions/D-22-verification-split-between-agents-the-maintainer-and-ci.md)).
-`scripts/verify.mjs` lists the steps, and `npm run test:scripts` and `verify` itself fail if the list
-differs from `ci.yml`.
+`scripts/verify.mjs` lists the steps. `verify` itself and `npm run test:scripts`, which CI runs, fail if
+the list differs from `ci.yml`.
 
 What differs from CI:
 
