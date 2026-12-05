@@ -120,7 +120,8 @@ export const Ghost: Story = {
       toggle.setPressed(true)
       await expect(button).toHaveAttribute('aria-pressed', 'true')
       await expect(toggle.pressed).toBe(true)
-      // An event dispatched later in this task would arrive before the timeout.
+      // An event dispatched from a microtask or from a timer that setPressed set arrives before this
+      // timeout.
       await new Promise(resolve => setTimeout(resolve))
       await expect(events.details()).toEqual([])
     })
