@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/html-vite'
 import { composeStory } from 'storybook/preview-api'
 import { describe, expect, inject, test } from 'vitest'
-import { page } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { retroPalettes, type ColorMode, type RetroPalette } from '../src/native.js'
 
 declare module 'vitest' {
@@ -51,6 +51,10 @@ describe.skipIf(!inject('nativeVisualEnabled'))('native stories look as in their
     describe(story.id, () => {
       for (const theme of themes) {
         test(theme.name, async () => {
+          // Stories render at the top-left corner, where the pointer starts, so it could hover a
+          // story: a hovered label also hovers its control. Move it just outside the page, as the
+          // legacy screenshots do.
+          await userEvent.hover(page.elementLocator(document.documentElement), { position: { x: -1, y: -1 }, force: true })
           await story.render(theme.globals)
           await document.fonts.ready
           // The whole <body>, so elements outside the story's root are in the screenshot.
