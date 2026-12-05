@@ -133,7 +133,7 @@ Storybook shows each component and its states.
 
 ```bash
 npm ci
-npx playwright install chromium   # browser for the story tests
+npx playwright install chromium   # browser for the story tests and the native tests
 npm run storybook                 # the React Storybook, http://localhost:6006
 npm run storybook:native          # the native Storybook, http://localhost:6007
 npm test                          # every story of both Storybooks as a browser test, with accessibility checks
@@ -141,6 +141,8 @@ npm run lint
 npm run typecheck
 npm run build                     # dist/index.js, dist/index.d.ts, dist/styles.css, dist/fonts/, dist/native/
 npm run test:native               # the unpublished native build in dist/native/; run the build first
+UI_ENGINES=chromium,firefox,webkit npm run test:native   # the browser tests in three engines, as CI runs them;
+                                  # needs npx playwright install firefox webkit
 npm run test:deploy               # the deploy script against an HTTP stub
 npm run capture:dom               # rewrites the legacy DOM capture in docs/migration/dom-baseline/
 npm run test:visual               # legacy screenshot comparison; skipped unless CI or UI_VISUAL=1 is set

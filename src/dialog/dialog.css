@@ -22,6 +22,47 @@
   scale: 0.96;
 }
 
+/* The native <dialog>. The browser's stylesheet centers a modal dialog with `inset: 0` and
+   `margin: auto` and limits its width, which the position and size above replace. `display: flex`
+   above would show a closed dialog, so a closed one is hidden again. */
+dialog.ui-dialog {
+  right: auto;
+  bottom: auto;
+  max-width: none;
+  margin: 0;
+}
+
+dialog.ui-dialog:not([open]) {
+  display: none;
+  opacity: 0;
+  scale: 0.96;
+}
+
+@starting-style {
+  dialog.ui-dialog[open] {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+/* A closing dialog stays displayed and in the top layer until its exit transition ends. A browser
+   without `overlay` removes it from the top layer at once, so there it closes without the
+   transition (D-05). */
+@supports (overlay: auto) {
+  dialog.ui-dialog {
+    transition:
+      opacity var(--ui-duration),
+      scale var(--ui-duration),
+      display var(--ui-duration) allow-discrete,
+      overlay var(--ui-duration) allow-discrete;
+  }
+}
+
+/* The page behind an open modal dialog does not scroll. */
+:root:has(dialog.ui-dialog:modal) {
+  overflow: hidden;
+}
+
 .ui-dialog-header {
   margin: calc(-1 * var(--ui-space-4)) calc(-1 * var(--ui-space-4)) 0;
   padding-right: calc(var(--ui-control-height-sm) + 2 * var(--ui-space-2));
