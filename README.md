@@ -141,6 +141,8 @@ npm run lint
 npm run typecheck
 npm run build                     # dist/index.js, dist/index.d.ts, dist/styles.css, dist/fonts/, dist/native/
 npm run test:native               # the unpublished native build in dist/native/; run the build first
+UI_ENGINES=chromium,firefox,webkit npm run test:native   # the browser tests in three engines, as CI runs them;
+                                  # needs npx playwright install firefox webkit
 npm run test:deploy               # the deploy script against an HTTP stub
 npm run capture:dom               # rewrites the legacy DOM capture in docs/migration/dom-baseline/
 npm run test:visual               # legacy screenshot comparison; skipped unless CI or UI_VISUAL=1 is set

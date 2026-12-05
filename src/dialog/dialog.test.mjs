@@ -9,7 +9,8 @@
 // criteria that need trusted input, the controller's lifecycle, and the behavior that depends on
 // the engine are tested here.
 //
-// The tests run in Chromium. UI_ENGINES=chromium,firefox,webkit runs them in each listed engine.
+// The tests run in Chromium. UI_ENGINES=chromium,firefox,webkit runs them in each listed engine, as CI
+// does.
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -77,6 +78,8 @@ const pageHtml = (body, { invokerCommands, duration }) => `<!doctype html>
     window.outsideClicks = 0
     window.closeEvents = 0
     document.addEventListener('close', () => window.closeEvents++, { capture: true })
+    window.cancelEvents = 0
+    document.addEventListener('cancel', () => window.cancelEvents++, { capture: true })
     document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('outside')?.addEventListener('click', () => window.outsideClicks++)
     })
@@ -280,6 +283,7 @@ for (const engine of ENGINES) {
       // The dialog fires `close` in a task after it closes.
       await page.waitForFunction(() => window.closeEvents > 0, null, { timeout: 1000 }).catch(() => {})
       assert.equal(await page.evaluate(() => window.closeEvents), 1)
+      assert.equal(await page.evaluate(() => window.cancelEvents), 0, 'a backdrop click fired cancel')
       await page.context().close()
     })
 

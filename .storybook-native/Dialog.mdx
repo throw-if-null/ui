@@ -130,7 +130,8 @@ dialog from its trigger without a script. The browsers at the support floor (D-0
   `command` is `show-modal`, in any letter case, in the dialog's document or shadow root. A click on one opens the
   dialog with `showModal()`. Create the controller after its triggers are on the page.
 - A backdrop click closes the dialog with `close()`, so the dialog fires its `close` event as it does for Escape
-  and for the form.
+  and for the form. It fires no `cancel` event, so a `cancel` listener can keep the dialog open on Escape but not on
+  a backdrop click.
 - `handle.destroy()` removes the controller's listeners and leaves the dialog open or closed. A second call, also
   after a new controller was created for the dialog, does nothing.
 - The controller dispatches no `ui:` event. Listen for the dialog's `close` event to learn that it closed.
@@ -157,6 +158,10 @@ The controller follows the native controller lifecycle (`docs/controller-lifecyc
   and Firefox 159; Firefox 132 animates no `::backdrop` and shows it at once.
 - The dialog and its backdrop fade out when it closes only where the browser supports `overlay`, which keeps the
   closing dialog in the top layer: Chromium. Firefox and Safari close it at once (D-05).
+- In WebKit 18.2, as Playwright builds it for Linux, the first Escape pressed while a text field has focus does not
+  close the dialog. WebKit 27.2 closes it. Safari 18.2 was not checked.
+- Safari on macOS does not focus a button when it is clicked, so after a dialog opened with the mouse closes, focus
+  can go to the page instead of the trigger. This was not checked on a Mac.
 
 ## Migrating from 0.7
 

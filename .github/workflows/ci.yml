@@ -31,8 +31,10 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:native
+        env:
+          UI_ENGINES: chromium,firefox,webkit
       - run: npm test
       - run: npm run test:deploy
       - run: npm run build-storybook
