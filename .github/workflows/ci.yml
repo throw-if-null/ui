@@ -31,8 +31,8 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
-      - run: npm run test:native
       - run: npx playwright install --with-deps chromium
+      - run: npm run test:native
       - run: npm test
       - run: npm run test:deploy
       - run: npm run build-storybook

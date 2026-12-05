@@ -71,8 +71,8 @@ Rules for this package:
 Commands: `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:deploy`, `npm run build`,
 `npm run test:native`, `npm run storybook`, `npm run storybook:native`, `npm run capture:dom`,
 `npm run test:visual`, `npm run test:visual:native`.
-`npm test` needs Playwright's Chromium: `npx playwright install chromium`. `npm run test:native` needs
-`npm run build` first.
+`npm test` and `npm run test:native` need Playwright's Chromium: `npx playwright install chromium`.
+`npm run test:native` needs `npm run build` first.
 
 ## Coral
 

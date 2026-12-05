@@ -133,7 +133,7 @@ Storybook shows each component and its states.
 
 ```bash
 npm ci
-npx playwright install chromium   # browser for the story tests
+npx playwright install chromium   # browser for the story tests and the native tests
 npm run storybook                 # the React Storybook, http://localhost:6006
 npm run storybook:native          # the native Storybook, http://localhost:6007
 npm test                          # every story of both Storybooks as a browser test, with accessibility checks
