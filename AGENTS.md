@@ -20,7 +20,10 @@ Layout:
 - `src/tokens/`: palette and semantic tokens with default-theme values.
 - `src/themes/`: one file per theme, overriding semantic tokens under `[data-theme="<name>"]`.
 - `src/<component>/`: one folder per component: `<Name>.tsx`, `<name>.css` and `<Name>.stories.tsx`.
-  A native story of the component is `<Name>.stories.ts` in the same folder.
+  A native story of the component is `<Name>.stories.ts` in the same folder. A native controller is
+  `<name>-controller.ts`, tested by `<name>-controller.test.mjs`. On a case-insensitive file system, the
+  legacy import `./<name>/<Name>` would resolve to a `<name>.ts`, because `.ts` comes before `.tsx` in the
+  resolution order.
 - `src/class-name/`, `src/window-chrome/`: internal crosscuts. `class-name` merges a consumer
   `className` with a component's base class. `window-chrome` holds the frame, title bar and overlay
   styles that every window-like component shares.

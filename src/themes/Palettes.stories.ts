@@ -11,7 +11,7 @@ const searchGlyph = `<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" str
 
 // The markup that the legacy story renders (docs/migration/dom-baseline/foundations-palettes.html),
 // without what Base UI adds: no tabindex or generated id, and aria-pressed instead of data-pressed.
-// The buttons other than the toggle have Button's native markup, which leaves out default values.
+// The buttons and the toggle have their native markup, which leaves out default values.
 function scope(palette: RetroPalette, mode: ColorMode): string {
   const titleId = `palettes-${palette}-${mode}-title`
   return `
@@ -35,7 +35,7 @@ function scope(palette: RetroPalette, mode: ColorMode): string {
               <button type="button" class="ui-button" data-variant="primary" data-size="sm">Save</button>
               <button type="button" class="ui-button" data-size="sm">Cancel</button>
               <button type="button" class="ui-button" data-variant="danger" data-size="sm">Delete</button>
-              <button type="button" class="ui-button ui-toggle" data-variant="secondary" data-size="sm" aria-pressed="true">Pressed</button>
+              <button type="button" class="ui-button ui-toggle" data-size="sm" aria-pressed="true">Pressed</button>
               <span class="ui-badge" data-variant="accent">3</span>
             </div>
           </div>
