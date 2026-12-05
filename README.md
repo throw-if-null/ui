@@ -147,7 +147,82 @@ npm run test:deploy               # the deploy script against an HTTP stub
 npm run capture:dom               # rewrites the legacy DOM capture in docs/migration/dom-baseline/
 npm run test:visual               # legacy screenshot comparison; skipped unless CI or UI_VISUAL=1 is set
 npm run test:visual:native        # native screenshot comparison; skipped unless CI or UI_VISUAL=1 is set
+npm run verify                    # the steps of CI's check job, in this checkout (see "Verify locally")
+npm run test:mutations -- <component>   # shows that each test fails when the behavior it checks breaks
+npm run test:scripts              # the tests of scripts/
 ```
+
+### Verify locally
+
+`npm run verify` runs the steps of the `check` job in `.github/workflows/ci.yml`, in the same order, in
+your checkout: lint, typecheck, the tests of `scripts/`, build, the Playwright browser check, the
+native tests, the story tests, the deploy tests and both Storybook builds. It does not run `npm ci`, so
+install first. It stops at the first failing step and ends with one line per step: passed, failed or
+not run. Run it before you merge a branch. CI stays the gate on GitHub
+([D-16](docs/decisions/D-16-visual-comparison-required-on-main.md),
+[D-22](docs/decisions/D-22-verification-split-between-agents-the-maintainer-and-ci.md)).
+`scripts/verify.mjs` lists the steps. `verify` itself and `npm run test:scripts`, which CI runs, fail if
+the list differs from `ci.yml`.
+
+What differs from CI:
+
+- **Browsers.** The browser step checks that Playwright's browsers are installed and tells you how to
+  install them (`npx playwright install chromium firefox webkit`). It installs nothing, and it does
+  not install system libraries (CI's `--with-deps`). Chromium must be installed. A missing Firefox or
+  WebKit is a note in the summary, and its tests do not run.
+- **Engines.** The native tests run in each engine that starts on your machine. Playwright's WebKit
+  needs Ubuntu libraries (`libicu74`, `libjpeg-turbo8`) that Fedora does not have. If WebKit does not
+  start, `verify` runs the native tests in Playwright's container image with Podman,
+  `mcr.microsoft.com/playwright:v<version>-noble`, where `<version>` is the `playwright` version in
+  `package-lock.json`. Pull the image once (`podman pull <image>`, 2.6 GB). Without Podman or the
+  image, WebKit is not run, and the summary says so. A pull request is not ready until CI has run it.
+- **Screenshots are not compared.** Font rendering differs between machines, so baselines come only
+  from CI. The native screenshot comparison, run in the Playwright container with `UI_VISUAL=1`, did
+  not match the baselines: 41 of 297 screenshots differed by a few hundred pixels. `verify` therefore
+  skips both comparisons. The Visual workflow does them
+  ([Visual regression](#visual-regression)).
+
+### Mutation tests
+
+`npm run test:mutations -- <component>` shows that a component's tests fail when the behavior they
+check breaks. Run it after you add or change an assertion, and before you merge a branch that changes a
+component. It reads `src/<component>/<name>.mutations.json`. Each entry changes one place in the source
+(CSS or TypeScript), runs the one test that must notice, and expects it to fail. The command prints a
+table with one row per entry, `killed` (the test failed) or `SURVIVED` (it passed, so the test does not
+check that behavior), and exits non-zero if any entry survived, its `find` text did not occur exactly
+once, its build failed or its test did not run. `--only <id>` runs one entry.
+
+```json
+{
+  "tests": {
+    "ghost": { "runner": "story-native", "file": "src/toggle/Toggle.stories.ts", "name": "Ghost" },
+    "event": { "runner": "node", "file": "src/toggle/toggle.test.mjs", "name": "^event: a click writes" }
+  },
+  "mutations": [
+    {
+      "id": "press-event-twice",
+      "criterion": "toggle-press",
+      "file": "src/toggle/toggle.ts",
+      "find": "text that occurs once in the file",
+      "replace": "its replacement",
+      "test": "ghost"
+    }
+  ]
+}
+```
+
+- `runner` is `story-native` (a native story, project `storybook-native`), `story-legacy` (a React
+  story, project `storybook`) or `node` (a `*.test.mjs` file). `name` is the story's Vitest test name,
+  such as `Secondary Pressed`, or for `node` a regular expression that matches the test name.
+- An entry with `edits` (a list of `find` and `replace`) makes several changes to the one file.
+- A `node` test reads `dist/`, so the runner rebuilds `dist/styles.css` for a `.css` change and
+  `dist/native/` for any other change before it runs the test.
+- The runner runs every entry in a temporary copy of your working tree: the files git tracks and the
+  files it does not ignore, with uncommitted changes, and `node_modules` linked. Your working tree is
+  never written, so `git status` is the same after a run that ends, fails or is interrupted with
+  Ctrl-C. The runner removes the copy when it ends, and on SIGINT and SIGTERM.
+- Each distinct test also runs once without a change, and must pass and run at least one test.
+  The Toggle list, `src/toggle/toggle.mutations.json`, is an example.
 
 ### Native stories
 

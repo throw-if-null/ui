@@ -40,3 +40,4 @@ D-01 to D-10 decide the native migration planned in
 | D-20 | [Native Toggle](docs/decisions/D-20-native-toggle.md) | 2026-12-05 |  |
 | D-21 | [Native Dialog](docs/decisions/D-21-native-dialog.md) | 2026-12-05 |  |
 | D-22 | [Verification split between agents, the maintainer and CI](docs/decisions/D-22-verification-split-between-agents-the-maintainer-and-ci.md) | 2026-12-05 |  |
+| D-23 | [Local verification and mutation runner](docs/decisions/D-23-local-verification-and-mutation-runner.md) | 2026-12-06 |  |
