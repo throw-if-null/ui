@@ -4,8 +4,8 @@
 export { retroPalettes } from './themes/retro.js'
 export type { ColorMode, RetroPalette } from './themes/retro.js'
 
-export { createToggle } from './toggle/toggle-controller.js'
-export type { ToggleChangeDetail, ToggleHandle } from './toggle/toggle-controller.js'
+export { createToggle } from './toggle/toggle.js'
+export type { ToggleChangeDetail, ToggleHandle } from './toggle/toggle.js'
 
 export { UiError } from './ui-error/ui-error.js'
 export type { UiErrorCategory, UiErrorCode } from './ui-error/ui-error.js'
