@@ -22,7 +22,7 @@ D-01 to D-10 decide the native migration planned in
 | D-02 | [Browser and accessibility support](docs/decisions/D-02-browser-and-accessibility-support.md) | 2026-11-29 |  |
 | D-03 | [Packaging, release boundary and legacy line](docs/decisions/D-03-packaging-release-boundary-and-legacy-line.md) | 2026-11-29 |  |
 | D-04 | [Runtime dependency policy](docs/decisions/D-04-runtime-dependency-policy.md) | 2026-11-29 |  |
-| D-05 | [Feature parity boundaries](docs/decisions/D-05-feature-parity-boundaries.md) | 2026-11-29 | D-13 |
+| D-05 | [Feature parity boundaries](docs/decisions/D-05-feature-parity-boundaries.md) | 2026-11-29 | D-13, D-21 |
 | D-06 | [Planning artifacts](docs/decisions/D-06-planning-artifacts.md) | 2026-11-29 |  |
 | D-07 | [Error model](docs/decisions/D-07-error-model.md) | 2026-11-29 |  |
 | D-08 | [Controller lifecycle and ownership](docs/decisions/D-08-controller-lifecycle-and-ownership.md) | 2026-11-29 |  |
@@ -36,5 +36,6 @@ D-01 to D-10 decide the native migration planned in
 | D-16 | [Visual comparison required on main](docs/decisions/D-16-visual-comparison-required-on-main.md) | 2026-12-04 |  |
 | D-17 | [One file per decision](docs/decisions/D-17-one-file-per-decision.md) | 2026-12-04 |  |
 | D-18 | [Native foundations: palette data, ported stories and Tokens page](docs/decisions/D-18-native-foundations-palette-data-ported-stories-and-tokens-page.md) | 2026-12-04 | D-19 |
-| D-19 | [Native Button, Input and Label](docs/decisions/D-19-native-button-input-and-label.md) | 2026-12-05 |  |
+| D-19 | [Native Button, Input and Label](docs/decisions/D-19-native-button-input-and-label.md) | 2026-12-05 | D-21 |
 | D-20 | [Native Toggle](docs/decisions/D-20-native-toggle.md) | 2026-12-05 |  |
+| D-21 | [Native Dialog](docs/decisions/D-21-native-dialog.md) | 2026-12-05 |  |
