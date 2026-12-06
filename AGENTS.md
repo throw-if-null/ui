@@ -24,6 +24,12 @@ Layout:
 - `src/class-name/`, `src/window-chrome/`: internal crosscuts. `class-name` merges a consumer
   `className` with a component's base class. `window-chrome` holds the frame, title bar and overlay
   styles that every window-like component shares.
+- `src/consumer/`: the consumer-proof harness of the native build (UI-018): the static fixture pages
+  `css-only.html` and `toggle.html`, their tests in `consumer.test.mjs`, and the packed-consumer
+  trial in `pack.test.mjs`, with the mutation lists beside them. The tests serve the pages and
+  `dist/` from the non-root path `/ui/` of a local HTTP server, and `pack.test.mjs` installs the
+  `npm pack` tarball into a clean fixture. `npm run build` first; `pack.test.mjs` runs behind
+  `UI_PACK=1`, which `npm run test:pack` sets.
 - `deploy/`: the Storybook image and the Coolify deploy script, outside the package. README's
   "Deployment" section describes the flow.
 - `.storybook/`, `.storybook-native/`: the React Storybook, which loads `*.stories.tsx`, and the
@@ -72,15 +78,16 @@ Rules for this package:
 - An agent runs only the checks of the code it changed: lint, typecheck, build, and the story and
   `*.test.mjs` tests of the component it changed (`DECISIONS.md` D-22). CI runs the full suite and the
   screenshot comparison. For each new or changed assertion, add an entry to
-  `src/<component>/<name>.mutations.json` and run `npm run test:mutations -- <component>`. Do not break
+  `src/<component>/<name>.mutations.json` and run `npm run test:mutations -- <component>`. The pack
+  list of `src/consumer/` runs behind `UI_PACK=1`, which `npm run test:pack` sets. Do not break
   and restore code by hand. README's "Mutation tests" describes the format.
 
 Commands: `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:deploy`, `npm run build`,
-`npm run test:native`, `npm run storybook`, `npm run storybook:native`, `npm run capture:dom`,
+`npm run test:native`, `npm run test:pack`, `npm run storybook`, `npm run storybook:native`, `npm run capture:dom`,
 `npm run test:visual`, `npm run test:visual:native`, `npm run verify`, `npm run test:mutations`,
 `npm run test:scripts`. `npm run verify` is for the maintainer: it runs CI's `check` job.
 `npm test` and `npm run test:native` need Playwright's Chromium: `npx playwright install chromium`.
-`npm run test:native` needs `npm run build` first.
+`npm run test:native` and `npm run test:pack` need `npm run build` first.
 
 ## Coral
 
