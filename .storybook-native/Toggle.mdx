@@ -85,7 +85,7 @@ toggle.destroy()
 - `ui:toggle-change`: after each click, including the click that Enter or Space makes the browser dispatch,
   the controller flips `aria-pressed` and then dispatches this `CustomEvent` on the button. Its `detail` is a
   `ToggleChangeDetail`, `{ pressed: boolean }`, the state after the change. It bubbles, is not cancelable and
-  is not composed.
+  is not composed. The name follows the `ui:` event rule in `docs/native-contract.md` (D-24).
 - The controller adds no attribute.
 
 <table>
