@@ -21,6 +21,31 @@ The native API keeps these parts of 0.7 as they are (D-01):
   [Use](../README.md#use) lists.
 - The semantic token names that README's [Tokens and themes](../README.md#tokens-and-themes) lists.
 
+## Custom events
+
+A controller dispatches a `ui:` event only for a user-initiated transition the platform has no event for (D-01).
+It dispatches the event on the component root after the state is applied, with `bubbles: true`,
+`cancelable: false` and `composed: false`; a programmatic setter dispatches no event. The transitions the
+platform has events for (`click`, `input`, `change`, `toggle`, `close`, `cancel`) stay native: a controller
+dispatches no duplicate.
+
+The name is `ui:<component>-<transition>` (D-24):
+
+- `<component>` is the component's kebab-case name, the string its error-code prefix uses, for example `toggle`,
+  `toggle-group`, `dropdown-menu`, `select` or `docked-panel`.
+- `<transition>` is one lowercase word or a hyphenated phrase from this vocabulary:
+
+| Transition | Fires when | Example |
+|---|---|---|
+| `change` | the controller applied new state it owns, as the native `change` event reports a form control's value | `ui:toggle-change`, `detail: { pressed: boolean }` |
+| `close-request` | the user asks for a close the controller does not perform itself | `ui:docked-panel-close-request`, `detail: { reason: 'escape' }` |
+
+`detail` is a flat object. For a `change`, its properties are the state names the handle exposes, in camelCase,
+and carry the state after the transition. For a request, it names the gesture. A new transition kind is added to
+this vocabulary first, never invented per component.
+
+Each component page documents when its events fire and what their `detail` holds.
+
 ## Component page template
 
 Each native component has one documentation page in the native Storybook, `.storybook-native/<Component>.mdx`,
