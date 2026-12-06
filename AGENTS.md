@@ -30,6 +30,8 @@ Layout:
   native Storybook (`@storybook/html-vite`, `DECISIONS.md` D-09), which loads `*.stories.ts`. Both
   have the same theme toolbar and accessibility check. README's "Native stories" section describes
   them.
+- `scripts/`: `verify.mjs` and `test-mutations.mjs`, plain Node, with `scripts.test.mjs`. README's
+  "Verify locally" and "Mutation tests" describe them.
 - `legacy-baseline/`: the rendered DOM and screenshots of every legacy story state, outside the
   package. README's "Legacy baseline" and "Visual regression" sections describe how to refresh them.
 - `native-visual/`: the screenshots of every native story, outside the package. README's "Visual
@@ -67,10 +69,16 @@ Rules for this package:
   implicit `bash -e` ignores a failure on the left of a pipe.
 - Every export in `src/index.ts` is semver contract. A PR that changes the contract or the styles adds
   a changeset (`npx changeset`).
+- An agent runs only the checks of the code it changed: lint, typecheck, build, and the story and
+  `*.test.mjs` tests of the component it changed (`DECISIONS.md` D-22). CI runs the full suite and the
+  screenshot comparison. For each new or changed assertion, add an entry to
+  `src/<component>/<name>.mutations.json` and run `npm run test:mutations -- <component>`. Do not break
+  and restore code by hand. README's "Mutation tests" describes the format.
 
 Commands: `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:deploy`, `npm run build`,
 `npm run test:native`, `npm run storybook`, `npm run storybook:native`, `npm run capture:dom`,
-`npm run test:visual`, `npm run test:visual:native`.
+`npm run test:visual`, `npm run test:visual:native`, `npm run verify`, `npm run test:mutations`,
+`npm run test:scripts`. `npm run verify` is for the maintainer: it runs CI's `check` job.
 `npm test` and `npm run test:native` need Playwright's Chromium: `npx playwright install chromium`.
 `npm run test:native` needs `npm run build` first.
 
