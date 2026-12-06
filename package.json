@@ -1,6 +1,6 @@
 {
   "name": "@throw-if-null/ui",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "description": "Design system: design tokens, themes and React components.",
   "license": "UNLICENSED",
   "type": "module",
