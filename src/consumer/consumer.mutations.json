@@ -1,0 +1,58 @@
+{
+  "tests": {
+    "css-only-page": {
+      "runner": "node",
+      "file": "src/consumer/consumer.test.mjs",
+      "name": "^css-only-page:"
+    },
+    "selective-import": {
+      "runner": "node",
+      "file": "src/consumer/consumer.test.mjs",
+      "name": "^selective-import:"
+    }
+  },
+  "mutations": [
+    {
+      "id": "css-only-font-import",
+      "criterion": "css-only-page",
+      "file": "src/themes/retro.css",
+      "edits": [
+        { "find": "@import \"@fontsource/space-mono/400.css\";\n", "replace": "" },
+        { "find": "@import \"@fontsource/space-mono/700.css\";\n", "replace": "" }
+      ],
+      "test": "css-only-page"
+    },
+    {
+      "id": "css-only-theme",
+      "criterion": "css-only-page",
+      "file": "src/consumer/css-only.html",
+      "find": " data-theme=\"retro\"",
+      "replace": "",
+      "test": "css-only-page"
+    },
+    {
+      "id": "selective-toggle-graph",
+      "criterion": "selective-import",
+      "file": "src/toggle/toggle.ts",
+      "edits": [
+        {
+          "find": "import { UiError } from '../ui-error/ui-error.js'\n",
+          "replace": "import { UiError } from '../ui-error/ui-error.js'\nimport { retroPalettes } from '../themes/retro.js'\n"
+        },
+        {
+          "find": "'createToggle needs a <button> element.'",
+          "replace": "`createToggle needs a <button> element. (${retroPalettes.length})`"
+        }
+      ],
+      "test": "selective-import"
+    },
+    {
+      "id": "selective-relative-url",
+      "criterion": "selective-import",
+      "file": "src/consumer/toggle.html",
+      "find": "from './native/toggle/toggle.js'",
+      "replace": "from '/native/toggle/toggle.js'",
+      "test": "selective-import"
+    }
+  ]
+}

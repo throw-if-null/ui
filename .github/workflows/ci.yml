@@ -36,6 +36,7 @@ jobs:
       - run: npm run test:native
         env:
           UI_ENGINES: chromium,firefox,webkit
+      - run: npm run test:pack
       - run: npm test
       - run: npm run test:deploy
       - run: npm run build-storybook

@@ -141,6 +141,7 @@ npm run lint
 npm run typecheck
 npm run build                     # dist/index.js, dist/index.d.ts, dist/styles.css, dist/fonts/, dist/native/
 npm run test:native               # the unpublished native build in dist/native/; run the build first
+npm run test:pack                 # the packed native build: a clean fixture installs the npm pack tarball; run the build first
 UI_ENGINES=chromium,firefox,webkit npm run test:native   # the browser tests in three engines, as CI runs them;
                                   # needs npx playwright install firefox webkit
 npm run test:deploy               # the deploy script against an HTTP stub
@@ -156,7 +157,7 @@ npm run test:scripts              # the tests of scripts/
 
 `npm run verify` runs the steps of the `check` job in `.github/workflows/ci.yml`, in the same order, in
 your checkout: lint, typecheck, the tests of `scripts/`, build, the Playwright browser check, the
-native tests, the story tests, the deploy tests and both Storybook builds. It does not run `npm ci`, so
+native tests, the packed consumer tests, the story tests, the deploy tests and both Storybook builds. It does not run `npm ci`, so
 install first. It stops at the first failing step and ends with one line per step: passed, failed or
 not run. Run it before you merge a branch. CI stays the gate on GitHub
 ([D-16](docs/decisions/D-16-visual-comparison-required-on-main.md),
@@ -223,6 +224,8 @@ once, its build failed or its test did not run. `--only <id>` runs one entry.
   Ctrl-C. The runner removes the copy when it ends, and on SIGINT and SIGTERM.
 - Each distinct test also runs once without a change, and must pass and run at least one test.
   The Toggle list, `src/toggle/toggle.mutations.json`, is an example.
+- The pack list of `src/consumer/` runs behind `UI_PACK=1`, which `npm run test:pack` sets:
+  `UI_PACK=1 npm run test:mutations -- consumer`.
 
 ### Native stories
 

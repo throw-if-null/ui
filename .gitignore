@@ -4,6 +4,7 @@ storybook-static
 storybook-native-static
 coverage
 .vitest
+.claude/
 *.log
 *.local
 .DS_Store
