@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Toggle</title>
+</head>
+<body>
+  <button type="button" class="ui-button ui-toggle" aria-pressed="false">Hide sold</button>
+  <script type="module">
+    import { createToggle } from './native/toggle/toggle.js'
+    createToggle(document.querySelector('.ui-toggle'))
+    window.toggleReady = true
+  </script>
+</body>
+</html>
