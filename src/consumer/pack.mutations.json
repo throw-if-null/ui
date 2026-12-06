@@ -1,0 +1,27 @@
+{
+  "tests": {
+    "packed-install": {
+      "runner": "node",
+      "file": "src/consumer/pack.test.mjs",
+      "name": "^packed-install:"
+    }
+  },
+  "mutations": [
+    {
+      "id": "packed-files-native",
+      "criterion": "packed-install",
+      "file": "package.json",
+      "find": "\"files\": [\n    \"dist\"\n  ],",
+      "replace": "\"files\": [\n    \"dist\",\n    \"!dist/native\"\n  ],",
+      "test": "packed-install"
+    },
+    {
+      "id": "packed-files-fonts",
+      "criterion": "packed-install",
+      "file": "package.json",
+      "find": "\"files\": [\n    \"dist\"\n  ],",
+      "replace": "\"files\": [\n    \"dist\",\n    \"!dist/fonts\"\n  ],",
+      "test": "packed-install"
+    }
+  ]
+}

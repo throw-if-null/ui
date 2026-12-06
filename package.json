@@ -9,8 +9,7 @@
     "url": "git+https://github.com/throw-if-null/ui.git"
   },
   "files": [
-    "dist",
-    "!dist/native"
+    "dist"
   ],
   "exports": {
     ".": {
@@ -46,6 +45,7 @@
     "test:mutations": "node scripts/test-mutations.mjs",
     "verify": "node scripts/verify.mjs",
     "test:native": "node --test \"src/**/*.test.mjs\"",
+    "test:pack": "UI_PACK=1 node --test src/consumer/pack.test.mjs",
     "test:visual": "vitest run --config vitest.legacy-baseline.config.ts --project legacy-visual",
     "test:visual:native": "vitest run --config vitest.native-visual.config.ts",
     "capture:dom": "vitest run --config vitest.legacy-baseline.config.ts --project legacy-dom --update"

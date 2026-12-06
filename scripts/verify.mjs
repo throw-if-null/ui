@@ -49,6 +49,7 @@ export const STEPS = [
   { name: 'build', ci: 'npm run build', run: () => command('npm run build') },
   { name: 'browsers installed', ci: 'npx playwright install --with-deps chromium firefox webkit', run: checkBrowsers },
   { name: 'native tests', ci: 'npm run test:native', run: nativeTests },
+  { name: 'packed consumer tests', ci: 'npm run test:pack', run: () => command('npm run test:pack') },
   { name: 'story tests', ci: 'npm test', run: () => command('npm test') },
   { name: 'deploy tests', ci: 'npm run test:deploy', run: () => command('npm run test:deploy') },
   { name: 'build storybook', ci: 'npm run build-storybook', run: () => command('npm run build-storybook') },

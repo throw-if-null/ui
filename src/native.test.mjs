@@ -1,8 +1,7 @@
 // Feature: the native build. Boundary: the modules `npm run build` writes to dist/native/, read as
-// files and imported as a consumer imports them, and the package `npm pack` makes. Run
-// `npm run build` first.
+// files and imported as a consumer imports them. Run `npm run build` first.
 import assert from 'node:assert/strict'
-import { execFileSync, spawnSync } from 'node:child_process'
+import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -46,11 +45,7 @@ test('legacy-build-unchanged: the legacy files are built and the exports are tho
   })
 })
 
-test('legacy-build-unchanged: no native module is in the legacy output or the tarball', () => {
-  const [{ files }] = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json'], { cwd: ROOT, encoding: 'utf8' }))
-  const packed = files.map(file => file.path)
-  assert.ok(packed.includes('dist/index.js'))
-  assert.deepEqual(packed.filter(path => path.startsWith('dist/native/')), [])
+test('legacy-build-unchanged: no native module is in the legacy output', () => {
   for (const file of modules) {
     const stem = file.replace(/\.js$/, '')
     for (const legacy of [`dist/${stem}.js`, `dist/${stem}.d.ts`]) {
