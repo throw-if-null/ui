@@ -27,7 +27,7 @@ D-01 to D-10 decide the native migration planned in
 | D-07 | [Error model](docs/decisions/D-07-error-model.md) | 2026-11-29 |  |
 | D-08 | [Controller lifecycle and ownership](docs/decisions/D-08-controller-lifecycle-and-ownership.md) | 2026-11-29 |  |
 | D-09 | [Documentation and test harness](docs/decisions/D-09-documentation-and-test-harness.md) | 2026-11-29 |  |
-| D-10 | [Payload budgets](docs/decisions/D-10-payload-budgets.md) | 2026-11-29 |  |
+| D-10 | [Payload budgets](docs/decisions/D-10-payload-budgets.md) | 2026-11-29 | D-26 |
 | D-11 | [Native staging build and error-model API](docs/decisions/D-11-native-staging-build-and-error-model-api.md) | 2026-11-30 | D-25 |
 | D-12 | [Legacy baseline harness and visual regression](docs/decisions/D-12-legacy-baseline-harness-and-visual-regression.md) | 2026-11-30 | D-15, D-16 |
 | D-13 | [Native selector map, dual-selector CSS and focus model](docs/decisions/D-13-native-selector-map-dual-selector-css-and-focus-model.md) | 2026-12-03 |  |
@@ -43,3 +43,5 @@ D-01 to D-10 decide the native migration planned in
 | D-23 | [Local verification and mutation runner](docs/decisions/D-23-local-verification-and-mutation-runner.md) | 2026-12-06 |  |
 | D-24 | [Native custom event naming](docs/decisions/D-24-native-custom-event-naming.md) | 2026-12-06 |  |
 | D-25 | [Native staging build in the packed tarball](docs/decisions/D-25-native-staging-build-in-the-packed-tarball.md) | 2026-12-06 |  |
+| D-26 | [Payload budgets from the vertical slice](docs/decisions/D-26-payload-budgets-from-the-vertical-slice.md) | 2026-12-07 |  |
+| D-27 | [No lifecycle crosscut for the vertical slice](docs/decisions/D-27-no-lifecycle-crosscut-for-the-vertical-slice.md) | 2026-12-07 |  |
