@@ -151,6 +151,7 @@ npm run test:visual:native        # native screenshot comparison; skipped unless
 npm run verify                    # the steps of CI's check job, in this checkout (see "Verify locally")
 npm run test:mutations -- <component>   # shows that each test fails when the behavior it checks breaks
 npm run test:scripts              # the tests of scripts/
+npm run measure                   # the gzip -9 payload of the built package against the D-10 and D-26 budgets; run the build first
 ```
 
 ### Verify locally

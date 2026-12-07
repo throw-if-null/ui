@@ -1,10 +1,14 @@
-// Feature: the local verification scripts. Boundary: the functions that scripts/verify.mjs and
-// scripts/test-mutations.mjs export. `npm run test:scripts` runs it, and `npm run verify` checks the
-// first test before it runs a step.
+// Feature: the local verification scripts. Boundary: the functions that scripts/verify.mjs,
+// scripts/measure.mjs and scripts/test-mutations.mjs export. `npm run test:scripts` runs it, and
+// `npm run verify` checks the first test before it runs a step.
 import assert from 'node:assert/strict'
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { test } from 'node:test'
 import { applyEdit } from './test-mutations.mjs'
 import { assertStepsMatchCi, ciCheckCommands, STEPS } from './verify.mjs'
+import { formatKib, gzipSize, measure, moduleGraph } from './measure.mjs'
 
 test('verify-matches-ci: the steps of verify are the run commands of the check job, in order', () => {
   assertStepsMatchCi()
@@ -35,4 +39,62 @@ test('mutation-find: the find text must occur exactly once', () => {
   assert.throws(() => applyEdit('a b c', 'z', 'x'), /not found/)
   assert.throws(() => applyEdit('a b b', 'b', 'x'), /more than once/)
   assert.throws(() => applyEdit('a b', '', 'x'), /non-empty/)
+})
+
+test('measure-gzip: the gzip -9 size is deterministic and smaller than repetitive input', () => {
+  const data = Buffer.from('x'.repeat(10_000))
+  assert.equal(gzipSize(data), gzipSize(Buffer.from('x'.repeat(10_000))))
+  assert.ok(gzipSize(data) < data.length)
+})
+
+test('measure-format: bytes format as the one-decimal KB the payload tables use', () => {
+  assert.equal(formatKib(1024), '1.0 KB')
+  assert.equal(formatKib(1536), '1.5 KB')
+})
+
+test('measure-graph: a module graph is the entry and the modules its relative imports reach', () => {
+  const dist = mkdtempSync(join(tmpdir(), 'ui-measure-'))
+  try {
+    mkdirSync(join(dist, 'native', 'toggle'), { recursive: true })
+    mkdirSync(join(dist, 'native', 'ui-error'), { recursive: true })
+    mkdirSync(join(dist, 'native', 'themes'), { recursive: true })
+    writeFileSync(join(dist, 'native', 'ui-error', 'ui-error.js'), 'export class UiError {}\n')
+    writeFileSync(join(dist, 'native', 'toggle', 'toggle.js'), 'import { UiError } from "../ui-error/ui-error.js"\nexport const mark = Symbol.for("@throw-if-null/ui:toggle")\n')
+    writeFileSync(join(dist, 'native', 'themes', 'retro.js'), 'export const retroPalettes = {}\n')
+    const graph = moduleGraph(join(dist, 'native', 'toggle', 'toggle.js'))
+    assert.equal(graph.length, 2)
+    assert.match(graph[0], /toggle[\\/]toggle\.js$/)
+    assert.match(graph[1], /ui-error[\\/]ui-error\.js$/)
+  } finally {
+    rmSync(dist, { recursive: true, force: true })
+  }
+})
+
+test('measure-report: the report carries the stylesheet, the controller graphs and the fonts', () => {
+  const dist = mkdtempSync(join(tmpdir(), 'ui-measure-'))
+  try {
+    mkdirSync(join(dist, 'native', 'toggle'), { recursive: true })
+    mkdirSync(join(dist, 'native', 'dialog'), { recursive: true })
+    mkdirSync(join(dist, 'native', 'ui-error'), { recursive: true })
+    mkdirSync(join(dist, 'fonts'), { recursive: true })
+    writeFileSync(join(dist, 'styles.css'), '@layer ui {}\n')
+    writeFileSync(join(dist, 'native', 'ui-error', 'ui-error.js'), 'export class UiError {}\n')
+    writeFileSync(join(dist, 'native', 'toggle', 'toggle.js'), 'import { UiError } from "../ui-error/ui-error.js"\n')
+    writeFileSync(join(dist, 'native', 'dialog', 'dialog.js'), 'import { UiError } from "../ui-error/ui-error.js"\n')
+    writeFileSync(join(dist, 'fonts', 'space-mono-latin-400-normal.woff2'), 'w')
+    writeFileSync(join(dist, 'fonts', 'space-mono-latin-ext-400-normal.woff2'), 'w')
+    assert.deepEqual(measure(dist).rows.map(row => row.scenario), [
+      'dist/styles.css (tokens, both themes, all components)',
+      'Toggle graph (toggle.js, ui-error.js)',
+      'Dialog graph (dialog.js, ui-error.js)',
+      'Toggle + Dialog, shared modules once',
+    ])
+    const { fonts } = measure(dist)
+    assert.equal(fonts.all.files.length, 2)
+    assert.equal(fonts.latin.files.length, 1)
+    // The combined row counts the shared ui-error.js once: two graphs of two modules, three files.
+    assert.equal(measure(dist).rows[3].files.length, 3)
+  } finally {
+    rmSync(dist, { recursive: true, force: true })
+  }
 })

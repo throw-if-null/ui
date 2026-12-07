@@ -85,7 +85,7 @@ Rules for this package:
 Commands: `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:deploy`, `npm run build`,
 `npm run test:native`, `npm run test:pack`, `npm run storybook`, `npm run storybook:native`, `npm run capture:dom`,
 `npm run test:visual`, `npm run test:visual:native`, `npm run verify`, `npm run test:mutations`,
-`npm run test:scripts`. `npm run verify` is for the maintainer: it runs CI's `check` job.
+`npm run test:scripts`, `npm run measure`. `npm run verify` is for the maintainer: it runs CI's `check` job.
 `npm test` and `npm run test:native` need Playwright's Chromium: `npx playwright install chromium`.
 `npm run test:native` and `npm run test:pack` need `npm run build` first.
 
