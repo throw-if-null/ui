@@ -1,5 +1,13 @@
 # @throw-if-null/ui
 
+## 0.7.4
+
+### Patch Changes
+
+- 12fff74: The published tarball now includes the native staging build (`dist/native/`), outside the `exports`
+  map, for the packed-consumer trial of the framework-free API. It is not part of the public contract
+  until 1.0.0.
+
 ## 0.7.3
 
 ### Patch Changes
