@@ -4,12 +4,21 @@
   background-color: var(--ui-color-divider);
 }
 
+/* A horizontal separator: an <hr>, whose orientation is implicit, or the legacy <div> of Base UI.
+   Only a vertical one carries aria-orientation="vertical". */
+.ui-separator:not([aria-orientation="vertical"]),
 .ui-separator[data-orientation="horizontal"] {
   width: 100%;
   height: 1px;
 }
 
+.ui-separator[aria-orientation="vertical"],
 .ui-separator[data-orientation="vertical"] {
   align-self: stretch;
   width: 1px;
+}
+
+/* The browser stylesheet gives <hr> a 0.5em margin that the legacy <div> did not have. */
+hr.ui-separator {
+  margin: 0;
 }
