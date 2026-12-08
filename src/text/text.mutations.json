@@ -1,0 +1,23 @@
+{
+  "tests": {
+    "sizes": { "runner": "story-native", "file": "src/text/Text.stories.ts", "name": "Sizes" }
+  },
+  "mutations": [
+    {
+      "id": "margin-top-nonzero",
+      "criterion": "text-element-and-margin",
+      "file": "src/text/text.css",
+      "find": ".ui-text {\n  margin: 0;",
+      "replace": ".ui-text {\n  margin-top: 4px;",
+      "test": "sizes"
+    },
+    {
+      "id": "element-not-span",
+      "criterion": "text-element-and-margin",
+      "file": "src/text/Text.stories.ts",
+      "find": "<span class=\"ui-text\" data-size=\"xs\" data-tone=\"muted\">Muted caption as a span</span>",
+      "replace": "<p class=\"ui-text\" data-size=\"xs\" data-tone=\"muted\">Muted caption as a span</p>",
+      "test": "sizes"
+    }
+  ]
+}
