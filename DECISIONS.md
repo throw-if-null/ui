@@ -45,3 +45,4 @@ D-01 to D-10 decide the native migration planned in
 | D-25 | [Native staging build in the packed tarball](docs/decisions/D-25-native-staging-build-in-the-packed-tarball.md) | 2026-12-06 |  |
 | D-26 | [Payload budgets from the vertical slice](docs/decisions/D-26-payload-budgets-from-the-vertical-slice.md) | 2026-12-07 |  |
 | D-27 | [No lifecycle crosscut for the vertical slice](docs/decisions/D-27-no-lifecycle-crosscut-for-the-vertical-slice.md) | 2026-12-07 |  |
+| D-28 | [Popup positioning: a local module for the menu, select and tooltip](docs/decisions/D-28-popup-positioning-local-module.md) | 2026-12-09 |  |
