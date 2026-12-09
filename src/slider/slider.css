@@ -11,6 +11,10 @@
   user-select: none;
 }
 
+/* :disabled on the <input type="range">; data-disabled on the control. The DOM capture
+   (docs/migration/dom-baseline/components-slider.html) shows data-disabled on the control exactly
+   when the input inside the thumb is disabled. */
+.ui-slider:disabled,
 .ui-slider-control[data-disabled] {
   opacity: 0.5;
 }
@@ -41,4 +45,77 @@
 .ui-slider-thumb:has(:focus-visible) {
   outline: 2px solid var(--ui-color-focus);
   outline-offset: 2px;
+}
+
+/* The native markup is the input itself: it is the track, and the thumb overflows it by half its
+   height on each side, which the block margin leaves room for. */
+input.ui-slider {
+  appearance: none;
+  box-sizing: border-box;
+  height: calc(0.5rem + 2 * var(--ui-border-width));
+  padding: 0;
+  margin-block: var(--ui-space-2);
+  border: var(--ui-border-width) solid var(--ui-color-border);
+  border-radius: var(--ui-radius-sm);
+  background-color: var(--ui-color-track);
+  /* The filled part of the track. Without a consumer-set --ui-slider-fill, the fill derives from
+     the value, min and max attributes with typed attr(), which the browsers at the support floor
+     (D-02) do not parse; there the fill renders only when the consumer sets --ui-slider-fill. */
+  --ui-slider-fill: calc(
+    (attr(value type(<number>), 50) - attr(min type(<number>), 0))
+    / (attr(max type(<number>), 100) - attr(min type(<number>), 0)) * 100%
+  );
+  --ui-slider-gradient: linear-gradient(
+    to right,
+    var(--ui-color-accent) 0 var(--ui-slider-fill),
+    var(--ui-color-track) var(--ui-slider-fill) 100%
+  );
+  background-image: var(--ui-slider-gradient);
+}
+
+input.ui-slider::-webkit-slider-runnable-track {
+  background: transparent;
+}
+
+input.ui-slider::-webkit-slider-thumb {
+  appearance: none;
+  box-sizing: border-box;
+  width: 1rem;
+  height: 1rem;
+  border: var(--ui-border-width) solid var(--ui-color-border);
+  border-radius: var(--ui-radius-sm);
+  background-color: var(--ui-color-surface-raised);
+  box-shadow: var(--ui-shadow-pressed);
+  margin-top: calc((0.5rem - 1rem) / 2);
+}
+
+input.ui-slider::-moz-range-track {
+  background: transparent;
+}
+
+input.ui-slider::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 1rem;
+  height: 1rem;
+  border: var(--ui-border-width) solid var(--ui-color-border);
+  border-radius: var(--ui-radius-sm);
+  background-color: var(--ui-color-surface-raised);
+  box-shadow: var(--ui-shadow-pressed);
+}
+
+/* The focus ring sits on the input itself, which is the whole slider; the legacy markup puts it on
+   the thumb, around the visually hidden input inside it. */
+.ui-slider:focus-visible {
+  outline: 2px solid var(--ui-color-focus);
+  outline-offset: 2px;
+}
+
+/* In right-to-left writing the minimum is at the right end, where the browser also puts the thumb,
+   so the fill runs from the right. :dir() follows the inherited direction. */
+.ui-slider:dir(rtl) {
+  --ui-slider-gradient: linear-gradient(
+    to left,
+    var(--ui-color-accent) 0 var(--ui-slider-fill),
+    var(--ui-color-track) var(--ui-slider-fill) 100%
+  );
 }
