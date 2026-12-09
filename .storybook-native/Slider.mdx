@@ -1,0 +1,122 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as SliderStories from '../src/slider/Slider.stories'
+
+<Meta of={SliderStories} />
+
+# Slider
+
+The `ui-slider` class styles a single-thumb `<input type="range">`, which the browser lets the user
+drag and step with the keyboard. Slider has no controller.
+
+## Markup
+
+```html
+<input class="ui-slider" type="range" value="60" aria-label="Opacity">
+```
+
+With bounds, a step and a size:
+
+```html
+<input class="ui-slider" type="range" min="10" max="100" step="5" value="60" aria-label="Opacity" style="width: 240px">
+```
+
+- Write `value`. Without it the browser picks the midpoint, and the filled part of the track shows
+  50 %, which is the default share of the range the stylesheet derives.
+- The slider fills its container's width. The example narrows it with an inline width; a layout
+  width from the consumer's CSS works too.
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`ui-slider`</td><td>`<input type="range">`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`min`</td><td>`<input>`</td><td>number</td><td>`0`</td><td>consumer</td></tr>
+    <tr><td>`max`</td><td>`<input>`</td><td>number</td><td>`100`</td><td>consumer</td></tr>
+    <tr><td>`step`</td><td>`<input>`</td><td>number</td><td>`1`</td><td>consumer</td></tr>
+    <tr><td>`value`</td><td>`<input>`</td><td>number</td><td></td><td>consumer</td></tr>
+    <tr><td>`name`</td><td>`<input>`</td><td>text</td><td></td><td>consumer</td></tr>
+    <tr><td>`disabled`</td><td>`<input>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`--ui-slider-fill`</td><td>`<input>`</td><td>`<percentage>`</td><td>the value's share of the range, which the stylesheet derives from `value`, `min` and `max`</td><td>consumer</td></tr>
+  </tbody>
+</table>
+
+- Name the input with a `<label for>`, `aria-label` or `aria-labelledby`, as the examples do with
+  `aria-label`.
+- A disabled slider renders at 50 % opacity.
+- Set `--ui-slider-fill` when the value changes after the first render, so that the filled part of
+  the track keeps tracking it (see Browser caveats). An inline `style="--ui-slider-fill: 60%"`
+  overrides the share the stylesheet derives from the attributes.
+
+## Accessible name and keyboard
+
+The input has the `slider` role. The focus ring is a 2px outline in `--ui-color-focus`, shown on
+`:focus-visible`. A disabled slider is out of the Tab order and cannot be focused.
+
+The browser handles every key:
+
+| Key | What it does |
+|---|---|
+| Arrow Up, Arrow Down, Arrow Left, Arrow Right | step by `step` |
+| Page Up, Page Down | step by a tenth of the range, snapped to `step` |
+| Home, End | jump to `min` and `max` |
+
+Dragging the thumb sets the value, snapped to `min`, `max` and `step`, as the browser does for every
+range input.
+
+## Forms
+
+The slider submits its `value` under its `name`, and a form reset restores the `value` attribute. A
+disabled slider submits nothing. `min`, `max` and `step` use the browser's constraint validation;
+`required` excludes nothing, because a range input always has a value.
+
+## Without JavaScript
+
+Slider works without JavaScript. The filled part of the track comes from the stylesheet alone in the
+browsers that parse typed `attr()`; where they do not, it shows only when the consumer sets
+`--ui-slider-fill` (see Browser caveats). The slider itself, its keyboard and its disabled state are
+the browser's.
+
+## Browser caveats
+
+The filled part of the track is a gradient sized by `--ui-slider-fill`. The stylesheet derives that
+percentage from the `value`, `min` and `max` attributes with typed `attr()`, which the browsers at
+the support floor (`docs/decisions/D-02-browser-and-accessibility-support.md`, D-02:
+Chrome 130, Firefox 132, Safari 18.2) do not parse. It is progressive enhancement, verified in
+Chromium 159.0.8154.6, Firefox 159.0 and WebKit 27.2; at the floor, the fill renders only when the
+consumer sets `--ui-slider-fill`, which works everywhere.
+
+Two consequences to keep the fill truthful:
+
+- The derived fill reads the `value` attribute. A value set only through the `value` property does
+  not move it: write the attribute, or set `--ui-slider-fill` yourself.
+- While the user drags, the fill follows only when the consumer syncs it. A controlled usage sets
+  both on every change: the value and `--ui-slider-fill`. A small script can set the custom property
+  from an `input` listener; CSSOM writes of a custom property are allowed under a strict CSP.
+
+In right-to-left writing the minimum sits at the right end, and the browser puts the thumb there; the
+fill runs from the right, through `:dir(rtl)`, which follows the inherited `direction`.
+
+## Migrating from 0.7
+
+```tsx
+<Slider thumbLabel="Opacity" defaultValue={[60]} style={{ width: 240 }} />
+<Slider thumbLabel="Opacity" min={10} max={100} step={5} value={[opacity]} onValueChange={setOpacity} />
+```
+
+```html
+<input class="ui-slider" type="range" value="60" aria-label="Opacity" style="width: 240px">
+<input class="ui-slider" type="range" min="10" max="100" step="5" value="60" aria-label="Opacity" style="width: 240px">
+```
+
+- `thumbLabel` becomes the name: `aria-label`, a `<label for>` or `aria-labelledby`.
+- The value is one number, not an array: `value={[opacity]}` becomes `value="60"`. The multi-thumb
+  slider has no native markup in this slice; D-05 defers it to UI-036.
+- `onValueChange` becomes an `input` or `change` listener. The consumer writes the value back to the
+  attribute or the property, and sets `--ui-slider-fill` so the fill keeps tracking (see Browser
+  caveats).
+- `min`, `max`, `step` and `disabled` carry over unchanged.
+- A vertical orientation and Base UI's prop surface (`render`, function `className`, event details)
+  have no native equivalent.
