@@ -34,3 +34,37 @@ export const Disabled: Story = {
     await expect(input).not.toHaveFocus()
   },
 }
+
+const searchGlyph = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+  <circle cx="7" cy="7" r="4.5"></circle>
+  <path d="M10.5 10.5L14 14"></path>
+</svg>`
+
+export const SearchWithIcon: Story = {
+  render: () => `
+    <div class="ui-input-group" style="width: 280px">
+      <span class="ui-input-group-icon" aria-hidden="true">${searchGlyph}</span>
+      <input class="ui-input" aria-label="Search location" placeholder="Search...">
+    </div>`,
+  play: async ({ canvas, step }) => {
+    const input = canvas.getByRole('textbox', { name: 'Search location' })
+    const group = input.closest('.ui-input-group')!
+
+    await step('group-icon-hidden: the icon is decorative and absent from the accessibility tree', async () => {
+      const icon = group.querySelector('.ui-input-group-icon')!
+      await expect(group.querySelector('svg')).not.toBeNull()
+      await expect(icon).toHaveAttribute('aria-hidden', 'true')
+      await expect(canvas.queryByRole('img')).toBeNull()
+    })
+
+    await step('group-icon-hidden: the group shows the focus ring while the input has focus', async () => {
+      await expect(getComputedStyle(group).outlineStyle).toBe('none')
+      input.focus()
+      await expect(input).toHaveFocus()
+      await expect(getComputedStyle(group).outlineStyle).toBe('solid')
+      await expect(getComputedStyle(group).outlineWidth).toBe('2px')
+      await userEvent.type(input, 'Red house')
+      await expect(input).toHaveValue('Red house')
+    })
+  },
+}
