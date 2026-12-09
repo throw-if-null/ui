@@ -1,0 +1,118 @@
+<!doctype html>
+<!--
+  Fixture of the UI-029 positioning PoC. The markup shapes are the ones of
+  docs/migration/dom-baseline/components-dropdownmenu.html, components-select.html and
+  components-tooltip.html, reduced to the parts positioning must serve: trigger, popup, items.
+  The classes are the ones src/{dropdown-menu,select,tooltip}/*.css read. The layout styles live in
+  poc.css; this page carries no inline style. `?candidate=local|floating` selects the candidate.
+-->
+<html data-theme="retro" data-palette="teal" data-mode="light" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>UI-029 positioning PoC</title>
+  <link rel="stylesheet" href="/ui/styles.css">
+  <link rel="stylesheet" href="poc.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "@floating-ui/dom": "/vendor/@floating-ui/dom/dist/floating-ui.dom.mjs",
+        "@floating-ui/core": "/vendor/@floating-ui/core/dist/floating-ui.core.mjs",
+        "@floating-ui/utils": "/vendor/@floating-ui/utils/dist/floating-ui.utils.mjs",
+        "@floating-ui/utils/dom": "/vendor/@floating-ui/utils/dist/floating-ui.utils.dom.mjs"
+      }
+    }
+  </script>
+  <script type="module" src="poc-main.mjs"></script>
+</head>
+<body>
+  <p class="poc-row">
+    <button class="ui-button" data-variant="ghost" type="button" id="menu-center-trigger" aria-haspopup="menu" aria-expanded="false">Sweden</button>
+  </p>
+  <div class="ui-chrome ui-menu" id="menu-center" popover role="menu" aria-labelledby="menu-center-trigger">
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">Rename</div>
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">Archive</div>
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">Delete</div>
+  </div>
+
+  <p class="poc-row">
+    <button class="ui-button" data-variant="ghost" type="button" id="menu-tall-trigger" aria-haspopup="menu" aria-expanded="false">Countries</button>
+  </p>
+  <div class="ui-chrome ui-menu" id="menu-tall" popover role="menu" aria-labelledby="menu-tall-trigger">
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">Country 01</div>
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">Country 02</div>
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">Country 03</div>
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">Country 04</div>
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">Country 05</div>
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">Country 06</div>
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">Country 07</div>
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">Country 08</div>
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">Country 09</div>
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">Country 10</div>
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">Country 11</div>
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">Country 12</div>
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">Country 13</div>
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">Country 14</div>
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">Country 15</div>
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">Country 16</div>
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">Country 17</div>
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">Country 18</div>
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">Country 19</div>
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">Country 20</div>
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">Country 21</div>
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">Country 22</div>
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">Country 23</div>
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">Country 24</div>
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">Country 25</div>
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">Country 26</div>
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">Country 27</div>
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">Country 28</div>
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">Country 29</div>
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">Country 30</div>
+  </div>
+
+  <div class="poc-scroller" id="poc-scroller">
+    <div class="poc-filler"></div>
+    <p class="poc-row">
+      <button class="ui-button" data-variant="ghost" type="button" id="menu-scroll-trigger" aria-haspopup="menu" aria-expanded="false">Filter</button>
+    </p>
+    <div class="poc-filler poc-filler-tall"></div>
+  </div>
+  <div class="ui-chrome ui-menu" id="menu-scroll" popover role="menu" aria-labelledby="menu-scroll-trigger">
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">Open</div>
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">Closed</div>
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">All</div>
+  </div>
+
+  <!-- pinned near the bottom edge, so the popup must flip -->
+  <p class="poc-row poc-row-flip">
+    <button class="ui-button" data-variant="ghost" type="button" id="menu-flip-trigger" aria-haspopup="menu" aria-expanded="false">Actions</button>
+  </p>
+  <div class="ui-chrome ui-menu" id="menu-flip" popover role="menu" aria-labelledby="menu-flip-trigger">
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">Rename</div>
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">Archive</div>
+    <div class="ui-menu-item" role="menuitem" tabindex="-1">Delete</div>
+  </div>
+
+  <!-- pinned near the right edge, so the popup must shift -->
+  <button class="ui-select-trigger" type="button" id="select-shift-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-label="Choose country">
+    <span class="ui-select-value">Last used</span>
+    <span class="ui-select-icon" aria-hidden="true">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"></path></svg>
+    </span>
+  </button>
+  <div class="ui-chrome ui-select-popup" id="select-shift" popover role="presentation">
+    <div class="ui-select-list" role="listbox" aria-labelledby="select-shift-trigger">
+      <div class="ui-select-item" role="option" tabindex="-1"><div class="ui-select-item-text">Last used</div></div>
+      <div class="ui-select-item" role="option" tabindex="-1"><div class="ui-select-item-text">Sweden</div></div>
+      <div class="ui-select-item" role="option" tabindex="-1"><div class="ui-select-item-text">United Kingdom</div></div>
+    </div>
+  </div>
+
+  <p class="poc-row">
+    <button class="ui-button" data-variant="secondary" data-size="icon" type="button" id="tooltip-trigger" aria-label="Place pin" aria-describedby="tooltip-popup">
+      <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 16 16"><path d="M8 15s5-4.5 5-8.5a5 5 0 0 0-10 0C3 10.5 8 15 8 15z"></path></svg>
+    </button>
+  </p>
+  <div class="ui-tooltip" id="tooltip-popup" popover="manual" role="tooltip">Place pin (P)</div>
+</body>
+</html>
