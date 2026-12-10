@@ -6,7 +6,8 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { applyEdit } from './test-mutations.mjs'
+import { fileURLToPath } from 'node:url'
+import { applyEdit, listFolder } from './test-mutations.mjs'
 import { assertStepsMatchCi, ciCheckCommands, STEPS } from './verify.mjs'
 import { formatKib, gzipSize, measure, moduleGraph } from './measure.mjs'
 
@@ -39,6 +40,12 @@ test('mutation-find: the find text must occur exactly once', () => {
   assert.throws(() => applyEdit('a b c', 'z', 'x'), /not found/)
   assert.throws(() => applyEdit('a b b', 'b', 'x'), /more than once/)
   assert.throws(() => applyEdit('a b', '', 'x'), /non-empty/)
+})
+
+test('mutation-list-folder: a component folder resolves under src/, a path argument as given', () => {
+  const root = fileURLToPath(new URL('..', import.meta.url))
+  assert.equal(listFolder('toggle'), join(root, 'src', 'toggle'))
+  assert.equal(listFolder('examples/htmx'), join(root, 'examples', 'htmx'))
 })
 
 test('measure-gzip: the gzip -9 size is deterministic and smaller than repetitive input', () => {

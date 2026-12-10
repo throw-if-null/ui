@@ -1,8 +1,9 @@
-// Runs a component's mutation list (`src/<component>/<name>.mutations.json`): for each entry it
+// Runs a mutation list: a component's `src/<component>/<name>.mutations.json`, or a fixture
+// folder's `*.mutations.json`, such as `examples/htmx/htmx.mutations.json`. For each entry it
 // changes one place in the source, runs the one test that must notice, and expects that test to
 // fail. A test that still passes does not check the behavior its criterion names (D-22).
 //
-//   npm run test:mutations -- <component> [--only <id>]...
+//   npm run test:mutations -- <component|fixture-folder> [--only <id>]...
 //
 // Format of a list:
 //
@@ -35,7 +36,7 @@
 import { spawn, spawnSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -79,6 +80,12 @@ export function parseList(path) {
   }
   if (!list.mutations?.length) throw new Error(`${path}: no mutations`)
   return { tests, mutations: list.mutations }
+}
+
+/** Returns the folder whose `*.mutations.json` files an argument runs: a component folder under
+ *  src/, or a path with a separator, such as examples/htmx, from the repository root. */
+export function listFolder(name) {
+  return join(ROOT, name.includes('/') ? name : join('src', name))
 }
 
 const escapeRegExp = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -242,13 +249,13 @@ async function main(argv) {
     else names.push(argv[index])
   }
   if (names.length !== 1) {
-    console.error('Usage: npm run test:mutations -- <component> [--only <id>]...')
+    console.error('Usage: npm run test:mutations -- <component|fixture-folder> [--only <id>]...')
     return 2
   }
-  const folder = join(ROOT, 'src', names[0])
+  const folder = listFolder(names[0])
   const files = existsSync(folder) ? readdirSync(folder).filter(name => name.endsWith('.mutations.json')) : []
   if (files.length === 0) {
-    console.error(`No src/${names[0]}/*.mutations.json found.`)
+    console.error(`No ${relative(ROOT, folder)}/*.mutations.json found.`)
     return 2
   }
 

@@ -65,6 +65,9 @@ import { Button } from '@throw-if-null/ui'
   `retroPalettes` exports the palette values. To follow the operating system's dark setting, set
   `data-mode` from `matchMedia('(prefers-color-scheme: dark)')`.
 - Importing the JS loads no CSS. Only the explicit `styles.css` import does.
+- Two runnable consumer fixtures live under `examples/`: the HTMX fragment lifecycle
+  (`examples/htmx/`) and a React Strict Mode integration (`examples/react/`), each with its own
+  adapter and README. `npm run build`, then `npm run test:native`, runs their tests.
 
 ### Cascade layers and Tailwind
 
@@ -149,7 +152,7 @@ npm run capture:dom               # rewrites the legacy DOM capture in docs/migr
 npm run test:visual               # legacy screenshot comparison; skipped unless CI or UI_VISUAL=1 is set
 npm run test:visual:native        # native screenshot comparison; skipped unless CI or UI_VISUAL=1 is set
 npm run verify                    # the steps of CI's check job, in this checkout (see "Verify locally")
-npm run test:mutations -- <component>   # shows that each test fails when the behavior it checks breaks
+npm run test:mutations -- <component|fixture-folder>   # shows that each test fails when the behavior it checks breaks
 npm run test:scripts              # the tests of scripts/
 npm run measure                   # the gzip -9 payload of the built package against the D-10 and D-26 budgets; run the build first
 ```
@@ -186,9 +189,10 @@ What differs from CI:
 
 ### Mutation tests
 
-`npm run test:mutations -- <component>` shows that a component's tests fail when the behavior they
-check breaks. Run it after you add or change an assertion, and before you merge a branch that changes a
-component. It reads `src/<component>/<name>.mutations.json`. Each entry changes one place in the source
+`npm run test:mutations -- <component|fixture-folder>` shows that a component's or fixture's tests fail
+when the behavior they check breaks. Run it after you add or change an assertion, and before you merge a
+branch that changes them. It reads the named component's `src/<component>/<name>.mutations.json`, or, for
+a fixture folder under `examples/`, the folder's `*.mutations.json`. Each entry changes one place in the source
 (CSS or TypeScript), runs the one test that must notice, and expects it to fail. The command prints a
 table with one row per entry, `killed` (the test failed) or `SURVIVED` (it passed, so the test does not
 check that behavior), and exits non-zero if any entry survived, its `find` text did not occur exactly
@@ -225,6 +229,8 @@ once, its build failed or its test did not run. `--only <id>` runs one entry.
   Ctrl-C. The runner removes the copy when it ends, and on SIGINT and SIGTERM.
 - Each distinct test also runs once without a change, and must pass and run at least one test.
   The Toggle list, `src/toggle/toggle.mutations.json`, is an example.
+- The argument names a component folder under `src/` or a fixture folder under `examples/`;
+  `npm run test:mutations -- examples/htmx` runs `examples/htmx/htmx.mutations.json`.
 - The pack list of `src/consumer/` runs behind `UI_PACK=1`, which `npm run test:pack` sets:
   `UI_PACK=1 npm run test:mutations -- consumer`.
 

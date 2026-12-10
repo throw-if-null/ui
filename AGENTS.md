@@ -30,6 +30,10 @@ Layout:
   `dist/` from the non-root path `/ui/` of a local HTTP server, and `pack.test.mjs` installs the
   `npm pack` tarball into a clean fixture. `npm run build` first; `pack.test.mjs` runs behind
   `UI_PACK=1`, which `npm run test:pack` sets.
+- `examples/`: the consumer fixtures outside the package (UI-041, UI-042): the HTMX fragment
+  lifecycle and the React integration. Each owns its adapter, its `README.md` and the test
+  `npm run test:native` runs; `npm run build` first. The adapters are consumer-owned example code,
+  not library API: the package core imports neither HTMX nor React.
 - `deploy/`: the Storybook image and the Coolify deploy script, outside the package. README's
   "Deployment" section describes the flow.
 - `.storybook/`, `.storybook-native/`: the React Storybook, which loads `*.stories.tsx`, and the
@@ -77,8 +81,9 @@ Rules for this package:
   a changeset (`npx changeset`).
 - An agent runs only the checks of the code it changed: lint, typecheck, build, and the story and
   `*.test.mjs` tests of the component it changed (`DECISIONS.md` D-22). CI runs the full suite and the
-  screenshot comparison. For each new or changed assertion, add an entry to
-  `src/<component>/<name>.mutations.json` and run `npm run test:mutations -- <component>`. The pack
+  screenshot comparison. For each new or changed assertion, add an entry to the component's or
+  fixture's mutation list (`src/<component>/<name>.mutations.json`, or `<fixture>/*.mutations.json` for
+  a fixture folder under `examples/`) and run `npm run test:mutations -- <component|fixture-folder>`. The pack
   list of `src/consumer/` runs behind `UI_PACK=1`, which `npm run test:pack` sets. Do not break
   and restore code by hand. README's "Mutation tests" describes the format.
 
