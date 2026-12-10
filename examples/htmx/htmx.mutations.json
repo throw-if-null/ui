@@ -1,0 +1,33 @@
+{
+  "tests": {
+    "swap": { "runner": "node", "file": "examples/htmx/htmx.test.mjs", "name": "^swap-enhances" },
+    "cleanup": { "runner": "node", "file": "examples/htmx/htmx.test.mjs", "name": "^cleanup-destroys" },
+    "history": { "runner": "node", "file": "examples/htmx/htmx.test.mjs", "name": "^history-restore" }
+  },
+  "mutations": [
+    {
+      "id": "cleanup-skips-destroy",
+      "criterion": "cleanup-destroys",
+      "file": "examples/htmx/adapter.js",
+      "find": "  owned.handle.destroy()\n",
+      "replace": "",
+      "test": "cleanup"
+    },
+    {
+      "id": "enhance-drops-dialog-selector",
+      "criterion": "swap-enhances",
+      "file": "examples/htmx/adapter.js",
+      "find": "\n  { kind: 'dialog', selector: 'dialog', create: element => createDialog(element) },",
+      "replace": "",
+      "test": "swap"
+    },
+    {
+      "id": "enhance-skips-known-id",
+      "criterion": "history-restore",
+      "file": "examples/htmx/adapter.js",
+      "find": "      if (!element.matches(controller.selector)) continue",
+      "replace": "      if (!element.matches(controller.selector) || log.enhanced.some(entry => entry.id === element.id)) continue",
+      "test": "history"
+    }
+  ]
+}
