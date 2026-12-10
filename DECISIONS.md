@@ -40,9 +40,10 @@ D-01 to D-10 decide the native migration planned in
 | D-20 | [Native Toggle](docs/decisions/D-20-native-toggle.md) | 2026-12-05 |  |
 | D-21 | [Native Dialog](docs/decisions/D-21-native-dialog.md) | 2026-12-05 |  |
 | D-22 | [Verification split between agents, the maintainer and CI](docs/decisions/D-22-verification-split-between-agents-the-maintainer-and-ci.md) | 2026-12-05 |  |
-| D-23 | [Local verification and mutation runner](docs/decisions/D-23-local-verification-and-mutation-runner.md) | 2026-12-06 |  |
+| D-23 | [Local verification and mutation runner](docs/decisions/D-23-local-verification-and-mutation-runner.md) | 2026-12-06 | D-29 |
 | D-24 | [Native custom event naming](docs/decisions/D-24-native-custom-event-naming.md) | 2026-12-06 |  |
 | D-25 | [Native staging build in the packed tarball](docs/decisions/D-25-native-staging-build-in-the-packed-tarball.md) | 2026-12-06 |  |
 | D-26 | [Payload budgets from the vertical slice](docs/decisions/D-26-payload-budgets-from-the-vertical-slice.md) | 2026-12-07 |  |
 | D-27 | [No lifecycle crosscut for the vertical slice](docs/decisions/D-27-no-lifecycle-crosscut-for-the-vertical-slice.md) | 2026-12-07 |  |
 | D-28 | [Popup positioning: a local module for the menu, select and tooltip](docs/decisions/D-28-popup-positioning-local-module.md) | 2026-12-09 |  |
+| D-29 | [Mutation lists cover the consumer fixtures](docs/decisions/D-29-mutation-lists-cover-the-consumer-fixtures.md) | 2026-12-10 |  |
