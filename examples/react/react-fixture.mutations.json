@@ -1,0 +1,42 @@
+{
+  "tests": {
+    "strict-toggle": { "runner": "node", "file": "examples/react/react-fixture.test.mjs", "name": "^strict-mode-toggle-one-event-per-click" },
+    "strict-dialog": { "runner": "node", "file": "examples/react/react-fixture.test.mjs", "name": "^strict-mode-dialog-open-and-close" },
+    "remount": { "runner": "node", "file": "examples/react/react-fixture.test.mjs", "name": "^remount-fresh-controller-one-event" },
+    "props-update": { "runner": "node", "file": "examples/react/react-fixture.test.mjs", "name": "^props-update-syncs-without-event" }
+  },
+  "mutations": [
+    {
+      "id": "strict-mode-no-destroy",
+      "criterion": "strict-mode-toggle-one-event-per-click",
+      "file": "examples/react/src/Toggle.tsx",
+      "find": "      handleRef.current?.destroy()\n",
+      "replace": "",
+      "test": "strict-toggle"
+    },
+    {
+      "id": "strict-mode-dialog-no-destroy",
+      "criterion": "strict-mode-dialog-open-and-close",
+      "file": "examples/react/src/Dialog.tsx",
+      "find": "return () => handle.destroy()",
+      "replace": "return () => {}",
+      "test": "strict-dialog"
+    },
+    {
+      "id": "remount-no-props-sync",
+      "criterion": "remount-fresh-controller-one-event",
+      "file": "examples/react/src/Toggle.tsx",
+      "find": "  useEffect(() => {\n    handleRef.current?.setPressed(pressed)\n  }, [pressed])\n",
+      "replace": "",
+      "test": "remount"
+    },
+    {
+      "id": "props-update-no-sync",
+      "criterion": "props-update-syncs-without-event",
+      "file": "examples/react/src/Toggle.tsx",
+      "find": "  useEffect(() => {\n    handleRef.current?.setPressed(pressed)\n  }, [pressed])\n",
+      "replace": "",
+      "test": "props-update"
+    }
+  ]
+}
