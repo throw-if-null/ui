@@ -1,3 +1,4 @@
+import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'
 import { UiError } from '../ui-error/ui-error.js'
 
 export interface DialogOptions {
@@ -44,14 +45,8 @@ export function createDialog(dialog: HTMLDialogElement, options: DialogOptions =
   if (typeof closeOnBackdropClick !== 'boolean') {
     throw new UiError('invalid-argument', 'dialog/invalid-option', 'closeOnBackdropClick must be a boolean.')
   }
-  const mark = Symbol.for('@throw-if-null/ui:dialog')
-  if (Object.hasOwn(dialog, mark)) {
-    throw new UiError('invalid-state', 'dialog/already-enhanced', 'The dialog already has a controller.')
-  }
-
-  const listeners = new AbortController()
-  const { signal } = listeners
-  Object.defineProperty(dialog, mark, { value: true, configurable: true })
+  const lifecycle = createControllerLifecycle(dialog, 'dialog')
+  const { signal } = lifecycle
 
   for (const trigger of triggersOf(dialog)) {
     // Where the browser supports invoker commands, it opens the dialog after this listener, and
@@ -80,14 +75,8 @@ export function createDialog(dialog: HTMLDialogElement, options: DialogOptions =
     }, { signal })
   }
 
-  let destroyed = false
   return {
-    destroy() {
-      if (destroyed) return
-      destroyed = true
-      listeners.abort()
-      Reflect.deleteProperty(dialog, mark)
-    },
+    destroy: lifecycle.destroy,
   }
 }
 

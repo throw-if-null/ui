@@ -128,7 +128,11 @@ for (const engine of ENGINES) {
           .sort()
         assert.deepEqual(
           modulesRequested,
-          [`${MOUNT}native/toggle/toggle.js`, `${MOUNT}native/ui-error/ui-error.js`].sort(),
+          [
+            `${MOUNT}native/controller-lifecycle/controller-lifecycle.js`,
+            `${MOUNT}native/toggle/toggle.js`,
+            `${MOUNT}native/ui-error/ui-error.js`,
+          ].sort(),
         )
 
         await page.evaluate(() => {
