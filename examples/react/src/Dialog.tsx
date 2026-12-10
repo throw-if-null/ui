@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import type { ComponentPropsWithoutRef } from 'react'
 import { createDialog } from '@throw-if-null/ui/native'
 
 interface Props {
@@ -15,13 +16,18 @@ export function UiDialog({ id, title, description }: Props) {
 
   useEffect(() => {
     const dialog = dialogRef.current
+    if (dialog === null) return
     const handle = createDialog(dialog)
     return () => handle.destroy()
   }, [])
 
+  // React 19 passes the Invoker Commands attributes through to the DOM; its button types predate
+  // them, so the pair rides in as a props object.
+  const invoker = { commandfor: id, command: 'show-modal' } as ComponentPropsWithoutRef<'button'>
+
   return (
     <>
-      <button type="button" className="ui-button" commandfor={id} command="show-modal">
+      <button type="button" className="ui-button" {...invoker}>
         Open dialog
       </button>
       <dialog

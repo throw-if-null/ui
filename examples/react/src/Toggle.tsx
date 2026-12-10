@@ -24,6 +24,7 @@ export function UiToggle({ label, pressed, onChange }: Props) {
 
   useEffect(() => {
     const button = buttonRef.current
+    if (button === null) return
     const handle = createToggle(button)
     handleRef.current = handle
     const listener = (event: Event) => {
