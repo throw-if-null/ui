@@ -1,0 +1,74 @@
+{
+  "tests": {
+    "bounded": { "runner": "story-native", "file": "src/scroll-area/ScrollArea.stories.ts", "name": "Bounded Scroll" },
+    "keyboard": { "runner": "story-native", "file": "src/scroll-area/ScrollArea.stories.ts", "name": "Keyboard Scroll" },
+    "scrollbar": { "runner": "story-native", "file": "src/scroll-area/ScrollArea.stories.ts", "name": "Scrollbar Approved" },
+    "trusted": { "runner": "node", "file": "src/scroll-area/scroll-area.test.mjs", "name": "bounded-scroll" }
+  },
+  "mutations": [
+    {
+      "id": "native-overflow-hidden",
+      "criterion": "bounded-scroll",
+      "file": "src/scroll-area/scroll-area.css",
+      "find": ".ui-scroll-area:not(:has(> .ui-scroll-area-viewport)) {\n  overflow: auto;",
+      "replace": ".ui-scroll-area:not(:has(> .ui-scroll-area-viewport)) {\n  overflow: hidden;",
+      "test": "bounded"
+    },
+    {
+      "id": "native-overflow-hidden-trusted",
+      "criterion": "bounded-scroll",
+      "file": "src/scroll-area/scroll-area.css",
+      "find": ".ui-scroll-area:not(:has(> .ui-scroll-area-viewport)) {\n  overflow: auto;",
+      "replace": ".ui-scroll-area:not(:has(> .ui-scroll-area-viewport)) {\n  overflow: hidden;",
+      "test": "trusted"
+    },
+    {
+      "id": "overscroll-removed",
+      "criterion": "bounded-scroll",
+      "file": "src/scroll-area/scroll-area.css",
+      "find": "  overflow: auto;\n  overscroll-behavior: contain;\n  scrollbar-width: thin;",
+      "replace": "  overflow: auto;\n  scrollbar-width: thin;",
+      "test": "bounded"
+    },
+    {
+      "id": "overscroll-removed-trusted",
+      "criterion": "bounded-scroll",
+      "file": "src/scroll-area/scroll-area.css",
+      "find": "  overflow: auto;\n  overscroll-behavior: contain;\n  scrollbar-width: thin;",
+      "replace": "  overflow: auto;\n  scrollbar-width: thin;",
+      "test": "trusted"
+    },
+    {
+      "id": "scrollbar-width-auto",
+      "criterion": "scrollbar-approved",
+      "file": "src/scroll-area/scroll-area.css",
+      "find": "scrollbar-width: thin;",
+      "replace": "scrollbar-width: auto;",
+      "test": "scrollbar"
+    },
+    {
+      "id": "scrollbar-color-token",
+      "criterion": "scrollbar-approved",
+      "file": "src/scroll-area/scroll-area.css",
+      "find": "scrollbar-color: var(--ui-color-border) transparent;",
+      "replace": "scrollbar-color: var(--ui-color-surface-text) transparent;",
+      "test": "scrollbar"
+    },
+    {
+      "id": "focus-ring-removed",
+      "criterion": "keyboard-scroll",
+      "file": "src/scroll-area/scroll-area.css",
+      "find": ".ui-scroll-area:focus-visible,\n.ui-scroll-area-viewport:focus-visible {\n  outline: 2px solid var(--ui-color-focus);\n  outline-offset: -2px;\n}\n\n",
+      "replace": "",
+      "test": "keyboard"
+    },
+    {
+      "id": "tabindex-removed",
+      "criterion": "keyboard-scroll",
+      "file": "src/scroll-area/ScrollArea.stories.ts",
+      "find": "      <div class=\"ui-scroll-area\" tabindex=\"0\" style=\"height: 160px; width: 240px\">",
+      "replace": "      <div class=\"ui-scroll-area\" style=\"height: 160px; width: 240px\">",
+      "test": "keyboard"
+    }
+  ]
+}

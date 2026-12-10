@@ -12,6 +12,11 @@
   outline: none;
 }
 
+/* The native scroll element and the legacy viewport are focusable, and each shows the ring when it
+   has keyboard focus: in the legacy DOM capture the viewport carries tabindex="0" and the root is
+   not focusable, so the legacy markup matches :focus-visible exactly when the native markup does
+   (AGENTS.md). The legacy root is not focusable, so it never matches the native selector. */
+.ui-scroll-area:focus-visible,
 .ui-scroll-area-viewport:focus-visible {
   outline: 2px solid var(--ui-color-focus);
   outline-offset: -2px;
@@ -36,4 +41,15 @@
   width: 100%;
   border-radius: var(--ui-radius-sm);
   background-color: var(--ui-color-border);
+}
+
+/* The native markup is one element: the scroll area itself scrolls and the browser draws its
+   scrollbar, a thin one whose thumb takes the border color (D-05). Every legacy root contains a
+   viewport, so no legacy markup matches these rules (AGENTS.md). `overscroll-behavior` stops the
+   scroll from chaining to the page at either end, as the legacy viewport declares it. */
+.ui-scroll-area:not(:has(> .ui-scroll-area-viewport)) {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ui-color-border) transparent;
 }
