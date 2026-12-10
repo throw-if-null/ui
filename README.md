@@ -65,6 +65,9 @@ import { Button } from '@throw-if-null/ui'
   `retroPalettes` exports the palette values. To follow the operating system's dark setting, set
   `data-mode` from `matchMedia('(prefers-color-scheme: dark)')`.
 - Importing the JS loads no CSS. Only the explicit `styles.css` import does.
+- Two runnable consumer fixtures live under `examples/`: the HTMX fragment lifecycle
+  (`examples/htmx/`) and a React Strict Mode integration (`examples/react/`), each with its own
+  adapter and README. `npm run build`, then `npm run test:native`, runs their tests.
 
 ### Cascade layers and Tailwind
 

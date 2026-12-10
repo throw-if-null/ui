@@ -30,6 +30,10 @@ Layout:
   `dist/` from the non-root path `/ui/` of a local HTTP server, and `pack.test.mjs` installs the
   `npm pack` tarball into a clean fixture. `npm run build` first; `pack.test.mjs` runs behind
   `UI_PACK=1`, which `npm run test:pack` sets.
+- `examples/`: the consumer fixtures outside the package (UI-041, UI-042): the HTMX fragment
+  lifecycle and the React integration. Each owns its adapter, its `README.md` and the test
+  `npm run test:native` runs; `npm run build` first. The adapters are consumer-owned example code,
+  not library API: the package core imports neither HTMX nor React.
 - `deploy/`: the Storybook image and the Coolify deploy script, outside the package. README's
   "Deployment" section describes the flow.
 - `.storybook/`, `.storybook-native/`: the React Storybook, which loads `*.stories.tsx`, and the
