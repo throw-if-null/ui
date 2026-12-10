@@ -47,3 +47,4 @@ D-01 to D-10 decide the native migration planned in
 | D-27 | [No lifecycle crosscut for the vertical slice](docs/decisions/D-27-no-lifecycle-crosscut-for-the-vertical-slice.md) | 2026-12-07 |  |
 | D-28 | [Popup positioning: a local module for the menu, select and tooltip](docs/decisions/D-28-popup-positioning-local-module.md) | 2026-12-09 |  |
 | D-29 | [Mutation lists cover the consumer fixtures](docs/decisions/D-29-mutation-lists-cover-the-consumer-fixtures.md) | 2026-12-10 |  |
+| D-30 | [The controller lifecycle crosscut](docs/decisions/D-30-the-controller-lifecycle-crosscut.md) | 2026-12-10 |  |
