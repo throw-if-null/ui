@@ -1,0 +1,58 @@
+/* Layout of the UI-029 positioning PoC fixture. The initial popup layout mirrors the one Floating
+   UI requires and the native controllers would own: a fixed popup at the viewport origin, sized by
+   its content, with the component CSS reading the custom properties the positioning module writes. */
+
+.poc-row {
+  margin: 0;
+}
+
+.poc-row-flip {
+  position: absolute;
+  bottom: 12px;
+  left: 24px;
+}
+
+#select-shift-trigger {
+  position: absolute;
+  top: 160px;
+  right: 12px;
+  width: 240px;
+}
+
+.poc-scroller {
+  height: 200px;
+  width: 480px;
+  overflow: auto;
+  border: var(--ui-border-width) solid var(--ui-color-border);
+}
+
+.poc-filler {
+  height: 120px;
+}
+
+.poc-filler-tall {
+  height: 240px;
+}
+
+#menu-flip-trigger,
+#menu-tall-trigger {
+  margin-top: 16px;
+}
+
+#tooltip-trigger {
+  margin-top: 260px;
+  margin-left: 120px;
+}
+
+/* The initial layout of every positioned popup. The positioning module writes the coordinates. */
+.ui-menu,
+.ui-select-popup,
+.ui-tooltip {
+  position: fixed;
+  inset: auto;
+  left: 0;
+  top: 0;
+  margin: 0;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+}
