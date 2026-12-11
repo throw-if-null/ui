@@ -7,6 +7,9 @@ export type { DialogHandle, DialogOptions } from './dialog/dialog.js'
 export { retroPalettes } from './themes/retro.js'
 export type { ColorMode, RetroPalette } from './themes/retro.js'
 
+export { createToastManager } from './toast/toast.js'
+export type { ToastManagerHandle, ToastManagerOptions, ToastOptions, ToastRef } from './toast/toast.js'
+
 export { createToggle } from './toggle/toggle.js'
 export type { ToggleChangeDetail, ToggleHandle } from './toggle/toggle.js'
 
