@@ -32,15 +32,6 @@
   user-select: none;
 }
 
-.ui-menu-item[data-highlighted] {
-  background-color: var(--ui-color-highlight);
-  color: var(--ui-color-highlight-text);
-}
-
-.ui-menu-item[data-disabled] {
-  opacity: 0.5;
-}
-
 .ui-menu-item svg {
   flex-shrink: 0;
   width: var(--ui-icon-size);
@@ -71,4 +62,70 @@
   height: 0.375rem;
   border-radius: 50%;
   background-color: var(--ui-color-text);
+}
+
+/* The native menu is the popover itself; the browser's stylesheet gives a popover `inset: 0` and
+   `margin: auto`, which the positioning module's coordinates replace. The legacy markup has no
+   `popover` attribute, so none of these rules reaches it. */
+.ui-menu[popover] {
+  position: fixed;
+  inset: auto;
+  left: 0;
+  top: 0;
+  margin: 0;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  opacity: 0;
+  scale: 0.96;
+}
+
+.ui-menu[popover]:popover-open {
+  opacity: 1;
+  scale: 1;
+}
+
+@starting-style {
+  .ui-menu[popover]:popover-open {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+/* A closing menu stays displayed and in the top layer until its exit transition ends. A browser
+   without `overlay` removes it from the top layer at once, so there it closes without the
+   transition (D-05). */
+@supports (overlay: auto) {
+  .ui-menu[popover] {
+    transition:
+      opacity var(--ui-duration),
+      scale var(--ui-duration),
+      display var(--ui-duration) allow-discrete,
+      overlay var(--ui-duration) allow-discrete;
+  }
+}
+
+/* A menu item is a real button; the browser's button styles would draw over the item. The legacy
+   item is a `<div>`, so this reset reaches only the native markup. */
+button.ui-menu-item {
+  appearance: none;
+  border: none;
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+
+/* The highlighted item is the one that has DOM focus (D-13). The legacy markup pairs
+   `data-highlighted` with DOM focus exactly. */
+.ui-menu-item:focus,
+.ui-menu-item[data-highlighted] {
+  background-color: var(--ui-color-highlight);
+  color: var(--ui-color-highlight-text);
+}
+
+/* The legacy item is a `<div aria-disabled="true" data-disabled>`; the native item is a `<button
+   disabled>`, which receives no focus and no click. */
+.ui-menu-item:disabled,
+.ui-menu-item[data-disabled] {
+  opacity: 0.5;
 }
