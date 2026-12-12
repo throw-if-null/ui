@@ -82,6 +82,7 @@ test('measure-report: the report carries the stylesheet, the controller graphs a
   try {
     mkdirSync(join(dist, 'native', 'toggle'), { recursive: true })
     mkdirSync(join(dist, 'native', 'dialog'), { recursive: true })
+    mkdirSync(join(dist, 'native', 'alert-dialog'), { recursive: true })
     mkdirSync(join(dist, 'native', 'toggle-group'), { recursive: true })
     mkdirSync(join(dist, 'native', 'toast'), { recursive: true })
     mkdirSync(join(dist, 'native', 'dropdown-menu'), { recursive: true })
@@ -94,6 +95,7 @@ test('measure-report: the report carries the stylesheet, the controller graphs a
     writeFileSync(join(dist, 'native', 'controller-lifecycle', 'controller-lifecycle.js'), 'import { UiError } from "../ui-error/ui-error.js"\n')
     writeFileSync(join(dist, 'native', 'toggle', 'toggle.js'), 'import { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
     writeFileSync(join(dist, 'native', 'dialog', 'dialog.js'), 'import { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
+    writeFileSync(join(dist, 'native', 'alert-dialog', 'alert-dialog.js'), 'import { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
     writeFileSync(join(dist, 'native', 'toggle-group', 'toggle-group.js'), 'import { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
     writeFileSync(join(dist, 'native', 'toast', 'toast.js'), 'import { UiError } from "../ui-error/ui-error.js"\nimport { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
     writeFileSync(join(dist, 'native', 'dropdown-menu', 'dropdown-menu.js'), 'import { UiError } from "../ui-error/ui-error.js"\nimport { positionPopup } from "../positioning/positioning.js"\nimport { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
@@ -104,16 +106,17 @@ test('measure-report: the report carries the stylesheet, the controller graphs a
       'dist/styles.css (tokens, both themes, all components)',
       'Toggle graph (toggle.js, controller-lifecycle.js, ui-error.js)',
       'Dialog graph (dialog.js, controller-lifecycle.js, ui-error.js)',
+      'Alert dialog graph (alert-dialog.js, controller-lifecycle.js, ui-error.js)',
       'ToggleGroup graph (toggle-group.js, controller-lifecycle.js, ui-error.js)',
       'Toast graph (toast.js, controller-lifecycle.js, ui-error.js)',
       'DropdownMenu graph (dropdown-menu.js, positioning.js, controller-lifecycle.js, ui-error.js)',
-      'All five controllers, shared modules once',
+      'All six controllers, shared modules once',
     ])
     const { fonts } = measure(dist)
     assert.equal(fonts.all.files.length, 2)
     assert.equal(fonts.latin.files.length, 1)
-    // The combined row counts every shared module once: five graphs whose union is eight modules.
-    assert.equal(measure(dist).rows[6].files.length, 8)
+    // The combined row counts every shared module once: six graphs whose union is nine modules.
+    assert.equal(measure(dist).rows[7].files.length, 9)
   } finally {
     rmSync(dist, { recursive: true, force: true })
   }
