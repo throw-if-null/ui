@@ -194,8 +194,8 @@
           "replace": "  const exitTimers = new Set<ReturnType<typeof setTimeout>>()\n"
         },
         {
-          "find": "const MARK = Symbol.for('@throw-if-null/ui:toast')\n",
-          "replace": "const MARK = Symbol.for('@throw-if-null/ui:toast')\nconst records = new Map<number, ToastRecord>()\nlet nextId = 1\n"
+          "find": "const DEFAULT_LIMIT = 3\n",
+          "replace": "const DEFAULT_LIMIT = 3\nconst records = new Map<number, ToastRecord>()\nlet nextId = 1\n"
         }
       ],
       "test": "two-managers"
@@ -211,8 +211,8 @@
     {
       "id": "duplicate-unchecked",
       "criterion": "Duplicate creation raises invalid-state",
-      "file": "src/toast/toast.ts",
-      "find": "  if (MARK in viewportElement) {",
+      "file": "src/controller-lifecycle/controller-lifecycle.ts",
+      "find": "  if (Object.hasOwn(root, mark)) {",
       "replace": "  if (false) {",
       "test": "duplicate"
     },
@@ -292,16 +292,16 @@
       "id": "close-ref-twice-raises",
       "criterion": "Closing an already closed toast does nothing",
       "file": "src/toast/toast.ts",
-      "find": "        close() {\n          assertLive()\n          closeToast(record)\n        },",
-      "replace": "        close() {\n          assertLive()\n          if (record.closed) throw new UiError('invalid-state', 'toast/destroyed', 'This toast is closed already.')\n          closeToast(record)\n        },",
+      "find": "        close() {\n          lifecycle.assertLive()\n          closeToast(record)\n        },",
+      "replace": "        close() {\n          lifecycle.assertLive()\n          if (record.closed) throw new UiError('invalid-state', 'toast/destroyed', 'This toast is closed already.')\n          closeToast(record)\n        },",
       "test": "close"
     },
     {
       "id": "destroy-timers-kept",
       "criterion": "After destroy() no timer remains",
       "file": "src/toast/toast.ts",
-      "find": "      for (const record of records.values()) {\n        stopTimer(record)\n        record.element.remove()\n      }",
-      "replace": "      for (const record of records.values()) {\n        record.element.remove()\n      }",
+      "find": "    for (const record of records.values()) {\n      stopTimer(record)\n      record.element.remove()\n    }",
+      "replace": "    for (const record of records.values()) {\n      record.element.remove()\n    }",
       "test": "destroy-created"
     },
     {
@@ -315,8 +315,8 @@
     {
       "id": "destroy-mark-kept",
       "criterion": "After destroy() re-creation works",
-      "file": "src/toast/toast.ts",
-      "find": "      Reflect.deleteProperty(viewportElement, MARK)",
+      "file": "src/controller-lifecycle/controller-lifecycle.ts",
+      "find": "      Reflect.deleteProperty(root, mark)\n",
       "replace": "",
       "test": "destroy-created"
     },
@@ -332,16 +332,16 @@
       "id": "destroy-toasts-kept",
       "criterion": "destroy() removes every toast",
       "file": "src/toast/toast.ts",
-      "find": "      for (const record of records.values()) {\n        stopTimer(record)\n        record.element.remove()\n      }",
-      "replace": "      for (const record of records.values()) {\n        stopTimer(record)\n      }",
+      "find": "    for (const record of records.values()) {\n      stopTimer(record)\n      record.element.remove()\n    }",
+      "replace": "    for (const record of records.values()) {\n      stopTimer(record)\n    }",
       "test": "destroy-supplied"
     },
     {
       "id": "destroyed-handle-unchecked",
       "criterion": "A destroyed handle raises invalid-state",
-      "file": "src/toast/toast.ts",
-      "find": "    if (destroyed) throw new UiError('invalid-state', 'toast/destroyed', 'This toast manager is destroyed.')",
-      "replace": "    if (false) throw new UiError('invalid-state', 'toast/destroyed', 'This toast manager is destroyed.')",
+      "file": "src/controller-lifecycle/controller-lifecycle.ts",
+      "find": "    assertLive() {\n      if (destroyed) {\n        throw new UiError('invalid-state', `${component}/destroyed`, `This ${component} controller is destroyed.`)\n      }\n    },",
+      "replace": "    assertLive() {\n      if (false) {\n        throw new UiError('invalid-state', `${component}/destroyed`, `This ${component} controller is destroyed.`)\n      }\n    },",
       "test": "destroy-created"
     },
     {
@@ -364,8 +364,8 @@
       "id": "import-document-listener",
       "criterion": "Nothing runs on import",
       "file": "src/toast/toast.ts",
-      "find": "const MARK = Symbol.for('@throw-if-null/ui:toast')\n",
-      "replace": "const MARK = Symbol.for('@throw-if-null/ui:toast')\nglobalThis.document?.addEventListener('x', () => {})\n",
+      "find": "import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'\n",
+      "replace": "import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'\nglobalThis.document?.addEventListener('x', () => {})\n",
       "test": "import"
     }
   ]

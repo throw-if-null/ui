@@ -1,3 +1,4 @@
+import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'
 import { UiError } from '../ui-error/ui-error.js'
 import { positionPopup } from '../positioning/positioning.js'
 import type { PopupPlacement } from '../positioning/positioning.js'
@@ -24,8 +25,6 @@ export interface DropdownMenuHandle {
    */
   destroy(): void
 }
-
-const MARK = Symbol.for('@throw-if-null/ui:dropdown-menu')
 
 const PLACEMENTS = ['bottom', 'bottom-start', 'bottom-end', 'top', 'top-start', 'top-end'] as const
 
@@ -77,9 +76,6 @@ export function createDropdownMenu(trigger: HTMLButtonElement, options: Dropdown
   if (typeof sideOffset !== 'number' || !Number.isFinite(sideOffset) || sideOffset < 0) {
     throw new UiError('invalid-argument', 'dropdown-menu/invalid-option', 'sideOffset must be a number of px, 0 or more.')
   }
-  if (Object.hasOwn(trigger, MARK)) {
-    throw new UiError('invalid-state', 'dropdown-menu/already-enhanced', 'This trigger already has a dropdown menu controller.')
-  }
   if (trigger.getAttribute('aria-haspopup') !== 'menu') {
     throw new UiError('invalid-markup', 'dropdown-menu/not-a-trigger', 'A menu trigger needs aria-haspopup="menu".')
   }
@@ -96,8 +92,6 @@ export function createDropdownMenu(trigger: HTMLButtonElement, options: Dropdown
     throw new UiError('invalid-markup', 'dropdown-menu/no-menu', `No <div popover> with id "${menuId ?? ''}" sits where the trigger's popovertarget points.`)
   }
 
-  const listeners = new AbortController()
-  let destroyed = false
   // The listeners a controller holds only while its menu is open (D-08).
   let openListeners: AbortController | null = null
   let positioning: { destroy(): void } | null = null
@@ -142,7 +136,7 @@ export function createDropdownMenu(trigger: HTMLButtonElement, options: Dropdown
   }
 
   const open = (focus: 'first' | 'last') => {
-    if (destroyed || isOpen()) return
+    if (isOpen()) return
     menu.showPopover()
     trigger.setAttribute('aria-expanded', 'true')
     positioning ??= positionPopup(trigger, menu, { placement, sideOffset })
@@ -165,6 +159,20 @@ export function createDropdownMenu(trigger: HTMLButtonElement, options: Dropdown
     if (returnFocus && trigger.isConnected && !trigger.matches(':focus')) trigger.focus()
   }
 
+  const lifecycle = createControllerLifecycle(trigger, 'dropdown-menu', () => {
+    close(false)
+    if (addedExpanded) trigger.removeAttribute('aria-expanded')
+    // The positioning writes stay while the menu is open or leaving; destroy() is the last
+    // moment they may go.
+    for (const property of ['left', 'top', '--available-height', '--anchor-width', '--transform-origin']) {
+      menu.style.removeProperty(property)
+    }
+    menu.removeAttribute('data-side')
+    menu.removeAttribute('data-align')
+    // removeProperty leaves an empty style attribute, which the browser serializes as style="".
+    if (menu.getAttribute('style') === '') menu.removeAttribute('style')
+  })
+
   trigger.addEventListener('click', event => {
     event.preventDefault()
     if (swallowClick) {
@@ -173,7 +181,7 @@ export function createDropdownMenu(trigger: HTMLButtonElement, options: Dropdown
     }
     if (isOpen()) close(true)
     else open('first')
-  }, { signal: listeners.signal })
+  }, { signal: lifecycle.signal })
 
   // The trigger's arrow keys are script-handled, so that they work the same for trusted and emulated
   // input. Enter and Space need no handler: the button's native activation fires its click, which
@@ -187,12 +195,12 @@ export function createDropdownMenu(trigger: HTMLButtonElement, options: Dropdown
       event.preventDefault()
       open('last')
     }
-  }, { signal: listeners.signal })
+  }, { signal: lifecycle.signal })
 
   menu.addEventListener('click', event => {
     const item = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('button[role="menuitem"]') : null
     if (item !== null) close(true)
-  }, { signal: listeners.signal })
+  }, { signal: lifecycle.signal })
 
   menu.addEventListener('keydown', (event: KeyboardEvent) => {
     if (event.ctrlKey || event.metaKey || event.altKey) return
@@ -234,7 +242,7 @@ export function createDropdownMenu(trigger: HTMLButtonElement, options: Dropdown
       event.preventDefault()
       next.focus()
     }
-  }, { signal: listeners.signal })
+  }, { signal: lifecycle.signal })
 
   // Everything runs through this listener, whoever opens or closes the menu: the controller's own
   // paths close synchronously before it, and it repeats their work idempotently. It is the only
@@ -256,28 +264,11 @@ export function createDropdownMenu(trigger: HTMLButtonElement, options: Dropdown
         if (trigger.isConnected && !trigger.matches(':focus')) trigger.focus()
       }
     }
-  }, { signal: listeners.signal })
+  }, { signal: lifecycle.signal })
 
   trigger.setAttribute('aria-expanded', 'false')
-  Object.defineProperty(trigger, MARK, { value: true, configurable: true })
 
   return {
-    destroy() {
-      if (destroyed) return
-      destroyed = true
-      close(false)
-      listeners.abort()
-      if (addedExpanded) trigger.removeAttribute('aria-expanded')
-      // The positioning writes stay while the menu is open or leaving; destroy() is the last
-      // moment they may go.
-      for (const property of ['left', 'top', '--available-height', '--anchor-width', '--transform-origin']) {
-        menu.style.removeProperty(property)
-      }
-      menu.removeAttribute('data-side')
-      menu.removeAttribute('data-align')
-      // removeProperty leaves an empty style attribute, which the browser serializes as style="".
-      if (menu.getAttribute('style') === '') menu.removeAttribute('style')
-      Reflect.deleteProperty(trigger, MARK)
-    },
+    destroy: lifecycle.destroy,
   }
 }

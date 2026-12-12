@@ -1,3 +1,4 @@
+import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'
 import { UiError } from '../ui-error/ui-error.js'
 
 export interface ToastManagerOptions {
@@ -86,7 +87,6 @@ interface ToastRecord {
   closed: boolean
 }
 
-const MARK = Symbol.for('@throw-if-null/ui:toast')
 const DEFAULT_LIMIT = 3
 const DEFAULT_TIMEOUT = 5000
 
@@ -170,18 +170,10 @@ export function createToastManager(options: ToastManagerOptions = {}): ToastMana
 
   const ownsViewport = viewport === undefined
   const viewportElement = viewport ?? createViewport()
-  if (MARK in viewportElement) {
-    throw new UiError('invalid-state', 'toast/already-enhanced', 'This viewport already has a toast manager.')
-  }
-  Object.defineProperty(viewportElement, MARK, { value: true, configurable: true })
 
   const records = new Map<number, ToastRecord>()
   const exitTimers = new Set<ReturnType<typeof setTimeout>>()
   let nextId = 1
-  let destroyed = false
-  const assertLive = () => {
-    if (destroyed) throw new UiError('invalid-state', 'toast/destroyed', 'This toast manager is destroyed.')
-  }
 
   const stopTimer = (record: ToastRecord) => {
     if (record.timer !== undefined) {
@@ -245,13 +237,23 @@ export function createToastManager(options: ToastManagerOptions = {}): ToastMana
     }
   }
 
+  const lifecycle = createControllerLifecycle(viewportElement, 'toast', () => {
+    for (const record of records.values()) {
+      stopTimer(record)
+      record.element.remove()
+    }
+    records.clear()
+    for (const timer of exitTimers) clearTimeout(timer)
+    exitTimers.clear()
+  })
+
   return {
     get viewport() {
-      assertLive()
+      lifecycle.assertLive()
       return viewportElement
     },
     add(options) {
-      assertLive()
+      lifecycle.assertLive()
       if (typeof options !== 'object' || options === null) {
         throw new UiError('invalid-argument', 'toast/invalid-toast', 'The options of add must be an object.')
       }
@@ -350,13 +352,13 @@ export function createToastManager(options: ToastManagerOptions = {}): ToastMana
       return {
         id: record.id,
         close() {
-          assertLive()
+          lifecycle.assertLive()
           closeToast(record)
         },
       }
     },
     close(id) {
-      assertLive()
+      lifecycle.assertLive()
       const record = records.get(id)
       if (!record) {
         throw new UiError('invalid-argument', 'toast/unknown-id', `No live toast of this manager has the id ${id}.`)
@@ -364,16 +366,8 @@ export function createToastManager(options: ToastManagerOptions = {}): ToastMana
       closeToast(record)
     },
     destroy() {
-      if (destroyed) return
-      destroyed = true
-      for (const record of records.values()) {
-        stopTimer(record)
-        record.element.remove()
-      }
-      records.clear()
-      for (const timer of exitTimers) clearTimeout(timer)
-      exitTimers.clear()
-      Reflect.deleteProperty(viewportElement, MARK)
+      lifecycle.destroy()
+      // The viewport the manager created goes after the crosscut's cleanup and mark removal.
       if (ownsViewport) viewportElement.remove()
     },
   }
