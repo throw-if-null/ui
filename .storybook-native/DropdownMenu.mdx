@@ -6,9 +6,9 @@ import * as DropdownMenuStories from '../src/dropdown-menu/DropdownMenu.stories'
 # DropdownMenu
 
 A menu of action items, opened from a trigger button. DropdownMenu has a controller, `createDropdownMenu`,
-which adds the trigger state, the positioning, the keyboard behavior and the close on activation. The
-menu itself is a popover: the browser shows it in the top layer and dismisses it on an outside press
-and on Escape.
+which adds the trigger state, the positioning, the keyboard behavior, the radio selection and the close on
+activation. The menu itself is a popover: the browser shows it in the top layer and dismisses it on an
+outside press and on Escape.
 
 ## Markup
 
@@ -23,6 +23,22 @@ and on Escape.
 </div>
 ```
 
+A radio group is a `<div role="group">` of radio items. Each radio item carries its `value` and its initial
+`aria-checked`, and the radio mark with the dot:
+
+```html
+<div role="group">
+  <button type="button" class="ui-menu-item" role="menuitemradio" aria-checked="true" value="Sweden">
+    <span class="ui-menu-radio-mark" aria-hidden="true"><span class="ui-menu-radio-dot"></span></span>
+    Sweden
+  </button>
+  <button type="button" class="ui-menu-item" role="menuitemradio" aria-checked="false" value="United Kingdom">
+    <span class="ui-menu-radio-mark" aria-hidden="true"><span class="ui-menu-radio-dot"></span></span>
+    United Kingdom
+  </button>
+</div>
+```
+
 ```js
 createDropdownMenu(document.getElementById('country-trigger'))
 ```
@@ -31,6 +47,16 @@ createDropdownMenu(document.getElementById('country-trigger'))
   it is what the controller resolves, and what the browser opens without a script.
 - An item is a `<button type="button" class="ui-menu-item" role="menuitem">`. Its native `click` is
   the activation event; the controller closes the menu after it.
+- A radio item is a `<button type="button" class="ui-menu-item" role="menuitemradio">` with a
+  non-empty `value` and an initial `aria-checked`. Its checked state is the one piece of state the
+  controller owns: activating it makes it the only checked item of its group — the item's nearest
+  `role="group"` ancestor inside the menu, or the menu — and the controller dispatches
+  `ui:dropdown-menu-change` on the menu with `detail: { value }` after it applied the state. The
+  controller writes `aria-checked` from the first selection on; `destroy()` leaves the checked state
+  as it is.
+- The radio mark is `<span class="ui-menu-radio-mark" aria-hidden="true">` with
+  `<span class="ui-menu-radio-dot">` inside. It is always in the markup, and the stylesheet shows
+  the dot only inside an item with `aria-checked="true"`.
 - A disabled item is a `<button disabled>`: the keyboard navigation skips it and a click reaches
   nothing.
 - The separator is a `<div class="ui-menu-separator" role="separator">`.
@@ -54,6 +80,10 @@ createDropdownMenu(document.getElementById('country-trigger'))
     <tr><td>`tabindex`</td><td>the menu `<div popover>`</td><td>`-1`</td><td></td><td>consumer; the menu itself takes the focus when every item is disabled</td></tr>
     <tr><td>`aria-label` or `aria-labelledby`</td><td>the menu `<div popover>`</td><td>the name, such as `Country`</td><td></td><td>consumer</td></tr>
     <tr><td>`ui-menu-item`, `role="menuitem"`</td><td>an item `<button>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`role="menuitemradio"`</td><td>an item `<button>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`aria-checked`</td><td>a radio item `<button>`</td><td>`true` for the checked item, `false` for the others</td><td>the consumer writes the initial state; the controller writes it on every selection</td><td>consumer (initial), controller (on selection)</td></tr>
+    <tr><td>`value`</td><td>a radio item `<button>`</td><td>the identity that `ui:dropdown-menu-change` reports</td><td></td><td>consumer</td></tr>
+    <tr><td>`ui-menu-radio-mark`, `ui-menu-radio-dot`</td><td>the `<span>`s inside a radio item</td><td></td><td>the dot is shown only inside an item with `aria-checked="true"`</td><td>consumer</td></tr>
     <tr><td>`disabled`</td><td>an item `<button>`</td><td></td><td></td><td>consumer</td></tr>
     <tr><td>`ui-menu-separator`, `role="separator"`</td><td>a `<div>` in the menu</td><td></td><td></td><td>consumer</td></tr>
     <tr><td>`data-side`, `data-align`</td><td>the menu `<div popover>`</td><td>`bottom`/`top`, `start`/`center`/`end`</td><td>written by the positioning while the menu is open</td><td>controller</td></tr>
@@ -84,6 +114,7 @@ The controller handles the keys, so they work the same for trusted and emulated 
 | Escape | menu | closes the menu, cancels the `keydown`, and returns focus to the trigger |
 | Tab | menu | closes the menu and lets the focus move on |
 | Enter, Space, click | an item | fires the item's native `click`; the controller closes the menu and returns focus to the trigger |
+| Enter, Space, click | a radio item | the controller makes it its group's only checked item, dispatches `ui:dropdown-menu-change` with `detail: { value }`, then closes the menu and returns focus to the trigger — unless `closeOnClick` is `false`, which keeps the menu open |
 | a press outside | page | closes the menu and returns focus to the trigger. The press's focus and selection are kept off the element outside; its click still reaches it |
 
 ## Without JavaScript
@@ -103,18 +134,28 @@ navigation, no focus management, no positioning and no `aria-expanded` without t
     crosscut ([DECISIONS.md](../docs/decisions/D-28-popup-positioning-local-module.md) D-28).
   - `options.sideOffset` (number of px, `0` or more, default `6`): the distance between the trigger
     and the menu.
+  - `options.closeOnClick` (boolean, default `true`): whether activating an item closes the menu.
+    `false` keeps the menu open on every activation, radio or not; Escape and an outside press
+    still close it.
 - The controller resolves the menu from the trigger's `popovertarget` in the trigger's document or
   shadow root, and in a tree that is not on the page yet. The menu must have the `popover` attribute.
 - While the menu is open, the positioning flips it to the other side when the preferred side cannot
   hold it, shifts it back into the viewport, clamps it with `--available-height`, and repositions on
   every scroll and window resize. On close and on `destroy()` its listeners are removed (D-08).
-- The handle has one method:
+- The handle has one property and one method:
+  - `handle.value`: the `value` of the checked radio item — of the radio group the controller
+    changed last, and at creation of the first checked item in the markup; `null` when no radio
+    item is checked. A read after `destroy()` raises `invalid-state` `dropdown-menu/destroyed`.
   - `handle.destroy()`: closes an open menu, removes the controller's listeners, the positioning's
-    listeners and writes on the menu, and the `aria-expanded` the controller added. A second call
-    does nothing, and the trigger can be enhanced again.
-- The controller dispatches no `ui:` event. The platform has an event for every transition (D-01,
-  D-24): an item's activation is its native `click`, and the menu's `toggle` event reports that it
-  opened or closed.
+    listeners and writes on the menu, and the `aria-expanded` the controller added. The radio
+    items' `aria-checked` keeps its value. A second call does nothing, and the trigger can be
+    enhanced again.
+- The controller dispatches one `ui:` event: `ui:dropdown-menu-change`, when the user activates a
+  radio item, after the controller applied the checked state (D-01, D-24 — the `change` transition,
+  for the one state the platform has no event for). It fires on the menu, bubbles, is not cancelable
+  and is not composed; `detail` is `{ value: string }`, the checked value. The item's activation
+  stays its native `click` and the menu's open and close stay its `toggle` event, which the
+  controller does not duplicate. A plain item's activation dispatches no event.
 - The controller adds `aria-expanded` on the trigger and, while the menu is open, `left`, `top`,
   `--available-height`, `--anchor-width`, `--transform-origin`, `data-side` and `data-align` on the
   menu.
@@ -125,7 +166,7 @@ navigation, no focus management, no positioning and no `aria-expanded` without t
   </thead>
   <tbody>
     <tr><td>`dropdown-menu/not-a-button`</td><td>`invalid-markup`</td><td>The trigger is not a `<button>`.</td></tr>
-    <tr><td>`dropdown-menu/invalid-option`</td><td>`invalid-argument`</td><td>`options` is not an object, `placement` is not one of the six placements, or `sideOffset` is not a number of px `0` or more.</td></tr>
+    <tr><td>`dropdown-menu/invalid-option`</td><td>`invalid-argument`</td><td>`options` is not an object, `placement` is not one of the six placements, `sideOffset` is not a number of px `0` or more, or `closeOnClick` is not a boolean.</td></tr>
     <tr><td>`dropdown-menu/already-enhanced`</td><td>`invalid-state`</td><td>The trigger already has a menu controller.</td></tr>
     <tr><td>`dropdown-menu/not-a-trigger`</td><td>`invalid-markup`</td><td>The trigger has no `aria-haspopup="menu"`.</td></tr>
     <tr><td>`dropdown-menu/no-menu`</td><td>`invalid-markup`</td><td>The trigger has no `popovertarget`, its target is missing, or the target has no `popover` attribute.</td></tr>
@@ -153,9 +194,12 @@ The controller follows the native controller lifecycle (`docs/controller-lifecyc
 <DropdownMenu>
   <DropdownMenuTrigger render={<Button variant="ghost" />}>Sweden</DropdownMenuTrigger>
   <DropdownMenuContent>
-    <DropdownMenuItem onClick={onAdd}>Add country…</DropdownMenuItem>
-    <DropdownMenuItem disabled>Archive</DropdownMenuItem>
+    <DropdownMenuRadioGroup value={country} onValueChange={setCountry}>
+      <DropdownMenuRadioItem value="Sweden">Sweden</DropdownMenuRadioItem>
+      <DropdownMenuRadioItem value="United Kingdom">United Kingdom</DropdownMenuRadioItem>
+    </DropdownMenuRadioGroup>
     <DropdownMenuSeparator />
+    <DropdownMenuItem onClick={onAdd}>Add country…</DropdownMenuItem>
   </DropdownMenuContent>
 </DropdownMenu>
 ```
@@ -169,7 +213,10 @@ The markup above, with `createDropdownMenu`, replaces it.
 - `align` and `sideOffset` of `DropdownMenuContent`: the `placement` and `sideOffset` options. The
   default is `bottom-start`, `6`, as in 0.7.
 - An item is a real button, so it submits a form when it is inside one: write `type="button"`.
-- The radio group (`DropdownMenuRadioGroup` and `DropdownMenuRadioItem`) has no native markup in
-  this slice; it is deferred to UI-032.2 (#54), which also ports the `RadioItemSelectsAndCloses`
-  story.
+- `DropdownMenuRadioGroup` and `DropdownMenuRadioItem`: a `<div role="group">` of
+  `<button role="menuitemradio">` items, each with its `value` attribute, its initial
+  `aria-checked`, and the radio mark spans. `onValueChange`: a listener for
+  `ui:dropdown-menu-change`, whose `detail.value` is the checked value.
+- `closeOnClick={false}` on a radio item: the `closeOnClick: false` option of `createDropdownMenu`.
+  The option is menu-wide: it keeps the menu open on every activation.
 - A function as `className`, `render`, and Base UI's event details have no native equivalent.
