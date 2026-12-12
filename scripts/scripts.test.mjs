@@ -87,6 +87,7 @@ test('measure-report: the report carries the stylesheet, the controller graphs a
     mkdirSync(join(dist, 'native', 'toast'), { recursive: true })
     mkdirSync(join(dist, 'native', 'dropdown-menu'), { recursive: true })
     mkdirSync(join(dist, 'native', 'select'), { recursive: true })
+    mkdirSync(join(dist, 'native', 'sheet'), { recursive: true })
     mkdirSync(join(dist, 'native', 'positioning'), { recursive: true })
     mkdirSync(join(dist, 'native', 'controller-lifecycle'), { recursive: true })
     mkdirSync(join(dist, 'native', 'ui-error'), { recursive: true })
@@ -101,6 +102,7 @@ test('measure-report: the report carries the stylesheet, the controller graphs a
     writeFileSync(join(dist, 'native', 'toast', 'toast.js'), 'import { UiError } from "../ui-error/ui-error.js"\nimport { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
     writeFileSync(join(dist, 'native', 'dropdown-menu', 'dropdown-menu.js'), 'import { UiError } from "../ui-error/ui-error.js"\nimport { positionPopup } from "../positioning/positioning.js"\nimport { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
     writeFileSync(join(dist, 'native', 'select', 'select.js'), 'import { UiError } from "../ui-error/ui-error.js"\nimport { positionPopup } from "../positioning/positioning.js"\nimport { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
+    writeFileSync(join(dist, 'native', 'sheet', 'sheet.js'), 'import { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
     writeFileSync(join(dist, 'native', 'positioning', 'positioning.js'), 'export const place = () => {}\n')
     writeFileSync(join(dist, 'fonts', 'space-mono-latin-400-normal.woff2'), 'w')
     writeFileSync(join(dist, 'fonts', 'space-mono-latin-ext-400-normal.woff2'), 'w')
@@ -113,14 +115,15 @@ test('measure-report: the report carries the stylesheet, the controller graphs a
       'Toast graph (toast.js, controller-lifecycle.js, ui-error.js)',
       'DropdownMenu graph (dropdown-menu.js, positioning.js, controller-lifecycle.js, ui-error.js)',
       'Select graph (select.js, positioning.js, controller-lifecycle.js, ui-error.js)',
-      'All seven controllers, shared modules once',
+      'Sheet graph (sheet.js, controller-lifecycle.js, ui-error.js)',
+      'All eight controllers, shared modules once',
     ])
     const { fonts } = measure(dist)
     assert.equal(fonts.all.files.length, 2)
     assert.equal(fonts.latin.files.length, 1)
-    // The combined row counts every shared module once: seven graphs whose union is ten modules
-    // (seven controller entries, the lifecycle, ui-error, and the select and menu's shared positioning).
-    assert.equal(measure(dist).rows[8].files.length, 10)
+    // The combined row counts every shared module once: eight graphs whose union is eleven modules
+    // (eight controller entries, the lifecycle, ui-error, and the select and menu's shared positioning).
+    assert.equal(measure(dist).rows[9].files.length, 11)
   } finally {
     rmSync(dist, { recursive: true, force: true })
   }
