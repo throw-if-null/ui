@@ -12,6 +12,9 @@ const browser = () => ({
   instances: [{ browser: 'chromium' as const }],
   viewport: { width: 800, height: 600 },
   screenshotFailures: false,
+  // The comparison tolerates a few mismatched pixels (D-33), as vitest.native-visual.config.ts
+  // explains: runner antialiasing jitter on curved edges, capped at 64 of a 800x600 capture.
+  expect: { toMatchScreenshot: { comparatorOptions: { allowedMismatchedPixels: 64 } } },
 })
 
 // Captures the legacy rendering, outside `npm test`. `legacy-dom` writes the rendered DOM of every
