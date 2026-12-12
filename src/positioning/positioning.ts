@@ -1,0 +1,112 @@
+/**
+ * Popup positioning for the menu, the custom select and the tooltip — the crosscut of
+ * [DECISIONS.md](../../docs/decisions/D-28-popup-positioning-local-module.md) D-28. It implements
+ * the plan's section 4.3 minimum: flip, shift, available-height clamping, and the
+ * `--available-height`, `--anchor-width` and `--transform-origin` custom properties and the
+ * `data-side`/`data-align` attributes the component CSS reads.
+ *
+ * The contract the three popup controllers share, and must not diverge from ([XCUT-1]):
+ *
+ * - A controller calls `positionPopup` once per open and calls `destroy()` on the returned handle
+ *   when the popup closes or the controller is destroyed. `positionPopup` then holds two listeners
+ *   — `scroll` on `document` (capture, passive) and `resize` on `window` — the open-popup listeners
+ *   of [controller-lifecycle.md](../../docs/controller-lifecycle.md), and nothing else on the page.
+ * - It writes only the popup's inline `left`/`top`, the three custom properties, `data-side` and
+ *   `data-align`. Every write goes through the CSSOM, which a strict CSP allows. The coordinates
+ *   are viewport coordinates, so the popup must be a popover or otherwise `position: fixed`.
+ * - The custom-property and attribute names above are what the component CSS of all three widgets
+ *   reads (component-inventory.md section 3). Select and Tooltip consume this module unchanged;
+ *   a change here is a change to all three controllers at once.
+ *
+ * It is an internal crosscut: it is not exported from `src/native.ts`, and publishing it would be
+ * a contract change.
+ */
+
+/** Where a popup sits against its anchor: the six vertical placements of the DOM baselines. */
+export type PopupPlacement = 'bottom' | 'bottom-start' | 'bottom-end' | 'top' | 'top-start' | 'top-end'
+
+export interface PositionPopupOptions {
+  /** Where the popup sits against the anchor. The controller that opens the popup owns the default. */
+  placement: PopupPlacement
+  /** Distance between anchor and popup, in px. */
+  sideOffset: number
+}
+
+export interface PopupPosition {
+  /** Positions the popup now; the scroll and resize listeners run the same write. */
+  update(): void
+  /** Removes the listeners. The last coordinates and custom properties stay on the popup. */
+  destroy(): void
+}
+
+/** Viewport padding the popup never crosses, the one the PoC measured. */
+const PADDING = 8
+
+/**
+ * Positions one popup against one anchor and keeps it positioned while it is open. The popup flips
+ * to the other side when the preferred side cannot hold it and the other side holds more, shifts
+ * back into the viewport, reports the space through `--available-height` and `--anchor-width`,
+ * derives `--transform-origin` from the final placement, and repositions on every scroll and window
+ * resize.
+ */
+export function positionPopup(anchor: Element, popup: HTMLElement, options: PositionPopupOptions): PopupPosition {
+  const { placement, sideOffset } = options
+  const listeners = new AbortController()
+
+  const apply = () => {
+    const anchorRect = anchor.getBoundingClientRect()
+    // The popup's untransformed size: the entry transition scales it, and getBoundingClientRect
+    // would measure the scaled box.
+    const width = popup.offsetWidth
+    const height = popup.offsetHeight
+    const side = placement.startsWith('top') ? 'top' : 'bottom'
+    const align = placement.endsWith('-start') ? 'start' : placement.endsWith('-end') ? 'end' : 'center'
+    const spaceBelow = window.innerHeight - PADDING - anchorRect.bottom - sideOffset
+    const spaceAbove = anchorRect.top - sideOffset - PADDING
+
+    // Flip only when the preferred side cannot hold the popup and the other side holds more.
+    let placed = side
+    if (side === 'bottom' && height > spaceBelow && spaceAbove > spaceBelow) placed = 'top'
+    if (side === 'top' && height > spaceAbove && spaceBelow > spaceAbove) placed = 'bottom'
+
+    const availableHeight = Math.max(placed === 'bottom' ? spaceBelow : spaceAbove, 0)
+    // At the first write the popup's own max-height has not applied yet, so the height it will show
+    // is the measured one held to the available space.
+    const shownHeight = Math.min(height, availableHeight)
+    let top = placed === 'bottom'
+      ? anchorRect.bottom + sideOffset
+      : anchorRect.top - sideOffset - shownHeight
+    let left = align === 'start'
+      ? anchorRect.left
+      : align === 'end'
+        ? anchorRect.right - width
+        : anchorRect.left + (anchorRect.width - width) / 2
+    // Shift back into the viewport when the popup overflows a side.
+    if (left + width > window.innerWidth - PADDING) left = window.innerWidth - PADDING - width
+    if (left < PADDING) left = PADDING
+    if (top + shownHeight > window.innerHeight - PADDING) top = window.innerHeight - PADDING - shownHeight
+    if (top < PADDING) top = PADDING
+
+    popup.style.left = `${left}px`
+    popup.style.top = `${top}px`
+    popup.style.setProperty('--available-height', `${availableHeight}px`)
+    popup.style.setProperty('--anchor-width', `${anchorRect.width}px`)
+    popup.style.setProperty(
+      '--transform-origin',
+      `${placed === 'bottom' ? 'top' : 'bottom'} ${align === 'start' ? 'left' : align === 'end' ? 'right' : 'center'}`,
+    )
+    popup.dataset.side = placed
+    popup.dataset.align = align
+  }
+
+  apply()
+  document.addEventListener('scroll', apply, { capture: true, passive: true, signal: listeners.signal })
+  window.addEventListener('resize', apply, { signal: listeners.signal })
+
+  return {
+    update: apply,
+    destroy() {
+      listeners.abort()
+    },
+  }
+}

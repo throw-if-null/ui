@@ -1,0 +1,531 @@
+{
+  "tests": {
+    "action": { "runner": "story-native", "file": "src/dropdown-menu/DropdownMenu.stories.ts", "name": "Item Runs And Closes" },
+    "keyboard-open": { "runner": "story-native", "file": "src/dropdown-menu/DropdownMenu.stories.ts", "name": "Keyboard Opens" },
+    "keyboard-nav": { "runner": "story-native", "file": "src/dropdown-menu/DropdownMenu.stories.ts", "name": "Keyboard Navigates" },
+    "trigger-state": { "runner": "story-native", "file": "src/dropdown-menu/DropdownMenu.stories.ts", "name": "Trigger State" },
+    "node-action": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^action-once-and-close" },
+    "node-keyboard-open": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^keyboard-open" },
+    "node-keyboard-nav": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^keyboard-navigate" },
+    "node-dismiss": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^dismiss-returns-focus" },
+    "node-trigger-state": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^trigger-state" },
+    "node-trigger-toggle": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^the open trigger closes" },
+    "node-placement-default": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^placement: the menu opens below" },
+    "node-placement-flip": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^placement: the menu flips above" },
+    "node-placement-flip-top": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^placement: a top placement" },
+    "node-placement-shrink": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^placement: a menu taller" },
+    "node-placement-shift": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^placement: the menu shifts" },
+    "node-placement-center": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^placement: a centered" },
+    "node-placement-scroll": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^placement: the menu follows" },
+    "node-placement-resize": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^placement: the menu repositions" },
+    "node-lib-13": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^controller: two menus" },
+    "node-duplicate": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^controller: a second createDropdownMenu" },
+    "node-invalid-markup": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^controller: wrong markup" },
+    "node-destroy": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^controller: destroy\\(\\) removes" },
+    "node-hover": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^hover: hovering" },
+    "import-no-global-change": { "runner": "node", "file": "src/native.test.mjs", "name": "^native-import-without-dom" },
+    "import-no-handler": { "runner": "node", "file": "src/native.test.mjs", "name": "^no-logging: importing the entry" }
+  },
+  "mutations": [
+    {
+      "id": "action-never-opens",
+      "criterion": "action-once-and-close",
+      "file": "src/dropdown-menu/DropdownMenu.stories.ts",
+      "find": "data-variant=\"ghost\" popovertarget=\"menu\"",
+      "replace": "data-variant=\"ghost\" popovertarget=\"other\"",
+      "test": "action"
+    },
+    {
+      "id": "action-no-close",
+      "criterion": "action-once-and-close",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "    if (item !== null) close(true)",
+      "replace": "    if (item !== null) void item",
+      "test": "action"
+    },
+    {
+      "id": "action-item-not-a-button",
+      "criterion": "action-once-and-close",
+      "file": "src/dropdown-menu/DropdownMenu.stories.ts",
+      "find": "<button type=\"button\" class=\"ui-menu-item\" role=\"menuitem\" id=\"menu-add\">Add country…</button>",
+      "replace": "<div class=\"ui-menu-item\" role=\"menuitem\" id=\"menu-add\">Add country…</div>",
+      "test": "action"
+    },
+    {
+      "id": "keyboard-open-arrowdown-last",
+      "criterion": "keyboard-open",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "    if (event.key === 'ArrowDown') {\n      event.preventDefault()\n      open('first')",
+      "replace": "    if (event.key === 'ArrowDown') {\n      event.preventDefault()\n      open('last')",
+      "test": "keyboard-open"
+    },
+    {
+      "id": "keyboard-open-arrowup-first",
+      "criterion": "keyboard-open",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "    } else if (event.key === 'ArrowUp') {\n      event.preventDefault()\n      open('last')",
+      "replace": "    } else if (event.key === 'ArrowUp') {\n      event.preventDefault()\n      open('first')",
+      "test": "keyboard-open"
+    },
+    {
+      "id": "trigger-click-no-open",
+      "criterion": "keyboard-open",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "    if (isOpen()) close(true)\n    else open('first')",
+      "replace": "    if (isOpen()) close(true)\n    else void event",
+      "test": "node-keyboard-open"
+    },
+    {
+      "id": "open-focus-first",
+      "criterion": "keyboard-open",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "    if (item) item.focus()",
+      "replace": "    if (item) menu.focus()",
+      "test": "node-keyboard-open"
+    },
+    {
+      "id": "open-focus-last",
+      "criterion": "keyboard-open",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "    const item = focus === 'last' ? enabled[enabled.length - 1] : enabled[0]",
+      "replace": "    const item = focus === 'last' ? enabled[0] : enabled[enabled.length - 1]",
+      "test": "node-keyboard-open"
+    },
+    {
+      "id": "keyboard-nav-arrowdown-no-wrap",
+      "criterion": "keyboard-navigate",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "      next = enabled[(current + 1) % enabled.length]",
+      "replace": "      next = enabled[Math.min(current + 1, enabled.length - 1)]",
+      "test": "node-keyboard-nav"
+    },
+    {
+      "id": "keyboard-nav-arrowup-no-wrap",
+      "criterion": "keyboard-navigate",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "      next = enabled[current <= 0 ? enabled.length - 1 : current - 1]",
+      "replace": "      next = enabled[Math.max(current - 1, 0)]",
+      "test": "node-keyboard-nav"
+    },
+    {
+      "id": "keyboard-nav-home-last",
+      "criterion": "keyboard-navigate",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "    } else if (key === 'Home') {\n      next = enabled[0]",
+      "replace": "    } else if (key === 'Home') {\n      next = enabled[enabled.length - 1]",
+      "test": "node-keyboard-nav"
+    },
+    {
+      "id": "keyboard-nav-end-first",
+      "criterion": "keyboard-navigate",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "    } else if (key === 'End') {\n      next = enabled[enabled.length - 1]",
+      "replace": "    } else if (key === 'End') {\n      next = enabled[0]",
+      "test": "node-keyboard-nav"
+    },
+    {
+      "id": "keyboard-nav-typeahead-dead",
+      "criterion": "keyboard-navigate",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "    } else if (key.length === 1 && key !== ' ') {\n      const letter = key.toLowerCase()\n      for (let step = 1; step <= enabled.length; step += 1) {\n        const candidate = enabled[(current + step) % enabled.length]\n        if (candidate.textContent?.trim().toLowerCase().startsWith(letter)) {\n          next = candidate\n          break\n        }\n      }\n    }",
+      "replace": "    }",
+      "test": "node-keyboard-nav"
+    },
+    {
+      "id": "keyboard-nav-disabled-not-skipped",
+      "criterion": "keyboard-navigate",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "items().filter(item => !item.disabled &&",
+      "replace": "items().filter(item =>",
+      "test": "node-keyboard-nav"
+    },
+    {
+      "id": "keyboard-nav-story-disabled-removed",
+      "criterion": "keyboard-navigate",
+      "file": "src/dropdown-menu/DropdownMenu.stories.ts",
+      "find": "id=\"menu-archive\" disabled>Archive</button>",
+      "replace": "id=\"menu-archive\">Archive</button>",
+      "test": "keyboard-nav"
+    },
+    {
+      "id": "dismiss-escape-not-cancelled",
+      "criterion": "dismiss-returns-focus",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "      event.preventDefault()\n      close(true)\n      return\n    }\n    if (key === 'Tab') {",
+      "replace": "      close(true)\n      return\n    }\n    if (key === 'Tab') {",
+      "test": "node-dismiss"
+    },
+    {
+      "id": "dismiss-outside-not-closed",
+      "criterion": "dismiss-returns-focus",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "      event.preventDefault()\n      close(!fromTrigger)",
+      "replace": "      close(!fromTrigger)",
+      "test": "node-dismiss"
+    },
+    {
+      "id": "trigger-state-initial-missing",
+      "criterion": "trigger-state",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "  trigger.setAttribute('aria-expanded', 'false')\n  Object.defineProperty(trigger, MARK, { value: true, configurable: true })",
+      "replace": "  Object.defineProperty(trigger, MARK, { value: true, configurable: true })",
+      "test": "node-trigger-state"
+    },
+    {
+      "id": "trigger-state-never-syncs",
+      "criterion": "trigger-state",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "edits": [
+        {
+          "find": "    menu.showPopover()\n    trigger.setAttribute('aria-expanded', 'true')\n",
+          "replace": "    menu.showPopover()\n"
+        },
+        {
+          "find": "    if (!isOpen()) return\n    trigger.setAttribute('aria-expanded', 'false')\n",
+          "replace": "    if (!isOpen()) return\n"
+        },
+        {
+          "find": "      trigger.setAttribute('aria-expanded', 'true')\n      positioning ??= positionPopup(trigger, menu, { placement, sideOffset })",
+          "replace": "      positioning ??= positionPopup(trigger, menu, { placement, sideOffset })"
+        },
+        {
+          "find": "      trigger.setAttribute('aria-expanded', 'false')\n      openListeners?.abort()",
+          "replace": "      openListeners?.abort()"
+        }
+      ],
+      "test": "node-trigger-state"
+    },
+    {
+      "id": "trigger-toggle-swallow-removed",
+      "criterion": "the open trigger closes on a click, and a closed one opens",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "edits": [
+        {
+          "find": "  let swallowClick = false\n",
+          "replace": ""
+        },
+        {
+          "find": "      if (fromTrigger) swallowClick = true\n",
+          "replace": ""
+        },
+        {
+          "find": "    if (swallowClick) {\n      swallowClick = false\n      return\n    }\n",
+          "replace": ""
+        }
+      ],
+      "test": "node-trigger-toggle"
+    },
+    {
+      "id": "duplicate-no-check",
+      "criterion": "Duplicate enhancement raises invalid-state",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "  if (Object.hasOwn(trigger, MARK)) {",
+      "replace": "  if (false) {",
+      "test": "node-duplicate"
+    },
+    {
+      "id": "duplicate-wrong-category",
+      "criterion": "Duplicate enhancement raises invalid-state",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "new UiError('invalid-state', 'dropdown-menu/already-enhanced'",
+      "replace": "new UiError('invalid-argument', 'dropdown-menu/already-enhanced'",
+      "test": "node-duplicate"
+    },
+    {
+      "id": "invalid-markup-mark-first",
+      "criterion": "Invalid markup raises invalid-markup and leaves the DOM unchanged",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "export function createDropdownMenu(trigger: HTMLButtonElement, options: DropdownMenuOptions = {}): DropdownMenuHandle {\n",
+      "replace": "export function createDropdownMenu(trigger: HTMLButtonElement, options: DropdownMenuOptions = {}): DropdownMenuHandle {\n  Object.defineProperty(trigger, MARK, { value: true, configurable: true })\n",
+      "test": "node-invalid-markup"
+    },
+    {
+      "id": "invalid-not-a-button",
+      "criterion": "Invalid markup raises invalid-markup",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "  if (Object.prototype.toString.call(trigger) !== '[object HTMLButtonElement]') {",
+      "replace": "  if (false) {",
+      "test": "node-invalid-markup"
+    },
+    {
+      "id": "invalid-haspopup",
+      "criterion": "Invalid markup raises invalid-markup",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "  if (trigger.getAttribute('aria-haspopup') !== 'menu') {",
+      "replace": "  if (false) {",
+      "test": "node-invalid-markup"
+    },
+    {
+      "id": "invalid-no-menu",
+      "criterion": "Invalid markup raises invalid-markup",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "  if (menu === null || !menu.hasAttribute('popover')) {",
+      "replace": "  if (menu === null) {",
+      "test": "node-invalid-markup"
+    },
+    {
+      "id": "invalid-options-object",
+      "criterion": "Invalid options raise invalid-argument",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "  if (typeof options !== 'object' || options === null) {",
+      "replace": "  if (false) {",
+      "test": "node-invalid-markup"
+    },
+    {
+      "id": "invalid-placement",
+      "criterion": "Invalid options raise invalid-argument",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "  if (!PLACEMENTS.includes(placement)) {",
+      "replace": "  if (false) {",
+      "test": "node-invalid-markup"
+    },
+    {
+      "id": "invalid-side-offset",
+      "criterion": "Invalid options raise invalid-argument",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "  if (typeof sideOffset !== 'number' || !Number.isFinite(sideOffset) || sideOffset < 0) {",
+      "replace": "  if (false) {",
+      "test": "node-invalid-markup"
+    },
+    {
+      "id": "controller-default-placement",
+      "criterion": "placement",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "  const { placement = 'bottom-start', sideOffset = 6 } = options",
+      "replace": "  const { placement = 'bottom-end', sideOffset = 6 } = options",
+      "test": "node-placement-default"
+    },
+    {
+      "id": "controller-default-offset",
+      "criterion": "placement",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "  const { placement = 'bottom-start', sideOffset = 6 } = options",
+      "replace": "  const { placement = 'bottom-start', sideOffset = 0 } = options",
+      "test": "node-placement-default"
+    },
+    {
+      "id": "destroy-abort",
+      "criterion": "After destroy() no listener remains",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "      close(false)\n      listeners.abort()\n      if (addedExpanded) trigger.removeAttribute('aria-expanded')",
+      "replace": "      close(false)\n      if (addedExpanded) trigger.removeAttribute('aria-expanded')",
+      "test": "node-destroy"
+    },
+    {
+      "id": "destroy-close-removed",
+      "criterion": "destroy() closes an open menu",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "      close(false)\n      listeners.abort()\n      if (addedExpanded) trigger.removeAttribute('aria-expanded')",
+      "replace": "      listeners.abort()\n      if (addedExpanded) trigger.removeAttribute('aria-expanded')",
+      "test": "node-destroy"
+    },
+    {
+      "id": "destroy-attribute-kept",
+      "criterion": "After destroy() no added attribute remains",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "edits": [
+        {
+          "find": "  const addedExpanded = !trigger.hasAttribute('aria-expanded')\n",
+          "replace": ""
+        },
+        {
+          "find": "      if (addedExpanded) trigger.removeAttribute('aria-expanded')\n",
+          "replace": ""
+        }
+      ],
+      "test": "node-destroy"
+    },
+    {
+      "id": "destroy-positioning-kept",
+      "criterion": "After destroy() no positioning write remains",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "      for (const property of ['left', 'top', '--available-height', '--anchor-width', '--transform-origin']) {\n        menu.style.removeProperty(property)\n      }\n",
+      "replace": "",
+      "test": "node-destroy"
+    },
+    {
+      "id": "destroy-data-side-kept",
+      "criterion": "After destroy() no added attribute remains",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "      menu.removeAttribute('data-side')\n      menu.removeAttribute('data-align')\n",
+      "replace": "",
+      "test": "node-destroy"
+    },
+    {
+      "id": "destroy-mark-kept",
+      "criterion": "After destroy() no mark remains, and re-enhancement works",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "      Reflect.deleteProperty(trigger, MARK)",
+      "replace": "",
+      "test": "node-destroy"
+    },
+    {
+      "id": "placement-flip-removed",
+      "criterion": "placement",
+      "file": "src/positioning/positioning.ts",
+      "find": "    if (side === 'bottom' && height > spaceBelow && spaceAbove > spaceBelow) placed = 'top'",
+      "replace": "    if (false) placed = 'top'",
+      "test": "node-placement-flip"
+    },
+    {
+      "id": "placement-flip-top-removed",
+      "criterion": "placement",
+      "file": "src/positioning/positioning.ts",
+      "find": "    if (side === 'top' && height > spaceAbove && spaceBelow > spaceAbove) placed = 'bottom'",
+      "replace": "    if (false) placed = 'bottom'",
+      "test": "node-placement-flip-top"
+    },
+    {
+      "id": "placement-shrink-removed",
+      "criterion": "placement",
+      "file": "src/positioning/positioning.ts",
+      "find": "    const shownHeight = Math.min(height, availableHeight)",
+      "replace": "    const shownHeight = height",
+      "test": "node-placement-shrink"
+    },
+    {
+      "id": "placement-align-end-broken",
+      "criterion": "placement",
+      "file": "src/positioning/positioning.ts",
+      "find": "        ? anchorRect.right - width",
+      "replace": "        ? anchorRect.left - width",
+      "test": "node-lib-13"
+    },
+    {
+      "id": "placement-align-center-broken",
+      "criterion": "placement",
+      "file": "src/positioning/positioning.ts",
+      "find": "        : anchorRect.left + (anchorRect.width - width) / 2",
+      "replace": "        : anchorRect.left + (anchorRect.width + width) / 2",
+      "test": "node-placement-center"
+    },
+    {
+      "id": "placement-shift-removed",
+      "criterion": "placement",
+      "file": "src/positioning/positioning.ts",
+      "find": "    if (left + width > window.innerWidth - PADDING) left = window.innerWidth - PADDING - width\n",
+      "replace": "",
+      "test": "node-placement-shift"
+    },
+    {
+      "id": "placement-anchor-width-prop",
+      "criterion": "placement",
+      "file": "src/positioning/positioning.ts",
+      "find": "    popup.style.setProperty('--anchor-width', `${anchorRect.width}px`)",
+      "replace": "    popup.style.setProperty('--anchor-width', `${anchorRect.height}px`)",
+      "test": "node-placement-default"
+    },
+    {
+      "id": "placement-available-height-prop",
+      "criterion": "placement",
+      "file": "src/positioning/positioning.ts",
+      "find": "    const availableHeight = Math.max(placed === 'bottom' ? spaceBelow : spaceAbove, 0)",
+      "replace": "    const availableHeight = Math.max(spaceBelow, 0)",
+      "test": "node-placement-flip"
+    },
+    {
+      "id": "placement-origin-prop",
+      "criterion": "placement",
+      "file": "src/positioning/positioning.ts",
+      "find": "      `${placed === 'bottom' ? 'top' : 'bottom'} ${align === 'start' ? 'left' : align === 'end' ? 'right' : 'center'}`,",
+      "replace": "      'top left',",
+      "test": "node-placement-flip"
+    },
+    {
+      "id": "placement-data-side",
+      "criterion": "placement",
+      "file": "src/positioning/positioning.ts",
+      "find": "    popup.dataset.side = placed\n",
+      "replace": "",
+      "test": "node-placement-default"
+    },
+    {
+      "id": "placement-data-align",
+      "criterion": "placement",
+      "file": "src/positioning/positioning.ts",
+      "find": "    popup.dataset.align = align\n",
+      "replace": "",
+      "test": "node-placement-default"
+    },
+    {
+      "id": "positioning-scroll-listener",
+      "criterion": "the menu repositions on scroll while it is open",
+      "file": "src/positioning/positioning.ts",
+      "find": "  document.addEventListener('scroll', apply, { capture: true, passive: true, signal: listeners.signal })\n",
+      "replace": "",
+      "test": "node-placement-scroll"
+    },
+    {
+      "id": "positioning-resize-listener",
+      "criterion": "the menu repositions on window resize while it is open",
+      "file": "src/positioning/positioning.ts",
+      "find": "  window.addEventListener('resize', apply, { signal: listeners.signal })\n",
+      "replace": "",
+      "test": "node-placement-resize"
+    },
+    {
+      "id": "positioning-no-cleanup",
+      "criterion": "the positioning listeners are removed on close and destroy",
+      "file": "src/positioning/positioning.ts",
+      "find": "    destroy() {\n      listeners.abort()\n    },",
+      "replace": "    destroy() {\n    },",
+      "test": "node-destroy"
+    },
+    {
+      "id": "import-touches-document",
+      "criterion": "Nothing runs on import",
+      "file": "src/positioning/positioning.ts",
+      "find": "const PADDING = 8\n",
+      "replace": "const PADDING = 8\nglobalThis.document?.addEventListener('x', () => {})\n",
+      "test": "import-no-handler"
+    },
+    {
+      "id": "import-sets-global",
+      "criterion": "Nothing runs on import",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "const MARK = Symbol.for('@throw-if-null/ui:dropdown-menu')\n",
+      "replace": "const MARK = Symbol.for('@throw-if-null/ui:dropdown-menu')\n;(globalThis as unknown as Record<string, unknown>).uiMenus = []\n",
+      "test": "import-no-global-change"
+    },
+    {
+      "id": "css-focus-pair-removed",
+      "criterion": "the highlight styles the focused item (D-13)",
+      "file": "src/dropdown-menu/dropdown-menu.css",
+      "find": ".ui-menu-item:focus,\n.ui-menu-item[data-highlighted] {\n  background-color: var(--ui-color-highlight);\n  color: var(--ui-color-highlight-text);\n}\n\n",
+      "replace": "",
+      "test": "keyboard-nav"
+    },
+    {
+      "id": "css-focus-selector-only-removed",
+      "criterion": "the highlight styles the focused item (D-13)",
+      "file": "src/dropdown-menu/dropdown-menu.css",
+      "find": ".ui-menu-item:focus,\n",
+      "replace": "",
+      "test": "keyboard-nav"
+    },
+    {
+      "id": "css-disabled-pair-removed",
+      "criterion": "the disabled item renders at half opacity",
+      "file": "src/dropdown-menu/dropdown-menu.css",
+      "find": ".ui-menu-item:disabled,\n",
+      "replace": "",
+      "test": "keyboard-nav"
+    },
+    {
+      "id": "css-disabled-opacity-removed",
+      "criterion": "the disabled item renders at half opacity",
+      "file": "src/dropdown-menu/dropdown-menu.css",
+      "find": "  opacity: 0.5;\n",
+      "replace": "",
+      "test": "keyboard-nav"
+    },
+    {
+      "id": "css-item-reset-removed",
+      "criterion": "the real button items carry no browser button style",
+      "file": "src/dropdown-menu/dropdown-menu.css",
+      "find": "button.ui-menu-item {\n  appearance: none;\n  border: none;\n  background-color: transparent;\n  color: inherit;\n  font: inherit;\n  text-align: start;\n}\n\n",
+      "replace": "",
+      "test": "keyboard-nav"
+    }
+  ]
+}

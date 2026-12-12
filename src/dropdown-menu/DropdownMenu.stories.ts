@@ -1,0 +1,240 @@
+import type { Meta, StoryObj } from '@storybook/html-vite'
+import { expect, fn, screen, userEvent, waitFor } from 'storybook/test'
+import { createDropdownMenu } from '../native.js'
+
+// The legacy story's menu as native markup: the DOM capture in
+// docs/migration/dom-baseline/components-dropdownmenu.html without what Base UI adds. The items are
+// real buttons; Archive is disabled, which the keyboard navigation skips.
+const menuMarkup = `
+  <button type="button" class="ui-button" data-variant="ghost" popovertarget="menu" aria-haspopup="menu">Sweden</button>
+  <div popover class="ui-chrome ui-menu" id="menu" role="menu" tabindex="-1" aria-label="Country">
+    <button type="button" class="ui-menu-item" role="menuitem" id="menu-add">Add country…</button>
+    <button type="button" class="ui-menu-item" role="menuitem" id="menu-copy">Copy</button>
+    <button type="button" class="ui-menu-item" role="menuitem" id="menu-cut">Cut</button>
+    <button type="button" class="ui-menu-item" role="menuitem" id="menu-archive" disabled>Archive</button>
+    <div class="ui-menu-separator" role="separator"></div>
+    <button type="button" class="ui-menu-item" role="menuitem" id="menu-paste">Paste</button>
+  </div>
+  <button type="button" class="ui-button" id="outside" style="margin-left: 16px">Outside</button>`
+
+// Renders the markup and creates the controller, as a consumer's script does. `open` shows the
+// popover in a microtask, once Storybook has put the root on the page.
+function renderMenu(open = false): HTMLElement {
+  const root = document.createElement('div')
+  root.innerHTML = menuMarkup
+  createDropdownMenu(root.querySelector<HTMLButtonElement>('button')!)
+  if (open) queueMicrotask(() => root.querySelector<HTMLDivElement>('#menu')?.showPopover())
+  return root
+}
+
+const meta = {
+  title: 'Components/DropdownMenu',
+} satisfies Meta
+
+export default meta
+type Story = StoryObj
+
+export const Open: Story = {
+  render: () => renderMenu(true),
+  play: async ({ step }) => {
+    await step('trigger-state: the open menu sits under its trigger with aria-expanded="true"', async () => {
+      const trigger = document.querySelector('button[popovertarget="menu"]')!
+      const menu = await screen.findByRole('menu', { name: 'Country' })
+      await waitFor(() => expect(menu).toBeVisible())
+      await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+      const box = trigger.getBoundingClientRect()
+      await expect(menu.getBoundingClientRect().top).toBeCloseTo(box.bottom + 6, 0)
+    })
+  },
+}
+
+export const ItemRunsAndCloses: Story = {
+  render: () => renderMenu(),
+  play: async ({ canvas, step }) => {
+    const trigger = canvas.getByRole('button', { name: 'Sweden' })
+
+    await step('action-once-and-close: a click on the trigger opens the menu', async () => {
+      await userEvent.click(trigger)
+      await waitFor(() => expect(screen.getByRole('menu', { name: 'Country' })).toBeVisible())
+    })
+
+    // The activation event is the item's native click, which the consumer listens for (D-01: the
+    // platform has the event, the controller dispatches no duplicate). The listener goes on once
+    // the menu is open, as the legacy story's findByRole does.
+    const onAdd = fn()
+    screen.getByRole('menuitem', { name: 'Add country…' }).addEventListener('click', onAdd)
+
+    await step('action-once-and-close: activating "Add country…" emits one click and closes the menu', async () => {
+      await userEvent.click(screen.getByRole('menuitem', { name: 'Add country…' }))
+      await expect(onAdd).toHaveBeenCalledOnce()
+      await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument())
+      await expect(trigger).toHaveFocus()
+    })
+  },
+}
+
+export const KeyboardOpens: Story = {
+  render: () => renderMenu(),
+  play: async ({ canvas, step }) => {
+    const trigger = canvas.getByRole('button', { name: 'Sweden' })
+    const menu = () => screen.queryByRole('menu', { name: 'Country' })
+
+    await step('keyboard-open: Enter opens the menu with focus on the first item', async () => {
+      trigger.focus()
+      await userEvent.keyboard('{Enter}')
+      await waitFor(() => expect(screen.getByRole('menu', { name: 'Country' })).toBeVisible())
+      await expect(screen.getByRole('menuitem', { name: 'Add country…' })).toHaveFocus()
+    })
+
+    await step('keyboard-open: Escape closes it, Space opens it again on the first item', async () => {
+      await userEvent.keyboard('{Escape}')
+      await waitFor(() => expect(menu()).not.toBeInTheDocument())
+      trigger.focus()
+      await userEvent.keyboard(' ')
+      await waitFor(() => expect(screen.getByRole('menu', { name: 'Country' })).toBeVisible())
+      await expect(screen.getByRole('menuitem', { name: 'Add country…' })).toHaveFocus()
+    })
+
+    await step('keyboard-open: ArrowDown opens it on the first item, ArrowUp on the last', async () => {
+      await userEvent.keyboard('{Escape}')
+      await waitFor(() => expect(menu()).not.toBeInTheDocument())
+      trigger.focus()
+      await userEvent.keyboard('{ArrowDown}')
+      await waitFor(() => expect(screen.getByRole('menu', { name: 'Country' })).toBeVisible())
+      await expect(screen.getByRole('menuitem', { name: 'Add country…' })).toHaveFocus()
+      await userEvent.keyboard('{Escape}')
+      await waitFor(() => expect(menu()).not.toBeInTheDocument())
+      trigger.focus()
+      await userEvent.keyboard('{ArrowUp}')
+      await waitFor(() => expect(screen.getByRole('menu', { name: 'Country' })).toBeVisible())
+      await expect(screen.getByRole('menuitem', { name: 'Paste' })).toHaveFocus()
+    })
+  },
+}
+
+export const KeyboardNavigates: Story = {
+  render: () => renderMenu(),
+  play: async ({ canvas, step }) => {
+    const trigger = canvas.getByRole('button', { name: 'Sweden' })
+
+    await step('keyboard-navigate: ArrowDown moves and skips the disabled item', async () => {
+      trigger.focus()
+      await userEvent.keyboard('{ArrowDown}')
+      await expect(await screen.findByRole('menuitem', { name: 'Add country…' })).toHaveFocus()
+      await userEvent.keyboard('{ArrowDown}')
+      await expect(screen.getByRole('menuitem', { name: 'Copy' })).toHaveFocus()
+      await userEvent.keyboard('{ArrowDown}')
+      await expect(screen.getByRole('menuitem', { name: 'Cut' })).toHaveFocus()
+      // Archive is disabled and skipped.
+      await userEvent.keyboard('{ArrowDown}')
+      await expect(screen.getByRole('menuitem', { name: 'Paste' })).toHaveFocus()
+    })
+
+    await step('keyboard-navigate: ArrowDown wraps to the first item', async () => {
+      await userEvent.keyboard('{ArrowDown}')
+      await expect(screen.getByRole('menuitem', { name: 'Add country…' })).toHaveFocus()
+    })
+
+    await step('keyboard-navigate: ArrowUp wraps to the last item', async () => {
+      await userEvent.keyboard('{ArrowUp}')
+      await expect(screen.getByRole('menuitem', { name: 'Paste' })).toHaveFocus()
+    })
+
+    await step('keyboard-navigate: Home jumps to the first item, End to the last', async () => {
+      await userEvent.keyboard('{Home}')
+      await expect(screen.getByRole('menuitem', { name: 'Add country…' })).toHaveFocus()
+      await userEvent.keyboard('{End}')
+      await expect(screen.getByRole('menuitem', { name: 'Paste' })).toHaveFocus()
+    })
+
+    await step('keyboard-navigate: a letter moves to the next item whose text starts with it', async () => {
+      await userEvent.keyboard('c')
+      await expect(screen.getByRole('menuitem', { name: 'Copy' })).toHaveFocus()
+      await userEvent.keyboard('c')
+      await expect(screen.getByRole('menuitem', { name: 'Cut' })).toHaveFocus()
+      await userEvent.keyboard('c')
+      await expect(screen.getByRole('menuitem', { name: 'Copy' })).toHaveFocus()
+      await userEvent.keyboard('z')
+      await expect(screen.getByRole('menuitem', { name: 'Copy' })).toHaveFocus()
+    })
+
+    await step('keyboard-navigate: hovering an enabled item focuses it, a disabled one keeps the focus', async () => {
+      await userEvent.hover(screen.getByRole('menuitem', { name: 'Paste' }))
+      await expect(screen.getByRole('menuitem', { name: 'Paste' })).toHaveFocus()
+      await userEvent.hover(screen.getByRole('menuitem', { name: 'Archive' }))
+      await expect(screen.getByRole('menuitem', { name: 'Paste' })).toHaveFocus()
+    })
+
+    // The highlight of D-13 is the `:focus` style; the probe reads the token off a styled element,
+    // as the computed background serializes its colors.
+    await step('keyboard-navigate: the focused item carries the highlight, the others the transparent surface', async () => {
+      const probe = document.createElement('span')
+      probe.style.display = 'none'
+      probe.style.backgroundColor = 'var(--ui-color-highlight)'
+      document.body.append(probe)
+      const highlight = getComputedStyle(probe).backgroundColor
+      probe.remove()
+      await expect(getComputedStyle(screen.getByRole('menuitem', { name: 'Paste' })).backgroundColor).toBe(highlight)
+      await expect(getComputedStyle(screen.getByRole('menuitem', { name: 'Copy' })).backgroundColor).toBe('rgba(0, 0, 0, 0)')
+      // The disabled item is a real disabled button: half opacity, no border.
+      await expect(getComputedStyle(screen.getByRole('menuitem', { name: 'Archive' })).opacity).toBe('0.5')
+      await expect(getComputedStyle(screen.getByRole('menuitem', { name: 'Archive' })).borderWidth).toBe('0px')
+    })
+  },
+}
+
+export const DismissReturnsFocus: Story = {
+  render: () => renderMenu(),
+  play: async ({ canvas, step }) => {
+    const trigger = canvas.getByRole('button', { name: 'Sweden' })
+    // The Escape close is a close request the browser performs; the page sees the keydown after the
+    // dispatch and reads whether the controller cancelled it.
+    let escapeCancelled: boolean | null = null
+    const recordEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') escapeCancelled = event.defaultPrevented
+    }
+    document.addEventListener('keydown', recordEscape)
+
+    await step('dismiss-returns-focus: Escape closes the menu, cancels the keydown, and returns focus', async () => {
+      await userEvent.click(trigger)
+      await waitFor(() => expect(screen.getByRole('menu', { name: 'Country' })).toBeVisible())
+      await userEvent.keyboard('{Escape}')
+      await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument())
+      await expect(trigger).toHaveFocus()
+      expect(escapeCancelled).toBe(true)
+      document.removeEventListener('keydown', recordEscape)
+    })
+
+    await step('dismiss-returns-focus: an outside click closes the menu and returns focus', async () => {
+      await userEvent.click(trigger)
+      await waitFor(() => expect(screen.getByRole('menu', { name: 'Country' })).toBeVisible())
+      await userEvent.click(canvas.getByRole('button', { name: 'Outside' }))
+      await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument())
+      await expect(trigger).toHaveFocus()
+    })
+  },
+}
+
+export const TriggerState: Story = {
+  render: () => renderMenu(),
+  play: async ({ canvas, step }) => {
+    const trigger = canvas.getByRole('button', { name: 'Sweden' })
+
+    await step('trigger-state: closed, the trigger has aria-haspopup="menu" and aria-expanded="false"', async () => {
+      await expect(trigger).toHaveAttribute('aria-haspopup', 'menu')
+      await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    })
+
+    await step('trigger-state: open, aria-expanded="true"', async () => {
+      await userEvent.click(trigger)
+      await waitFor(() => expect(screen.getByRole('menu', { name: 'Country' })).toBeVisible())
+      await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    })
+
+    await step('trigger-state: closed again, aria-expanded="false"', async () => {
+      await userEvent.click(trigger)
+      await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument())
+      await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    })
+  },
+}
