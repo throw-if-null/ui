@@ -61,3 +61,69 @@
   padding: var(--ui-space-3) var(--ui-space-4);
   border-top: var(--ui-border-width) solid var(--ui-color-border);
 }
+
+/* The native <dialog>. The browser's stylesheet centers a modal dialog with `inset` and
+   `margin: auto`, sizes it to its content and limits its size, which the side anchoring and
+   the full height replace. `display: flex` in the first rule would show a closed dialog, so a
+   closed one is hidden again; the closed translate is the target of the slide-out. */
+dialog.ui-sheet {
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+}
+
+/* The browser's stylesheet sets both inline insets, so the side without the anchor goes back
+   to `auto`. */
+dialog.ui-sheet[data-side="right"] {
+  left: auto;
+}
+
+dialog.ui-sheet[data-side="left"] {
+  right: auto;
+}
+
+dialog.ui-sheet[data-side="right"]:not([open]) {
+  display: none;
+  translate: 100% 0;
+}
+
+dialog.ui-sheet[data-side="left"]:not([open]) {
+  display: none;
+  translate: -100% 0;
+}
+
+@starting-style {
+  dialog.ui-sheet[data-side="right"][open] {
+    translate: 100% 0;
+  }
+
+  dialog.ui-sheet[data-side="left"][open] {
+    translate: -100% 0;
+  }
+}
+
+/* A closing sheet stays displayed and in the top layer until its exit transition ends. A browser
+   without `overlay` removes it from the top layer at once, so there it closes without the
+   transition (D-05). */
+@supports (overlay: auto) {
+  dialog.ui-sheet {
+    transition:
+      translate calc(2 * var(--ui-duration)) ease-out,
+      opacity calc(2 * var(--ui-duration)),
+      display var(--ui-duration) allow-discrete,
+      overlay var(--ui-duration) allow-discrete;
+  }
+}
+
+/* The page behind an open modal sheet does not scroll. */
+:root:has(dialog.ui-sheet:modal) {
+  overflow: hidden;
+}
+
+/* Reduced motion turns the slide-in off; the backdrop's fade stays (window-chrome.css). */
+@media (prefers-reduced-motion: reduce) {
+  dialog.ui-sheet {
+    transition: none;
+  }
+}
