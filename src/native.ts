@@ -7,6 +7,9 @@ export type { DialogHandle, DialogOptions } from './dialog/dialog.js'
 export { createDropdownMenu } from './dropdown-menu/dropdown-menu.js'
 export type { DropdownMenuHandle, DropdownMenuOptions, DropdownMenuPlacement } from './dropdown-menu/dropdown-menu.js'
 
+export { createSelect } from './select/select.js'
+export type { SelectChangeDetail, SelectHandle, SelectOptions, SelectPlacement } from './select/select.js'
+
 export { retroPalettes } from './themes/retro.js'
 export type { ColorMode, RetroPalette } from './themes/retro.js'
 

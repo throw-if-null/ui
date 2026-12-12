@@ -1,0 +1,385 @@
+import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'
+import { UiError } from '../ui-error/ui-error.js'
+import { positionPopup } from '../positioning/positioning.js'
+import type { PopupPlacement, PopupPosition } from '../positioning/positioning.js'
+
+/** The `placement` option of `createSelect`, from the positioning crosscut's placements. */
+export type SelectPlacement = PopupPlacement
+
+export interface SelectOptions {
+  /**
+   * Where the listbox opens against the trigger: one of the six vertical placements of the
+   * positioning crosscut ([DECISIONS.md](../../docs/decisions/D-28-popup-positioning-local-module.md)
+   * D-28). Default `'bottom-start'`, which is the legacy `side="bottom"` `align="start"`.
+   */
+  placement?: SelectPlacement
+  /** Distance between the trigger and the listbox, in px, `0` or more. Default `6`. */
+  sideOffset?: number
+}
+
+/** The `detail` of the `ui:select-change` event (D-24). */
+export interface SelectChangeDetail {
+  /** The `data-value` of the selected option after the change. */
+  readonly value: string
+}
+
+declare global {
+  interface GlobalEventHandlersEventMap {
+    'ui:select-change': CustomEvent<SelectChangeDetail>
+  }
+}
+
+/** Controls one select. `createSelect` returns it. */
+export interface SelectHandle {
+  /**
+   * The `data-value` of the selected option, or `null` while no option is selected (the
+   * placeholder state).
+   */
+  readonly value: string | null
+  /**
+   * Removes the listeners, the mark, the `aria-expanded` the controller added, the roving
+   * `tabindex` it wrote on the options, and the positioning's listeners and writes on the popup.
+   * `aria-selected` and the value span's label keep their values. A second call does nothing.
+   */
+  destroy(): void
+}
+
+const PLACEMENTS = ['bottom', 'bottom-start', 'bottom-end', 'top', 'top-start', 'top-end'] as const
+
+/**
+ * Makes a `<button role="combobox" aria-haspopup="listbox">` whose `popovertarget` names a
+ * `<div popover class="ui-select-popup">` open and control that select's listbox. The popup is a
+ * popover: the browser carries it in the top layer and dismisses it on an outside press and on a
+ * close request. The controller adds what the browsers do not: the trigger's `aria-expanded`, the
+ * roving `tabindex` of the options (D-13), positioning while the listbox is open, the APG
+ * select-only keyboard behavior, the label of the selected option in the trigger's
+ * `.ui-select-value`, and the selection itself.
+ *
+ * The trigger's `aria-haspopup="listbox"`, the popup's `popovertarget` link, and every part inside
+ * the popup are consumer markup: the popup is a `<div popover class="ui-chrome ui-select-popup"
+ * tabindex="-1">` holding a `<div class="ui-select-list" role="listbox">` whose options are
+ * `<div class="ui-select-item" role="option" aria-selected data-value>`. An option's value is its
+ * non-empty `data-value`; its label is its text, which is also its accessible name. An optional
+ * `<span class="ui-select-indicator">` inside an option shows only while the option is selected.
+ * An option that must not be chosen carries `aria-disabled="true"`. The trigger may hold a
+ * `<span class="ui-select-value">`: the controller keeps its text at the selected option's label,
+ * which is how the trigger shows the label and not the raw value; a trigger whose content shows
+ * the value itself, such as a color swatch, carries no value span and no chevron.
+ *
+ * The controller owns the trigger's `aria-expanded`, the options' roving `tabindex` — the selected
+ * option is the one tab stop — and, through the positioning crosscut, `left`, `top`,
+ * `--available-height`, `--anchor-width`, `--transform-origin`, `data-side` and `data-align` on
+ * the popup. The initial value comes from the markup: the option whose `aria-selected="true"` is
+ * selected, and the trigger shows its label. The placeholder state is the absence of a selected
+ * option, which the stylesheet matches with `:has()` over `aria-selected` (D-13); opening then
+ * puts the focus on the popup, as the legacy markup does, and `value` is `null`.
+ *
+ * Each selection that changes the value writes `aria-selected`, moves the tab stop, writes the
+ * label into the value span, closes the listbox and dispatches
+ * `ui:select-change` on the trigger — the component root — with the value in `detail`, after the
+ * state is applied (D-24). The event bubbles, is not cancelable and is not composed. Selecting the
+ * selected option applies no new state and dispatches nothing. The controller dispatches no
+ * further `ui:` event: the platform has an event for every other transition (`click` on the
+ * trigger and on an option, `toggle` on the popup).
+ *
+ * Keys on the trigger: Enter, Space and a click open through the button's native activation, with
+ * focus on the selected option or on the popup; the controller handles ArrowDown and ArrowUp, with
+ * or without Alt, which open the same way. Keys in the popup: ArrowDown and ArrowUp wrap, Home and
+ * End jump, a typed letter moves to the next option whose text starts with it, hovering an option
+ * focuses it, Enter and Space select the focused option, Escape closes the listbox without
+ * changing the value and cancels the `keydown`, and Tab closes the listbox and lets focus move on.
+ * When a popup closes while the focus is inside it, the browser returns the focus to the trigger;
+ * the controller adds no focus return. `aria-disabled="true"` options take the highlight like the
+ * others, as the legacy markup does, but Enter, Space and a click select nothing on them.
+ *
+ * Raises a `UiError` before it changes anything:
+ *
+ * - `invalid-markup` `select/not-a-button`: `trigger` is not a `<button>`.
+ * - `invalid-argument` `select/invalid-option`: `options` is not an object, `placement` is not one
+ *   of the six placements, or `sideOffset` is not a number of px `0` or more.
+ * - `invalid-state` `select/already-enhanced`: the trigger already has a select controller.
+ * - `invalid-markup` `select/not-a-trigger`: `aria-haspopup` is missing or is not `listbox`.
+ * - `invalid-markup` `select/no-listbox`: the trigger has no `popovertarget`, its target is
+ *   missing, or the target has no `popover` attribute or holds no `role="listbox"`.
+ * - `invalid-markup` `select/without-option`: the listbox holds no `role="option"`.
+ * - `invalid-markup` `select/invalid-value`: an option has no non-empty `data-value`.
+ * - `invalid-markup` `select/duplicate-value`: two options share a `data-value`.
+ * - `invalid-markup` `select/invalid-selected`: an option's `aria-selected` is missing or is
+ *   neither `true` nor `false`, or more than one option has `aria-selected="true"`.
+ *
+ * After `destroy()`, `value` raises `invalid-state` `select/destroyed`.
+ */
+export function createSelect(trigger: HTMLButtonElement, options: SelectOptions = {}): SelectHandle {
+  // The type tag rather than instanceof, so that a trigger from another window passes too.
+  if (Object.prototype.toString.call(trigger) !== '[object HTMLButtonElement]') {
+    throw new UiError('invalid-markup', 'select/not-a-button', 'createSelect needs a <button> element as the trigger.')
+  }
+  if (typeof options !== 'object' || options === null) {
+    throw new UiError('invalid-argument', 'select/invalid-option', 'The options of createSelect must be an object.')
+  }
+  const { placement = 'bottom-start', sideOffset = 6 } = options
+  if (!PLACEMENTS.includes(placement)) {
+    throw new UiError('invalid-argument', 'select/invalid-option', `placement is ${JSON.stringify(placement)}; use one of ${PLACEMENTS.join(', ')}.`)
+  }
+  if (typeof sideOffset !== 'number' || !Number.isFinite(sideOffset) || sideOffset < 0) {
+    throw new UiError('invalid-argument', 'select/invalid-option', 'sideOffset must be a number of px, 0 or more.')
+  }
+  if (trigger.getAttribute('aria-haspopup') !== 'listbox') {
+    throw new UiError('invalid-markup', 'select/not-a-trigger', 'A select trigger needs aria-haspopup="listbox".')
+  }
+  const popupId = trigger.getAttribute('popovertarget')
+  const rootNode = trigger.getRootNode()
+  // A document and a shadow root have getElementById; a tree that is not in the page yet, such as
+  // a template the consumer fills before inserting, has only querySelector.
+  const popup: HTMLElement | null = popupId
+    ? ('getElementById' in rootNode
+        ? (rootNode as Document | ShadowRoot).getElementById(popupId)
+        : (rootNode as ParentNode).querySelector(`#${CSS.escape(popupId)}`)) as HTMLElement | null
+    : null
+  if (popup === null || !popup.hasAttribute('popover')) {
+    throw new UiError('invalid-markup', 'select/no-listbox', `No <div popover> with id "${popupId ?? ''}" sits where the trigger's popovertarget points.`)
+  }
+  const list = popup.querySelector('[role="listbox"]')
+  if (list === null) {
+    throw new UiError('invalid-markup', 'select/no-listbox', `The popup "${popupId}" holds no role="listbox".`)
+  }
+  const options_ = [...list.querySelectorAll<HTMLElement>('[role="option"]')]
+  if (options_.length === 0) {
+    throw new UiError('invalid-markup', 'select/without-option', 'The listbox of a select needs at least one [role="option"].')
+  }
+  const values = new Set<string>()
+  for (const option of options_) {
+    if (!option.getAttribute('data-value')) {
+      throw new UiError('invalid-markup', 'select/invalid-value', 'An option of a select needs a non-empty data-value attribute.')
+    }
+    if (values.has(option.getAttribute('data-value') ?? '')) {
+      throw new UiError('invalid-markup', 'select/duplicate-value', `Two options share the data-value "${option.getAttribute('data-value')}".`)
+    }
+    values.add(option.getAttribute('data-value') ?? '')
+    const selected = option.getAttribute('aria-selected')
+    if (selected !== 'true' && selected !== 'false') {
+      throw new UiError('invalid-markup', 'select/invalid-selected', 'An option of a select needs aria-selected="true" or aria-selected="false".')
+    }
+  }
+  const selectedOptions = options_.filter(option => option.getAttribute('aria-selected') === 'true')
+  if (selectedOptions.length > 1) {
+    throw new UiError('invalid-markup', 'select/invalid-selected', 'Only one option of a select may have aria-selected="true".')
+  }
+
+  // The listeners a controller holds only while its listbox is open (D-08).
+  let openListeners: AbortController | null = null
+  let positioning: PopupPosition | null = null
+  // A press on the trigger closes an open listbox, and the click that follows the press must not
+  // reopen it.
+  let swallowClick = false
+  const addedExpanded = !trigger.hasAttribute('aria-expanded')
+
+  const isOpen = () => popup.matches(':popover-open')
+  const isDisabled = (option: HTMLElement) => option.getAttribute('aria-disabled') === 'true'
+  const selectedOption = () => options_.find(option => option.getAttribute('aria-selected') === 'true') ?? null
+  // An option's label is its text, which is also its accessible name.
+  const labelOf = (option: HTMLElement) => (option.textContent ?? '').trim()
+
+  const listenWhileOpen = () => {
+    const scope = new AbortController()
+    // An outside press closes the listbox through this listener rather than the browser's light
+    // dismissal alone: the controller closes first, and cancelling the press keeps its focus and
+    // selection from moving off the trigger, which the legacy select returns to. The press's click
+    // still reaches the element outside. A press on the trigger closes it and swallows the click
+    // that follows, so that the trigger toggles instead of reopening.
+    document.addEventListener('pointerdown', event => {
+      if (!isOpen()) return
+      const target = event.target
+      if (!(target instanceof Node) || popup.contains(target)) return
+      const fromTrigger = trigger.contains(target)
+      if (fromTrigger) swallowClick = true
+      event.preventDefault()
+      close()
+    }, { capture: true, signal: scope.signal })
+    // Hovering an option focuses it, so that the highlight the CSS styles with `:focus` follows
+    // the pointer as it does in the legacy select.
+    popup.addEventListener('mouseover', event => {
+      const option = event.target instanceof Element ? event.target.closest<HTMLElement>('[role="option"]') : null
+      if (option !== null) option.focus()
+    }, { signal: scope.signal })
+    return scope
+  }
+
+  const open = () => {
+    if (isOpen()) return
+    popup.showPopover()
+    trigger.setAttribute('aria-expanded', 'true')
+    positioning ??= positionPopup(trigger, popup, { placement, sideOffset })
+    openListeners ??= listenWhileOpen()
+    // Opening puts the focus on the selected option, or on the popup when nothing is selected, as
+    // the legacy markup does.
+    const option = selectedOption()
+    if (option) option.focus()
+    else popup.focus()
+  }
+
+  // The close writes the trigger state and stops the open-popup listeners. It returns no focus:
+  // the browser's hide-popover algorithm returns the focus to the element that had it before the
+  // popup opened, which is the trigger, in every browser at the support floor (D-08: the native
+  // mechanism comes first).
+  const close = () => {
+    if (!isOpen()) return
+    trigger.setAttribute('aria-expanded', 'false')
+    openListeners?.abort()
+    openListeners = null
+    positioning?.destroy()
+    positioning = null
+    popup.hidePopover()
+  }
+
+  const lifecycle = createControllerLifecycle(trigger, 'select', () => {
+    close()
+    if (addedExpanded) trigger.removeAttribute('aria-expanded')
+    for (const option of options_) option.removeAttribute('tabindex')
+    // The positioning writes stay while the listbox is open or leaving; destroy() is the last
+    // moment they may go.
+    for (const property of ['left', 'top', '--available-height', '--anchor-width', '--transform-origin']) {
+      popup.style.removeProperty(property)
+    }
+    popup.removeAttribute('data-side')
+    popup.removeAttribute('data-align')
+    // removeProperty leaves an empty style attribute, which the browser serializes as style="".
+    if (popup.getAttribute('style') === '') popup.removeAttribute('style')
+  })
+
+  const valueOf = () => selectedOption()?.getAttribute('data-value') ?? null
+
+  // Selecting an option applies the value: the markup state first, then the trigger's label, then
+  // the close, then the event on the component root (D-01, D-24). A disabled option receives no
+  // selection.
+  const choose = (option: HTMLElement) => {
+    if (isDisabled(option)) return
+    const nextValue = option.getAttribute('data-value') ?? ''
+    const changed = nextValue !== valueOf()
+    for (const other of options_) other.setAttribute('aria-selected', other === option ? 'true' : 'false')
+    for (const other of options_) other.setAttribute('tabindex', other === option ? '0' : '-1')
+    const valueSpan = trigger.querySelector<HTMLElement>('.ui-select-value')
+    if (valueSpan) valueSpan.textContent = labelOf(option)
+    close()
+    if (changed) {
+      trigger.dispatchEvent(new CustomEvent<SelectChangeDetail>('ui:select-change', { bubbles: true, detail: { value: nextValue } }))
+    }
+  }
+
+  trigger.addEventListener('click', event => {
+    event.preventDefault()
+    if (swallowClick) {
+      swallowClick = false
+      return
+    }
+    if (isOpen()) close()
+    else open()
+  }, { signal: lifecycle.signal })
+
+  // The trigger's arrow keys are script-handled, so that they work the same for trusted and emulated
+  // input. Enter and Space need no handler: the button's native activation fires its click, which
+  // opens the listbox, in every browser at the support floor.
+  trigger.addEventListener('keydown', (event: KeyboardEvent) => {
+    if (isOpen() || event.ctrlKey || event.metaKey) return
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      open()
+    }
+  }, { signal: lifecycle.signal })
+
+  popup.addEventListener('click', event => {
+    const option = event.target instanceof Element ? event.target.closest<HTMLElement>('[role="option"]') : null
+    if (option !== null) choose(option)
+  }, { signal: lifecycle.signal })
+
+  popup.addEventListener('keydown', (event: KeyboardEvent) => {
+    if (event.ctrlKey || event.metaKey) return
+    const key = event.key
+    if (key === 'Escape') {
+      // The Escape close is the browser's close request; cancelling the keydown keeps the rest of
+      // the page from reacting to it, and the value stays as it was.
+      event.preventDefault()
+      close()
+      return
+    }
+    if (key === 'Tab') {
+      close()
+      return
+    }
+    if (key === 'Enter' || key === ' ') {
+      const option = document.activeElement instanceof Element
+        ? document.activeElement.closest<HTMLElement>('[role="option"]')
+        : null
+      if (option !== null) {
+        event.preventDefault()
+        choose(option)
+      }
+      return
+    }
+    if (event.altKey) return
+    if (options_.length === 0) return
+    const current = document.activeElement instanceof Element ? options_.indexOf(document.activeElement as HTMLElement) : -1
+    let next: HTMLElement | null = null
+    if (key === 'ArrowDown') {
+      next = options_[(current + 1) % options_.length]
+    } else if (key === 'ArrowUp') {
+      next = options_[current <= 0 ? options_.length - 1 : current - 1]
+    } else if (key === 'Home') {
+      next = options_[0]
+    } else if (key === 'End') {
+      next = options_[options_.length - 1]
+    } else if (key.length === 1 && key !== ' ') {
+      const letter = key.toLowerCase()
+      for (let step = 1; step <= options_.length; step += 1) {
+        const candidate = options_[(current + step) % options_.length]
+        if (labelOf(candidate).toLowerCase().startsWith(letter)) {
+          next = candidate
+          break
+        }
+      }
+    }
+    if (next !== null) {
+      event.preventDefault()
+      next.focus()
+    }
+  }, { signal: lifecycle.signal })
+
+  // Everything runs through this listener, whoever opens or closes the listbox: the controller's
+  // own paths close synchronously before it, and it repeats their work idempotently. It is the
+  // only path of a close the controller does not initiate, such as a consumer's hidePopover.
+  popup.addEventListener('toggle', (event: Event) => {
+    if ((event as ToggleEvent).newState === 'open') {
+      trigger.setAttribute('aria-expanded', 'true')
+      positioning ??= positionPopup(trigger, popup, { placement, sideOffset })
+      // The popup's min-width reads --anchor-width, which the positioning writes last, so its
+      // first write measures the popup before the min-width applies. A second write measures the
+      // grown popup, which is what keeps an end-aligned listbox at the trigger's end.
+      positioning.update()
+      openListeners ??= listenWhileOpen()
+    } else {
+      trigger.setAttribute('aria-expanded', 'false')
+      openListeners?.abort()
+      openListeners = null
+      positioning?.destroy()
+      positioning = null
+    }
+  }, { signal: lifecycle.signal })
+
+  // The roving tab stop of the options: the selected option is it, and while nothing is selected
+  // every option stays script-focusable only, as the legacy markup renders it.
+  for (const option of options_) {
+    option.setAttribute('tabindex', option === selectedOptions[0] ? '0' : '-1')
+  }
+  const valueSpan = trigger.querySelector<HTMLElement>('.ui-select-value')
+  const initial = selectedOptions[0]
+  if (valueSpan && initial) valueSpan.textContent = labelOf(initial)
+  trigger.setAttribute('aria-expanded', 'false')
+
+  return {
+    get value() {
+      lifecycle.assertLive()
+      return valueOf()
+    },
+    destroy: lifecycle.destroy,
+  }
+}
