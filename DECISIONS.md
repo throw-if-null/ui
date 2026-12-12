@@ -48,4 +48,5 @@ D-01 to D-10 decide the native migration planned in
 | D-28 | [Popup positioning: a local module for the menu, select and tooltip](docs/decisions/D-28-popup-positioning-local-module.md) | 2026-12-09 |  |
 | D-29 | [Mutation lists cover the consumer fixtures](docs/decisions/D-29-mutation-lists-cover-the-consumer-fixtures.md) | 2026-12-10 |  |
 | D-30 | [The controller lifecycle crosscut](docs/decisions/D-30-the-controller-lifecycle-crosscut.md) | 2026-12-10 |  |
-| D-31 | [Controller graph budgets by kind](docs/decisions/D-31-controller-graph-budgets-by-kind.md) | 2026-12-12 |  |
+| D-31 | [Controller graph budgets by kind](docs/decisions/D-31-controller-graph-budgets-by-kind.md) | 2026-12-12 | D-32 |
+| D-32 | [Popup budget at 4 KB, combined ceiling at 16 KB, peer-referenced](docs/decisions/D-32-popup-budget-at-4-kb-combined-ceiling-at-16-kb-peer-referenced.md) | 2026-12-12 |  |
