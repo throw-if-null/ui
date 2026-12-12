@@ -15,17 +15,17 @@
     measured size against these tiers in its description. A controller without its row is a gap
     in the PR, not a follow-up.
   - **The final sizes are known, not discovered**: the combined common-interactive set — every
-    module counted once — stays under D-10's provisional **10 KB gzip** ceiling, and the release
-    candidate (UI-054) records the measured set. At cutover the payload is a table of recorded
-    numbers, not a surprise.
+    module counted once — stays under D-10's provisional **10 KB gzip** ceiling (measured 8.0 KB
+    on main with all five controllers, 2026-12-12), and the release candidate (UI-054) records the
+    measured set. At cutover the payload is a table of recorded numbers, not a surprise.
 - **Reason**: Three controllers crossed D-26's ≤ 1.5 KB per-controller budget in one wave —
   ToggleGroup at 1.8, Toast at 2.36, DropdownMenu at 2.8 — each flagged per the recorded revisit
   conditions (D-26's, and D-28's for the menu) rather than trimmed to fit. The crossings share one
   cause: the budget priced the slice's simple controllers, not the composite and popup kinds the
   M3 migration adds, whose graphs legitimately carry multi-element state, DOM construction,
   validation with several error codes, and the shared positioning module. The combined set — the
-  number that reaches a consumer — measured 4.4 KB gzip of the provisional 10 KB ceiling, so the
-  ceiling that matters still holds. Rejected: trimming criteria-mandated behavior to force the
+  number that reaches a consumer — measures 8.0 KB gzip of the provisional 10 KB ceiling on main
+  with all five controllers, so the ceiling that matters still holds. Rejected: trimming criteria-mandated behavior to force the
   old number (a parity regression for a budget's sake), and per-controller one-off budgets (three
   kinds cover every controller the plan names; a controller a tier cannot fit is a revisit, not a
   new budget).
