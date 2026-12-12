@@ -26,6 +26,10 @@ export default defineConfig({
             instances: [{ browser: 'chromium' }],
             viewport: { width: 800, height: 600 },
             screenshotFailures: false,
+            // The comparison tolerates a few mismatched pixels (D-33): the CI runners'
+            // antialiasing of curved edges differs by a handful of pixels between runs of the
+            // same state (measured: 12 of 480 000), and a real rendering change moves far more.
+            expect: { toMatchScreenshot: { comparatorOptions: { allowedMismatchedPixels: 64 } } },
           },
           provide: { nativeVisualEnabled: ci || process.env.UI_VISUAL === '1' },
         },

@@ -50,3 +50,4 @@ D-01 to D-10 decide the native migration planned in
 | D-30 | [The controller lifecycle crosscut](docs/decisions/D-30-the-controller-lifecycle-crosscut.md) | 2026-12-10 |  |
 | D-31 | [Controller graph budgets by kind](docs/decisions/D-31-controller-graph-budgets-by-kind.md) | 2026-12-12 | D-32 |
 | D-32 | [Popup budget at 4 KB, combined ceiling at 16 KB, peer-referenced](docs/decisions/D-32-popup-budget-at-4-kb-combined-ceiling-at-16-kb-peer-referenced.md) | 2026-12-12 |  |
+| D-33 | [Visual comparison tolerates antialiasing jitter, capped at 64 pixels](docs/decisions/D-33-visual-comparison-tolerates-antialiasing-jitter.md) | 2026-12-12 |  |
