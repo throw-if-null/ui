@@ -1,0 +1,94 @@
+import type { Meta, StoryObj } from '@storybook/html-vite'
+import { expect, fn, screen, userEvent, waitFor } from 'storybook/test'
+import { createSelect } from '../native.js'
+
+// The legacy story's select as native markup: the DOM capture in
+// docs/migration/dom-baseline/components-select.html without what Base UI adds. The value span
+// holds the raw value here, so that the play shows the controller writing the label.
+const chevron = '<span class="ui-select-icon" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6l4 4 4-4"/></svg></span>'
+const indicator = '<span class="ui-select-indicator" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3.5 8.5l3 3 6-7"/></svg></span>'
+
+const option = (value: string, text: string, selected = false) =>
+  `<div class="ui-select-item" role="option" aria-selected="${selected}" data-value="${value}" tabindex="-1" id="option-${value}">${indicator}<div class="ui-select-item-text">${text}</div></div>`
+
+const countryMarkup = `
+  <div class="ui-select-root">
+    <label class="ui-label" id="country-label">Default country</label>
+    <button type="button" class="ui-select-trigger" role="combobox" aria-haspopup="listbox" aria-controls="country-list" aria-labelledby="country-label" popovertarget="country-popup" id="country-trigger">
+      <span class="ui-select-value">SE</span>
+      ${chevron}
+    </button>
+    <div popover class="ui-chrome ui-select-popup" id="country-popup" role="presentation" tabindex="-1">
+      <div class="ui-select-list" role="listbox" id="country-list" aria-labelledby="country-label">${option('last', 'Last used')}<div class="ui-select-separator" role="presentation"></div>${option('SE', 'Sweden', true)}${option('GB', 'United Kingdom')}${option('FI', 'Finland')}</div>
+    </div>
+  </div>`
+
+// A trigger whose content shows the value itself, such as a color swatch, has no chevron and no
+// value span; the options carry a swatch and text.
+const colorMarkup = `
+  <div class="ui-select-root">
+    <button type="button" class="ui-select-trigger" role="combobox" aria-haspopup="listbox" aria-controls="color-list" aria-label="Area color" popovertarget="color-popup" id="color-trigger">
+      <span style="width: 14px; height: 14px; background: #3b82f6; border: 2px solid currentColor"></span>
+    </button>
+    <div popover class="ui-chrome ui-select-popup" id="color-popup" role="presentation" tabindex="-1">
+      <div class="ui-select-list" role="listbox" id="color-list" aria-label="Area color">${option('red', 'Red')}${option('blue', 'Blue', true)}</div>
+    </div>
+  </div>`
+
+// Renders the markup and creates the controller, as a consumer's script does.
+function renderSelect(markup: string): HTMLElement {
+  const root = document.createElement('div')
+  root.innerHTML = markup
+  const trigger = root.querySelector<HTMLButtonElement>('.ui-select-trigger')!
+  createSelect(trigger)
+  return root
+}
+
+const meta = {
+  title: 'Components/Select',
+} satisfies Meta
+
+export default meta
+type Story = StoryObj
+
+export const SelectsAndShowsLabel: Story = {
+  render: () => renderSelect(countryMarkup),
+  play: async ({ canvas, step }) => {
+    const trigger = canvas.getByRole('combobox', { name: 'Default country' })
+    const changes = fn()
+    trigger.addEventListener('ui:select-change', changes)
+
+    await step('shows-label: the trigger shows the selected option\u2019s label, not its raw value', async () => {
+      await expect(trigger).toHaveTextContent('Sweden')
+    })
+
+    await step('select-closes: choosing "United Kingdom" closes the listbox, shows its label and emits one change event', async () => {
+      await userEvent.click(trigger)
+      await waitFor(() => expect(screen.getByRole('listbox', { name: 'Default country' })).toBeVisible())
+      await userEvent.click(screen.getByRole('option', { name: 'United Kingdom' }))
+      await waitFor(() => expect(screen.queryByRole('listbox')).not.toBeInTheDocument())
+      await expect(trigger).toHaveTextContent('United Kingdom')
+      await expect(changes).toHaveBeenCalledTimes(1)
+      expect(changes.mock.calls[0][0].detail).toEqual({ value: 'GB' })
+    })
+  },
+}
+
+// A trigger whose content shows the value itself, such as a color swatch, has no chevron.
+export const WithoutChevron: Story = {
+  render: () => renderSelect(colorMarkup),
+  play: async ({ canvas, step }) => {
+    const trigger = canvas.getByRole('combobox', { name: 'Area color' })
+
+    await step('no-chevron: the trigger contains no chevron', async () => {
+      await expect(trigger.querySelector('svg')).toBeNull()
+    })
+
+    await step('no-chevron: selection still works', async () => {
+      await userEvent.click(trigger)
+      await waitFor(() => expect(screen.getByRole('listbox', { name: 'Area color' })).toBeVisible())
+      await userEvent.click(screen.getByRole('option', { name: 'Red' }))
+      await waitFor(() => expect(screen.queryByRole('listbox')).not.toBeInTheDocument())
+    })
+  },
+}
