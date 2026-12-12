@@ -1,6 +1,9 @@
 // The framework-free entry, built to dist/native/. It stays out of package.json `exports` until the
 // 1.0.0 release replaces the React API with it (DECISIONS.md D-03).
 
+export { createAlertDialog } from './alert-dialog/alert-dialog.js'
+export type { AlertDialogHandle } from './alert-dialog/alert-dialog.js'
+
 export { createDialog } from './dialog/dialog.js'
 export type { DialogHandle, DialogOptions } from './dialog/dialog.js'
 
