@@ -56,6 +56,7 @@ export function measure(dist) {
   const menuGraph = moduleGraph(join(dist, 'native', 'dropdown-menu', 'dropdown-menu.js'))
   const selectGraph = moduleGraph(join(dist, 'native', 'select', 'select.js'))
   const sheetGraph = moduleGraph(join(dist, 'native', 'sheet', 'sheet.js'))
+  const tooltipGraph = moduleGraph(join(dist, 'native', 'tooltip', 'tooltip.js'))
   const toggle = sizes(toggleGraph)
   const dialog = sizes(dialogGraph)
   const alertDialog = sizes(alertDialogGraph)
@@ -64,7 +65,8 @@ export function measure(dist) {
   const menu = sizes(menuGraph)
   const select = sizes(selectGraph)
   const sheet = sizes(sheetGraph)
-  const combined = sizes([...new Set([...toggleGraph, ...dialogGraph, ...alertDialogGraph, ...toggleGroupGraph, ...toastGraph, ...menuGraph, ...selectGraph, ...sheetGraph])])
+  const tooltip = sizes(tooltipGraph)
+  const combined = sizes([...new Set([...toggleGraph, ...dialogGraph, ...alertDialogGraph, ...toggleGroupGraph, ...toastGraph, ...menuGraph, ...selectGraph, ...sheetGraph, ...tooltipGraph])])
   const fonts = fontSizes(join(dist, 'fonts'))
   return {
     rows: [
@@ -77,7 +79,8 @@ export function measure(dist) {
       { scenario: 'DropdownMenu graph (dropdown-menu.js, positioning.js, controller-lifecycle.js, ui-error.js)', ...menu },
       { scenario: 'Select graph (select.js, positioning.js, controller-lifecycle.js, ui-error.js)', ...select },
       { scenario: 'Sheet graph (sheet.js, controller-lifecycle.js, ui-error.js)', ...sheet },
-      { scenario: 'All eight controllers, shared modules once', ...combined },
+      { scenario: 'Tooltip graph (tooltip.js, positioning.js, controller-lifecycle.js, ui-error.js)', ...tooltip },
+      { scenario: 'All nine controllers, shared modules once', ...combined },
     ],
     fonts,
   }

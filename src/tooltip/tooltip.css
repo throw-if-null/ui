@@ -23,3 +23,50 @@
   opacity: 0;
   scale: 0.96;
 }
+
+/* The native tooltip is the popover itself; the browser's stylesheet gives a popover `inset: 0` and
+   `margin: auto`, which the positioning module's coordinates replace. The legacy markup has no
+   `popover` attribute, so none of these rules reaches it. */
+.ui-tooltip[popover] {
+  position: fixed;
+  inset: auto;
+  left: 0;
+  top: 0;
+  margin: 0;
+  width: max-content;
+  opacity: 0;
+  scale: 0.96;
+}
+
+.ui-tooltip[popover]:popover-open {
+  opacity: 1;
+  scale: 1;
+}
+
+@starting-style {
+  .ui-tooltip[popover]:popover-open {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+/* A closing tooltip stays displayed and in the top layer until its exit transition ends. A browser
+   without `overlay` removes it from the top layer at once, so there it closes without the
+   transition (D-05). */
+@supports (overlay: auto) {
+  .ui-tooltip[popover] {
+    transition:
+      opacity var(--ui-duration),
+      scale var(--ui-duration),
+      display var(--ui-duration) allow-discrete,
+      overlay var(--ui-duration) allow-discrete;
+  }
+}
+
+/* Reduced motion shows and hides the tooltip without the fade and the scale. The legacy markup has
+   no `popover` attribute, so the rule does not reach it. */
+@media (prefers-reduced-motion: reduce) {
+  .ui-tooltip[popover] {
+    transition: none;
+  }
+}
