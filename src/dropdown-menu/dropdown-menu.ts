@@ -6,6 +6,18 @@ import type { PopupPlacement } from '../positioning/positioning.js'
 /** The `placement` option of `createDropdownMenu`, from the positioning crosscut's placements. */
 export type DropdownMenuPlacement = PopupPlacement
 
+/** The `detail` of the `ui:dropdown-menu-change` event. */
+export interface DropdownMenuChangeDetail {
+  /** The `value` of the radio item the controller checked. */
+  readonly value: string
+}
+
+declare global {
+  interface GlobalEventHandlersEventMap {
+    'ui:dropdown-menu-change': CustomEvent<DropdownMenuChangeDetail>
+  }
+}
+
 export interface DropdownMenuOptions {
   /**
    * Where the menu opens against the trigger: one of the six vertical placements of the
@@ -15,18 +27,33 @@ export interface DropdownMenuOptions {
   placement?: DropdownMenuPlacement
   /** Distance between the trigger and the menu, in px, `0` or more. Default `6`. */
   sideOffset?: number
+  /**
+   * Whether activating an item closes the menu. Default `true`, as the legacy menu closes on a
+   * selection; `false` keeps the menu open, so that a selection stays visible while the consumer
+   * reacts to it or the user dismisses the menu.
+   */
+  closeOnClick?: boolean
 }
 
 export interface DropdownMenuHandle {
   /**
+   * The `value` of the checked radio item: of the radio group the controller changed last, and at
+   * creation of the first checked item in the markup. `null` when no radio item is checked. A read
+   * after `destroy()` raises `invalid-state` `dropdown-menu/destroyed`.
+   */
+  readonly value: string | null
+  /**
    * Closes an open menu and removes everything the controller added: its listeners, the
    * positioning's listeners and writes on the menu, and the trigger's `aria-expanded` if the
-   * controller added it. A second call does nothing.
+   * controller added it. The radio items' `aria-checked` keeps its value. A second call does
+   * nothing.
    */
   destroy(): void
 }
 
 const PLACEMENTS = ['bottom', 'bottom-start', 'bottom-end', 'top', 'top-start', 'top-end'] as const
+
+const ITEM_SELECTOR = 'button[role="menuitem"], button[role="menuitemradio"]'
 
 /**
  * Makes a `<button aria-haspopup="menu">` whose `popovertarget` names a `<div popover role="menu">`
@@ -38,11 +65,17 @@ const PLACEMENTS = ['bottom', 'bottom-start', 'bottom-end', 'top', 'top-start', 
  * The trigger's `aria-haspopup="menu"`, the menu's `popovertarget` link, `role="menu"`,
  * `tabindex="-1"` and every item are consumer markup. An item is a `<button role="menuitem">`; its
  * native `click` is the activation event, and the controller closes the menu after it. A disabled
- * item is a `<button disabled>`: the controller skips it when it moves focus. The controller adds
- * `aria-expanded` on the trigger and, through the positioning crosscut, `left`, `top`,
- * `--available-height`, `--anchor-width`, `--transform-origin`, `data-side` and `data-align` on the
- * menu. It dispatches no `ui:` event: the platform has an event for every transition (`click` on an
- * item, `toggle` on the menu), and D-01 forbids a duplicate.
+ * item is a `<button disabled>`: the controller skips it when it moves focus. A radio item is a
+ * `<button role="menuitemradio">` with a `value` and an initial `aria-checked`; its checked state is
+ * state the controller owns: activating it makes it the only checked item of its group — the item's
+ * nearest `role="group"` ancestor inside the menu, or the menu — and the controller dispatches
+ * `ui:dropdown-menu-change` on the menu with `detail: { value }`, the checked value, after it
+ * applied the state (D-01, D-24). The platform has no event for that state; the item's `click` and
+ * the menu's `toggle` stay the platform's events, which the controller does not duplicate. The menu
+ * closes on the activation of an item, radio or not, unless `closeOnClick` is `false`. The
+ * controller adds `aria-expanded` on the trigger and, through the positioning crosscut, `left`,
+ * `top`, `--available-height`, `--anchor-width`, `--transform-origin`, `data-side` and `data-align`
+ * on the menu.
  *
  * Keys on the trigger: Enter, Space and a click open the menu through the button's native
  * activation, with focus on the first item; the controller handles ArrowDown, which opens with
@@ -55,7 +88,8 @@ const PLACEMENTS = ['bottom', 'bottom-start', 'bottom-end', 'top', 'top-start', 
  *
  * - `invalid-markup` `dropdown-menu/not-a-button`: `trigger` is not a `<button>`.
  * - `invalid-argument` `dropdown-menu/invalid-option`: `options` is not an object, `placement` is
- *   not one of the six placements, or `sideOffset` is not a number of px `0` or more.
+ *   not one of the six placements, `sideOffset` is not a number of px `0` or more, or `closeOnClick`
+ *   is not a boolean.
  * - `invalid-state` `dropdown-menu/already-enhanced`: the trigger already has a menu controller.
  * - `invalid-markup` `dropdown-menu/not-a-trigger`: `aria-haspopup` is missing or is not `menu`.
  * - `invalid-markup` `dropdown-menu/no-menu`: the trigger has no `popovertarget`, its target is
@@ -70,11 +104,15 @@ export function createDropdownMenu(trigger: HTMLButtonElement, options: Dropdown
     throw new UiError('invalid-argument', 'dropdown-menu/invalid-option', 'The options of createDropdownMenu must be an object.')
   }
   const { placement = 'bottom-start', sideOffset = 6 } = options
+  const closeOnClick = options.closeOnClick ?? true
   if (!PLACEMENTS.includes(placement)) {
     throw new UiError('invalid-argument', 'dropdown-menu/invalid-option', `placement is ${JSON.stringify(placement)}; use one of ${PLACEMENTS.join(', ')}.`)
   }
   if (typeof sideOffset !== 'number' || !Number.isFinite(sideOffset) || sideOffset < 0) {
     throw new UiError('invalid-argument', 'dropdown-menu/invalid-option', 'sideOffset must be a number of px, 0 or more.')
+  }
+  if (typeof closeOnClick !== 'boolean') {
+    throw new UiError('invalid-argument', 'dropdown-menu/invalid-option', 'closeOnClick must be a boolean.')
   }
   if (trigger.getAttribute('aria-haspopup') !== 'menu') {
     throw new UiError('invalid-markup', 'dropdown-menu/not-a-trigger', 'A menu trigger needs aria-haspopup="menu".')
@@ -105,9 +143,36 @@ export function createDropdownMenu(trigger: HTMLButtonElement, options: Dropdown
 
   const isOpen = () => menu.matches(':popover-open')
 
-  const items = () => [...menu.querySelectorAll<HTMLButtonElement>('button[role="menuitem"]')]
+  const items = () => [...menu.querySelectorAll<HTMLButtonElement>(ITEM_SELECTOR)]
   const enabledItems = () =>
     items().filter(item => !item.disabled && item.getAttribute('aria-disabled') !== 'true')
+
+  // The radio items: `<button role="menuitemradio">` items whose checked state the controller owns.
+  // A group is the item's nearest `role="group"` ancestor inside the menu, or the menu itself.
+  const radiosOf = (group: ParentNode) => [...group.querySelectorAll<HTMLButtonElement>('button[role="menuitemradio"]')]
+  const groupOf = (item: HTMLButtonElement) => {
+    const group = item.closest<HTMLElement>('[role="group"]')
+    return group !== null && menu.contains(group) ? group : menu
+  }
+  const valueOf = (item: HTMLButtonElement) => item.getAttribute('value') ?? ''
+  // The state the handle exposes (D-24): the value of the checked radio item of the group the
+  // controller changed last; at creation, of the first checked item in the markup.
+  let lastValue: string | null = null
+  for (const radio of radiosOf(menu)) {
+    if (radio.getAttribute('aria-checked') === 'true') {
+      lastValue = valueOf(radio)
+      break
+    }
+  }
+
+  // Activating a radio item makes it its group's only checked item and reports the state the
+  // controller applied: the event runs on the menu after the write, bubbles, is not cancelable and
+  // is not composed (D-01), as the change transition of D-24.
+  const select = (item: HTMLButtonElement) => {
+    for (const radio of radiosOf(groupOf(item))) radio.setAttribute('aria-checked', radio === item ? 'true' : 'false')
+    lastValue = valueOf(item)
+    menu.dispatchEvent(new CustomEvent<DropdownMenuChangeDetail>('ui:dropdown-menu-change', { bubbles: true, detail: { value: lastValue } }))
+  }
 
   const listenWhileOpen = () => {
     const scope = new AbortController()
@@ -129,7 +194,7 @@ export function createDropdownMenu(trigger: HTMLButtonElement, options: Dropdown
     // pointer as it does in the legacy menu. A disabled item receives no item-targeted mouseover,
     // so the focus stays where it is.
     menu.addEventListener('mouseover', event => {
-      const item = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('button[role="menuitem"]') : null
+      const item = event.target instanceof Element ? event.target.closest<HTMLButtonElement>(ITEM_SELECTOR) : null
       if (item !== null) item.focus()
     }, { signal: scope.signal })
     return scope
@@ -198,8 +263,10 @@ export function createDropdownMenu(trigger: HTMLButtonElement, options: Dropdown
   }, { signal: lifecycle.signal })
 
   menu.addEventListener('click', event => {
-    const item = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('button[role="menuitem"]') : null
-    if (item !== null) close(true)
+    const item = event.target instanceof Element ? event.target.closest<HTMLButtonElement>(ITEM_SELECTOR) : null
+    if (item === null) return
+    if (item.getAttribute('role') === 'menuitemradio') select(item)
+    if (closeOnClick) close(true)
   }, { signal: lifecycle.signal })
 
   menu.addEventListener('keydown', (event: KeyboardEvent) => {
@@ -269,6 +336,10 @@ export function createDropdownMenu(trigger: HTMLButtonElement, options: Dropdown
   trigger.setAttribute('aria-expanded', 'false')
 
   return {
+    get value() {
+      lifecycle.assertLive()
+      return lastValue
+    },
     destroy: lifecycle.destroy,
   }
 }

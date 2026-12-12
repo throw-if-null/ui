@@ -47,6 +47,38 @@ const tallMenu = id => `
     ${Array.from({ length: 30 }, (_, i) => `<button type="button" class="ui-menu-item" role="menuitem" id="${id}-i${i}">Item ${i}</button>`).join('\n')}
   </div>`
 
+// The legacy radio menu: a `<div role="group">` of `role="menuitemradio"` items, each with a value
+// and an initial aria-checked, carrying the radio mark and dot.
+const radioMenuMarkup = (id, label = 'Sweden') => `
+  <button type="button" class="ui-button" data-variant="ghost" popovertarget="${id}" aria-haspopup="menu" id="${id}-trigger">${label}</button>
+  <div popover class="ui-chrome ui-menu" id="${id}" role="menu" tabindex="-1" aria-label="Country">
+    <div role="group">
+      <button type="button" class="ui-menu-item" role="menuitemradio" aria-checked="true" value="Sweden" id="${id}-sweden">
+        <span class="ui-menu-radio-mark" aria-hidden="true"><span class="ui-menu-radio-dot"></span></span>Sweden
+      </button>
+      <button type="button" class="ui-menu-item" role="menuitemradio" aria-checked="false" value="United Kingdom" id="${id}-uk">
+        <span class="ui-menu-radio-mark" aria-hidden="true"><span class="ui-menu-radio-dot"></span></span>United Kingdom
+      </button>
+    </div>
+    <div class="ui-menu-separator" role="separator"></div>
+    <button type="button" class="ui-menu-item" role="menuitem" id="${id}-add">Add country…</button>
+  </div>`
+
+// Two independent radio groups in one menu, as the legacy markup supports.
+const radioGroupsMarkup = id => `
+  <button type="button" class="ui-button" data-variant="ghost" popovertarget="${id}" aria-haspopup="menu" id="${id}-trigger">Settings</button>
+  <div popover class="ui-chrome ui-menu" id="${id}" role="menu" tabindex="-1" aria-label="Settings">
+    <div role="group">
+      <button type="button" class="ui-menu-item" role="menuitemradio" aria-checked="true" value="Sweden" id="${id}-a-sweden">Sweden</button>
+      <button type="button" class="ui-menu-item" role="menuitemradio" aria-checked="false" value="United Kingdom" id="${id}-a-uk">United Kingdom</button>
+    </div>
+    <div class="ui-menu-separator" role="separator"></div>
+    <div role="group">
+      <button type="button" class="ui-menu-item" role="menuitemradio" aria-checked="true" value="Light" id="${id}-b-light">Light</button>
+      <button type="button" class="ui-menu-item" role="menuitemradio" aria-checked="false" value="Dark" id="${id}-b-dark">Dark</button>
+    </div>
+  </div>`
+
 const outsideButton = '<button type="button" class="ui-button" id="outside">Outside</button>'
 
 // A trigger pinned against the bottom edge, with too little space below to hold any menu.
@@ -107,11 +139,15 @@ const pageHtml = (body, { viewport } = {}) => `<!doctype html>
     // each Escape keydown as the page sees it after dispatch, and the menu's toggle events.
     window.itemClicks = 0
     window.outsideClicks = 0
+    window.changeEvents = []
     document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('outside')?.addEventListener('click', () => window.outsideClicks++)
     })
     document.addEventListener('click', event => {
       if (event.target.closest?.('button[role="menuitem"]')) window.itemClicks++
+    })
+    document.addEventListener('ui:dropdown-menu-change', event => {
+      window.changeEvents.push({ value: event.detail.value })
     })
     window.escapeDefaultPrevented = null
     document.addEventListener('keydown', event => {
@@ -673,6 +709,98 @@ for (const engine of ENGINES) {
 
       await page.getByRole('menuitem', { name: 'Archive' }).hover()
       assert.equal(await focused(page), 'menu-paste', 'hovering the disabled Archive moved the focus')
+      await page.context().close()
+    })
+
+    test('radio-selects-and-closes: activating "United Kingdom" checks it alone, reports one change, closes the menu, and reopening works', async () => {
+      const page = await openPage(browser, `<div style="padding: 24px 0 0 24px">${radioMenuMarkup('menu')}</div>`)
+      await create(page, '#menu-trigger')
+      assert.equal(await page.evaluate(() => window.handles['#menu-trigger'].value), 'Sweden', 'the handle did not read the initial checked state')
+
+      await page.locator('#menu-trigger').click()
+      assert.equal(await settledOpen(page, 'menu', true), true)
+      const checked = () => page.evaluate(() =>
+        [...document.querySelectorAll('button[role="menuitemradio"]')].map(item => item.getAttribute('aria-checked')))
+      assert.deepEqual(await checked(), ['true', 'false'], 'the initial checked state')
+
+      await page.getByRole('menuitemradio', { name: 'United Kingdom' }).click()
+      assert.deepEqual(await checked(), ['false', 'true'], 'the checked state after the activation')
+      assert.deepEqual(await page.evaluate(() => window.changeEvents), [{ value: 'United Kingdom' }], 'the change events')
+      assert.equal(await page.evaluate(() => window.handles['#menu-trigger'].value), 'United Kingdom', 'the handle value after the selection')
+      assert.equal(await settledOpen(page, 'menu', false), false, 'the menu did not close on the selection')
+      assert.equal(await focused(page), 'menu-trigger', 'focus did not return to the trigger')
+
+      await page.locator('#menu-trigger').click()
+      assert.equal(await settledOpen(page, 'menu', true), true, 'the menu did not reopen')
+      assert.deepEqual(await checked(), ['false', 'true'], 'the selection was not kept')
+      await page.context().close()
+    })
+
+    test('radio-stays-open: with closeOnClick: false, activating an item selects it and the menu stays open', async () => {
+      const page = await openPage(browser, `<div style="padding: 24px 0 0 24px">${radioMenuMarkup('menu')}</div>`)
+      await create(page, '#menu-trigger', { closeOnClick: false })
+      await page.locator('#menu-trigger').click()
+      assert.equal(await settledOpen(page, 'menu', true), true)
+
+      await page.getByRole('menuitemradio', { name: 'United Kingdom' }).click()
+      assert.equal(await settledOpen(page, 'menu', true), true, 'the menu closed on the radio selection')
+      assert.deepEqual(
+        await page.evaluate(() => [...document.querySelectorAll('button[role="menuitemradio"]')].map(item => item.getAttribute('aria-checked'))),
+        ['false', 'true'],
+        'the checked state after the activation',
+      )
+      assert.deepEqual(await page.evaluate(() => window.changeEvents), [{ value: 'United Kingdom' }], 'the change events')
+
+      await page.getByRole('menuitem', { name: 'Add country…' }).click()
+      assert.equal(await settledOpen(page, 'menu', true), true, 'the menu closed on the item activation')
+      await page.context().close()
+    })
+
+    test('radio-groups: a selection unchecks only its own group', async () => {
+      const page = await openPage(browser, `<div style="padding: 24px 0 0 24px">${radioGroupsMarkup('menu')}</div>`)
+      await create(page, '#menu-trigger')
+      await page.locator('#menu-trigger').click()
+      assert.equal(await settledOpen(page, 'menu', true), true)
+      const groupChecks = () => page.evaluate(() =>
+        [...document.querySelectorAll('[role="group"]')].map(group =>
+          [...group.querySelectorAll('button[role="menuitemradio"]')].map(item => item.getAttribute('aria-checked'))))
+      assert.deepEqual(await groupChecks(), [['true', 'false'], ['true', 'false']], 'the initial checked state')
+
+      await page.getByRole('menuitemradio', { name: 'Dark' }).click()
+      assert.deepEqual(await groupChecks(), [['true', 'false'], ['false', 'true']], 'the checked state after the activation')
+      assert.deepEqual(await page.evaluate(() => window.changeEvents), [{ value: 'Dark' }], 'the change events')
+      assert.equal(await page.evaluate(() => window.handles['#menu-trigger'].value), 'Dark', 'the handle value after the selection')
+      await page.context().close()
+    })
+
+    test('lifecycle: the value of a destroyed handle raises invalid-state', async () => {
+      const page = await openPage(browser, `<div style="padding: 24px 0 0 24px">${radioMenuMarkup('menu')}</div>`)
+      await create(page, '#menu-trigger')
+      await destroy(page, '#menu-trigger')
+      const error = await page.evaluate(async () => {
+        try {
+          void window.handles['#menu-trigger'].value
+          return null
+        } catch (error) {
+          const { UiError } = await import('/native/native.js')
+          return { isUiError: error instanceof UiError, name: error.name, category: error.category, code: error.code }
+        }
+      })
+      assert.deepEqual(error, { isUiError: true, name: 'UiError', category: 'invalid-state', code: 'dropdown-menu/destroyed' })
+      await page.context().close()
+    })
+
+    test('controller: a non-boolean closeOnClick raises invalid-option and changes nothing', async () => {
+      const page = await openPage(browser, `<div style="padding: 24px 0 0 24px">${menuMarkup('menu')}</div>`)
+      const initial = await html(page)
+      const error = await create(page, '#menu-trigger', { closeOnClick: 'yes' })
+      assert.deepEqual(
+        { ...error, message: undefined },
+        { isUiError: true, name: 'UiError', category: 'invalid-argument', code: 'dropdown-menu/invalid-option', message: undefined },
+      )
+      assert.ok(error.message.length > 0)
+      assert.equal(await html(page), initial, 'a failed call changed the markup')
+      assert.equal(await create(page, '#menu-trigger'), null)
       await page.context().close()
     })
   })
