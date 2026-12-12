@@ -64,6 +64,22 @@
   }
 }
 
+/* Native only: the manager's announcement regions are presentation for screen readers and are
+   never shown. Fixed positioning keeps them out of the viewport's flex layout. */
+.ui-toast-announce {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
 .ui-toast-description {
   margin: 0;
   padding: var(--ui-space-3);

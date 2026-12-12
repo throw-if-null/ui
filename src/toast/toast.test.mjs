@@ -4,10 +4,11 @@
 // `npm run build` first; the browsers are Playwright's (`npx playwright install chromium`).
 //
 // The criteria that emulated input asserts run as the play functions of Toast.stories.ts:
-// shows-window, text-only, error-persists, limit and two-managers. The timers' pause on hover and
-// on focus needs trusted pointer and focus input, which Testing Library's emulated events are not
-// (the dialog.test.mjs precedent), so this file asserts the timers, the close semantics, the
-// errors, the duplicate creation, the cleanup and the exit transition.
+// shows-window, text-only, normal-announced-politely, error-announced, error-persists, limit and
+// two-managers. The timers' pause on hover and on focus needs trusted pointer and focus input,
+// which Testing Library's emulated events are not (the dialog.test.mjs precedent), so this file
+// asserts the timers, the close semantics, the errors, the duplicate creation, the cleanup, the
+// exit transition and the announcement regions.
 //
 // The tests run in Chromium. UI_ENGINES=chromium,firefox,webkit runs them in each listed engine,
 // as CI does.
@@ -462,6 +463,89 @@ for (const engine of ENGINES) {
         assert.ok(during.opacity > 0 && during.opacity < 1, `the closing toast did not fade out (opacity ${during.opacity})`)
       }
       assert.equal(await eventually(page, () => document.querySelectorAll('.ui-toast').length === 0, 7000), true, 'the closing toast stayed in the DOM')
+      await page.context().close()
+    })
+
+    test('error-announced: a high-priority toast is announced through the assertive alert region', async () => {
+      const page = await openPage(browser)
+      assert.equal(await createManager(page, 'm'), null)
+      await add(page, 'm', {
+        title: 'Could not save the house',
+        description: 'TypeError: Failed to fetch',
+        type: 'error',
+        priority: 'high',
+        timeout: 0,
+      })
+      const alert = page.getByRole('alert')
+      assert.equal(await alert.count(), 1)
+      assert.equal(await alert.getAttribute('aria-live'), 'assertive')
+      assert.deepEqual(
+        await alert.evaluate(region => [...region.children].map(node => node.textContent)),
+        ['Could not save the house', 'TypeError: Failed to fetch'],
+      )
+      await page.context().close()
+    })
+
+    test('normal-announced-politely: a normal toast is announced through the polite status region', async () => {
+      const page = await openPage(browser)
+      assert.equal(await createManager(page, 'm'), null)
+      await add(page, 'm', { title: 'House saved', description: 'Tyla Glas is now a top pick.', timeout: 0 })
+      const status = page.getByRole('status')
+      assert.equal(await status.count(), 1)
+      assert.equal(await status.getAttribute('aria-live'), 'polite')
+      assert.deepEqual(
+        await status.evaluate(region => [...region.children].map(node => node.textContent)),
+        ['House saved', 'Tyla Glas is now a top pick.'],
+      )
+      // The revision of the legacy criterion: a toast has no dialog role (D-05); the status region
+      // announces it.
+      assert.equal(await page.getByRole('dialog').count(), 0)
+      await page.context().close()
+    })
+
+    test('announced-once: the regions hold the newest message and never an older one', async () => {
+      const page = await openPage(browser)
+      assert.equal(await createManager(page, 'm'), null)
+      await add(page, 'm', { title: 'First', description: 'one', timeout: 0 })
+      await add(page, 'm', { title: 'Second', timeout: 0 })
+      await add(page, 'm', { title: 'Third', description: 'three', timeout: 0 })
+      // The stable region persists and its content is replaced, so the DOM holds the newest
+      // message only. That a screen reader announces it exactly once is the maintainer's manual
+      // check (D-02, D-22).
+      const status = page.getByRole('status')
+      assert.deepEqual(await status.evaluate(region => [...region.children].map(node => node.textContent)), ['Third', 'three'])
+      assert.doesNotMatch(await status.textContent(), /First|Second/)
+
+      await add(page, 'm', { title: 'Boom one', description: 'b1', priority: 'high', timeout: 0 })
+      await add(page, 'm', { title: 'Boom two', priority: 'high', timeout: 0 })
+      const alert = page.getByRole('alert')
+      assert.deepEqual(await alert.evaluate(region => [...region.children].map(node => node.textContent)), ['Boom two'])
+      assert.doesNotMatch(await alert.textContent(), /Boom one/)
+
+      // The announcement text is written with textContent, never as markup.
+      await add(page, 'm', { title: 'Plain <b>again</b>', timeout: 0 })
+      assert.deepEqual(await status.evaluate(region => [...region.children].map(node => node.textContent)), ['Plain <b>again</b>'])
+      assert.equal(await status.locator('b').count(), 0)
+      await page.context().close()
+    })
+
+    test('focus-not-stolen: adding a toast does not move focus, and the viewport is reachable with Tab', async () => {
+      const page = await openPage(browser, '<button id="before" type="button">Before</button>')
+      assert.equal(await createManager(page, 'm'), null)
+      await page.evaluate(() => document.getElementById('before').focus())
+      await add(page, 'm', { title: 'House saved', timeout: 0 })
+      await add(page, 'm', { title: 'Could not save the house', priority: 'high', timeout: 0 })
+      assert.equal(await page.evaluate(() => document.activeElement?.id ?? ''), 'before', 'a toast moved focus')
+
+      // The viewport is a named region reachable with Tab (D-05).
+      await page.keyboard.press('Tab')
+      assert.deepEqual(
+        await page.evaluate(() => {
+          const active = document.activeElement
+          return { class: active.className, role: active.getAttribute('role'), label: active.getAttribute('aria-label') }
+        }),
+        { class: 'ui-toast-viewport', role: 'region', label: 'Notifications' },
+      )
       await page.context().close()
     })
 

@@ -59,6 +59,16 @@ export const ShowsAndCloses: Story = {
       await expect(Math.abs(window.innerHeight - 16 - rect.bottom)).toBeLessThan(2)
     })
 
+    await step('normal-announced-politely: a normal toast is announced through the polite status region', async () => {
+      manager.add({ title: 'Announced politely', description: 'Saved a copy.' })
+      const status = document.querySelector('[role="status"]')!
+      await expect(status).toHaveAttribute('aria-live', 'polite')
+      await expect(status).toHaveTextContent('Announced politely')
+      // The replacement of the legacy role="dialog" assertion: a toast has no dialog role (D-05);
+      // the status region announces it.
+      await expect(document.querySelector('[role="dialog"]')).toBeNull()
+    })
+
     await step('text-only: a title containing markup renders as text', async () => {
       manager.add({ title: '<b>House</b> saved', timeout: 0 })
       const toast = document.querySelector('.ui-toast')!
@@ -94,10 +104,18 @@ export const ErrorStaysUntilClosed: Story = {
       })
     })
 
-    await step('error-persists: the title bar takes the danger colors and the toast stays until the user activates Close', async () => {
+    await step('error-announced: a high-priority toast is announced through the assertive alert region', async () => {
       await userEvent.click(button)
       const toast = document.querySelector('.ui-toast')!
       await expect(toast).toHaveAttribute('data-type', 'error')
+      const alert = document.querySelector('[role="alert"]')!
+      await expect(alert).toHaveAttribute('aria-live', 'assertive')
+      await expect(alert).toHaveTextContent('Could not save the house')
+      await expect(alert).toHaveTextContent('TypeError: Failed to fetch')
+    })
+
+    await step('error-persists: the title bar takes the danger colors and the toast stays until the user activates Close', async () => {
+      const toast = document.querySelector('.ui-toast')!
       // The manager's timeout is 300 ms; the error toast has none, so it outlives the timeout and
       // its exit transition, which a 300 ms toast would not.
       await new Promise(resolve => setTimeout(resolve, 800))

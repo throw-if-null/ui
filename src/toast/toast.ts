@@ -27,8 +27,9 @@ export interface ToastOptions {
    */
   type?: 'error'
   /**
-   * `'high'` marks the toast for the assertive announcement. The announcements are UI-039.2; this
-   * slice accepts and keeps the option without announcing.
+   * `'high'` announces the toast through the manager's assertive alert region; a toast without
+   * `priority` is announced politely through the status region (D-05). Each announcement carries
+   * the title and, when `add` gets one, the description, written with `textContent`.
    */
   priority?: 'high'
   /**
@@ -58,9 +59,9 @@ export interface ToastManagerHandle {
    */
   close(id: number): void
   /**
-   * Stops every timer, removes every toast and the viewport the manager created, and removes the
-   * mark. A second call does nothing. Afterwards `add`, `close` and `viewport` raise
-   * `invalid-state` `toast/destroyed`.
+   * Stops every timer, removes every toast, the announcement regions and the viewport the manager
+   * created, and removes the mark. A second call does nothing. Afterwards `add`, `close` and
+   * `viewport` raise `invalid-state` `toast/destroyed`.
    */
   destroy(): void
 }
@@ -134,15 +135,66 @@ function exitMs(element: HTMLElement): number {
 }
 
 /**
+ * The announcement presentation of a manager (UI-039.2): two visually hidden live regions beside
+ * the toasts. Announcing replaces the content of the region the priority chooses, so the region
+ * holds the newest message and never an older one, and the manager never moves focus. D-05: polite
+ * by default, assertive for a high-priority toast.
+ */
+function createAnnouncement(viewport: Element) {
+  const alert = document.createElement('div')
+  alert.className = 'ui-toast-announce'
+  alert.setAttribute('role', 'alert')
+  alert.setAttribute('aria-live', 'assertive')
+  alert.setAttribute('aria-atomic', 'true')
+  const status = document.createElement('div')
+  status.className = 'ui-toast-announce'
+  status.setAttribute('role', 'status')
+  status.setAttribute('aria-live', 'polite')
+  status.setAttribute('aria-atomic', 'true')
+  viewport.append(alert, status)
+  const write = (region: HTMLElement, title: string, description?: string) => {
+    const titleNode = document.createElement('div')
+    titleNode.textContent = title
+    const nodes = [titleNode]
+    if (description !== undefined) {
+      const descriptionNode = document.createElement('div')
+      descriptionNode.textContent = description
+      nodes.push(descriptionNode)
+    }
+    // The region persists and its content is replaced: a screen reader announces the new message
+    // and never re-reads the previous one. `textContent`, never markup.
+    region.replaceChildren(...nodes)
+  }
+  return {
+    alert(title: string, description?: string) {
+      write(alert, title, description)
+    },
+    status(title: string, description?: string) {
+      write(status, title, description)
+    },
+    remove() {
+      alert.remove()
+      status.remove()
+    },
+  }
+}
+
+/**
  * Creates a toast manager that shows toasts in a viewport: the newest nearest the corner, up to
  * `limit` at once, each with a title bar (its title and a Close button) and its description below.
  * `type: 'error'` gives the title bar the danger colors, and `timeout: 0` keeps a toast until the
  * user activates Close. A toast closes by itself after its timeout, which pauses while the pointer
  * is over it or it holds focus.
  *
- * The manager owns the viewport and the toast nodes: it creates them when it must (the viewport,
- * when no `viewport` option is given, and every toast) and removes them in `destroy()`. Message
- * texts are written with `textContent`, never as markup. It installs no listener outside its own
+ * Every toast is announced through a live region the manager also creates with the viewport: a
+ * polite `status` region, an assertive `alert` region for a `priority: 'high'` toast (D-05). A
+ * region persists and its content is replaced, so a screen reader announces the newest message and
+ * never re-reads an older one, and the manager never moves focus.
+ *
+ * The manager owns the viewport, the announcement regions and the toast nodes: it creates them
+ * when it must (the viewport, when no `viewport` option is given, the two regions, and every
+ * toast) and removes them in `destroy()`. Message texts are written with `textContent`, never as
+ * markup. It installs no listener outside its own
  * nodes, no global handler and no timer that outlives it, and nothing runs when the module is
  * imported.
  *
@@ -245,7 +297,12 @@ export function createToastManager(options: ToastManagerOptions = {}): ToastMana
     records.clear()
     for (const timer of exitTimers) clearTimeout(timer)
     exitTimers.clear()
+    announcement.remove()
   })
+
+  // The lifecycle check raises before the manager changes the DOM (docs/controller-lifecycle.md),
+  // so the announcement regions are created after it.
+  const announcement = createAnnouncement(viewportElement)
 
   return {
     get viewport() {
@@ -337,6 +394,10 @@ export function createToastManager(options: ToastManagerOptions = {}): ToastMana
       element.hidden = false
       viewportElement.prepend(element)
       records.set(record.id, record)
+      // D-05: polite by default, assertive for a high-priority toast. The region's content is
+      // replaced, so an older message is never announced again (UI-039.2).
+      if (priority === 'high') announcement.alert(titleText, description)
+      else announcement.status(titleText, description)
       // The new toast is shown; if the stack grows past the limit, the oldest shown toast waits
       // hidden until one closes (D-05: older toasts beyond the limit wait). Its timer starts when
       // it is shown again.
