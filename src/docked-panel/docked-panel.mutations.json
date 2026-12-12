@@ -1,0 +1,105 @@
+{
+  "tests": {
+    "left": { "runner": "story-native", "file": "src/docked-panel/DockedPanel.stories.ts", "name": "Left" },
+    "right": { "runner": "story-native", "file": "src/docked-panel/DockedPanel.stories.ts", "name": "Right" },
+    "close": { "runner": "story-native", "file": "src/docked-panel/DockedPanel.stories.ts", "name": "Closes With Button And Escape" }
+  },
+  "mutations": [
+    {
+      "id": "region-not-named",
+      "criterion": "panel-named",
+      "file": "src/docked-panel/DockedPanel.stories.ts",
+      "find": "aria-labelledby=\"house-2-title\"",
+      "replace": "",
+      "test": "left"
+    },
+    {
+      "id": "panel-height-zero",
+      "criterion": "fills-parent",
+      "file": "src/docked-panel/docked-panel.css",
+      "find": ".ui-docked-panel {\n  display: flex;\n  flex-direction: column;\n  height: 100%;",
+      "replace": ".ui-docked-panel {\n  display: flex;\n  flex-direction: column;\n  height: 0;",
+      "test": "left"
+    },
+    {
+      "id": "content-short",
+      "criterion": "fills-parent",
+      "file": "src/docked-panel/DockedPanel.stories.ts",
+      "find": "layout('left', log(30))",
+      "replace": "layout('left', log(2))",
+      "test": "left"
+    },
+    {
+      "id": "body-not-flexible",
+      "criterion": "fills-parent",
+      "file": "src/docked-panel/docked-panel.css",
+      "find": ".ui-docked-panel-body {\n  flex: 1;\n}",
+      "replace": ".ui-docked-panel-body {\n  flex: 0 0 auto;\n}",
+      "test": "left"
+    },
+    {
+      "id": "inner-edge-left-flipped",
+      "criterion": "sides",
+      "file": "src/docked-panel/docked-panel.css",
+      "find": "border-width: 0 var(--ui-border-width) 0 0;",
+      "replace": "border-width: 0 0 0 var(--ui-border-width);",
+      "test": "left"
+    },
+    {
+      "id": "inner-edge-right-flipped",
+      "criterion": "sides",
+      "file": "src/docked-panel/docked-panel.css",
+      "find": "border-width: 0 0 0 var(--ui-border-width);",
+      "replace": "border-width: 0 var(--ui-border-width) 0 0;",
+      "test": "right"
+    },
+    {
+      "id": "slide-in-left-off",
+      "criterion": "sides",
+      "file": "src/docked-panel/docked-panel.css",
+      "find": "animation: ui-docked-panel-in-left calc(2 * var(--ui-duration)) ease-out;",
+      "replace": "animation: none;",
+      "test": "left"
+    },
+    {
+      "id": "slide-in-right-off",
+      "criterion": "sides",
+      "file": "src/docked-panel/docked-panel.css",
+      "find": "animation: ui-docked-panel-in-right calc(2 * var(--ui-duration)) ease-out;",
+      "replace": "animation: none;",
+      "test": "right"
+    },
+    {
+      "id": "reduced-motion-off-left",
+      "criterion": "sides",
+      "file": "src/docked-panel/docked-panel.css",
+      "find": "@media (prefers-reduced-motion: reduce) {\n  .ui-docked-panel[data-side] {\n    animation: none;\n  }\n}\n\n",
+      "replace": "",
+      "test": "left"
+    },
+    {
+      "id": "reduced-motion-off-right",
+      "criterion": "sides",
+      "file": "src/docked-panel/docked-panel.css",
+      "find": "@media (prefers-reduced-motion: reduce) {\n  .ui-docked-panel[data-side] {\n    animation: none;\n  }\n}\n\n",
+      "replace": "",
+      "test": "right"
+    },
+    {
+      "id": "close-ghost-color",
+      "criterion": "header-colors",
+      "file": "src/button/button.css",
+      "find": ".ui-button:where([data-variant=\"ghost\"]) {\n  color: inherit;\n}",
+      "replace": ".ui-button:where([data-variant=\"ghost\"]) {\n  color: var(--ui-color-text-muted);\n}",
+      "test": "close"
+    },
+    {
+      "id": "close-disabled",
+      "criterion": "close-click-once",
+      "file": "src/docked-panel/DockedPanel.stories.ts",
+      "find": "<button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"icon-sm\" aria-label=\"Close\">",
+      "replace": "<button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"icon-sm\" aria-label=\"Close\" disabled>",
+      "test": "close"
+    }
+  ]
+}

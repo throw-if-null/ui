@@ -1,0 +1,168 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as DockedPanelStories from '../src/docked-panel/DockedPanel.stories'
+
+<Meta of={DockedPanelStories} />
+
+# DockedPanel
+
+A panel attached to one edge of its parent, in the page flow, named by its title. DockedPanel has
+no controller. For a modal panel, use Sheet. The close behavior — Escape inside the panel, and the
+`ui:docked-panel-close-request` event — is UI-034's, after Select's migration; the close button is
+consumer-owned markup.
+
+## Markup
+
+```html
+<div style="display: flex; height: 320px">
+  <section class="ui-chrome ui-docked-panel" data-side="left" aria-labelledby="house-2-title" style="width: 280px">
+    <div class="ui-docked-panel-header">
+      <span class="ui-chrome-title" id="house-2-title">House 2</span>
+    </div>
+    <div class="ui-scroll-area ui-docked-panel-body" tabindex="0">
+      <div class="ui-docked-panel-content">
+        <p>Log entry 1</p>
+      </div>
+    </div>
+  </section>
+  <div style="flex: 1; padding: 16px">Map</div>
+</div>
+```
+
+The consumer sets the panel's width and its parent's height; the panel takes the parent's height,
+and content taller than it scrolls inside the body. `data-side="right"` docks the panel at the
+parent's right edge:
+
+```html
+<section class="ui-chrome ui-docked-panel" data-side="right" aria-labelledby="house-2-title" style="width: 280px">
+  …
+</section>
+```
+
+With a close button. The close action is the consumer's click listener, so a panel closes without
+JavaScript only if the consumer closes it without JavaScript:
+
+```html
+<div class="ui-docked-panel-header">
+  <span class="ui-chrome-title" id="house-2-title">House 2</span>
+  <button type="button" class="ui-button" data-variant="ghost" data-size="icon-sm" aria-label="Close">
+    <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
+      <path d="M4 4l8 8M12 4l-8 8"></path>
+    </svg>
+  </button>
+</div>
+```
+
+```js
+document.querySelector('.ui-docked-panel [aria-label="Close"]').addEventListener('click', () => {
+  document.querySelector('.ui-docked-panel').remove()
+})
+```
+
+- `aria-labelledby` names the section. Without it, a `<section>` is a nameless generic container,
+  not a region.
+- The header is the section's first child, and the body is the second. The close button comes last
+  in the header.
+- `data-side` is required for the outline and the slide-in. Without it the panel has no edge
+  outline and does not slide in; write `left` or `right`, there is no default.
+- The header is not the title bar of Window and Dialog: it has the page's colors, at the height of
+  a title bar, and the panel's background is the raised surface.
+- The body is the ScrollArea markup (`<div class="ui-scroll-area ui-docked-panel-body"
+  tabindex="0">`, see ScrollArea). `tabindex="0"` makes the scrollable region keyboard-reachable.
+- The panel slides in from its side on mount, over twice `--ui-duration`. Under
+  `prefers-reduced-motion: reduce` it appears in place.
+- The close SVG is the same glyph as Window's and Dialog's close buttons. `aria-hidden="true"`
+  hides it from assistive technology; the button's `aria-label` names the button.
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`ui-chrome ui-docked-panel`</td><td>`<section>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`aria-labelledby`</td><td>`<section>`</td><td>the `id` of the title</td><td></td><td>consumer</td></tr>
+    <tr><td>`data-side`</td><td>`<section>`</td><td>`left`, `right`</td><td>no outline, no slide-in</td><td>consumer</td></tr>
+    <tr><td>`width`</td><td>`<section>`</td><td>any CSS width</td><td></td><td>consumer</td></tr>
+    <tr><td>`ui-docked-panel-header`</td><td>the first child of the section</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`ui-chrome-title`</td><td>the title in the header</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`id`</td><td>the title, named by the section's `aria-labelledby`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`ui-scroll-area ui-docked-panel-body`</td><td>the content below the header</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`tabindex`</td><td>the body, as ScrollArea needs</td><td>`0`</td><td>not focusable</td><td>consumer</td></tr>
+    <tr><td>`ui-docked-panel-content`</td><td>the content inside the body</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`type`</td><td>the close `<button>`</td><td>`button`</td><td></td><td>consumer</td></tr>
+    <tr><td>`data-variant`</td><td>the close `<button class="ui-button">`</td><td>`ghost`</td><td></td><td>consumer</td></tr>
+    <tr><td>`data-size`</td><td>the close `<button class="ui-button">`</td><td>`icon-sm`</td><td></td><td>consumer</td></tr>
+    <tr><td>`aria-label`</td><td>the close button</td><td>the name, such as `Close`</td><td></td><td>consumer</td></tr>
+  </tbody>
+</table>
+
+- `.ui-chrome` is the shared window chrome: a border in `--ui-color-border`, `--ui-radius`, and the
+  page's surface and text colors. The panel overrides its radius to none and its background to
+  `--ui-color-surface-raised`, and casts no shadow.
+- The outline sits on the inner edge only: with `data-side="left"` it is the right border, with
+  `right` the left border. The parent's edge is on the other side.
+
+## Accessible name and keyboard
+
+The section has the role `region`, named by `aria-labelledby` after its title. The section has no
+keys of its own; Tab moves through its focusable elements in DOM order, among them the scrollable
+body and the close button, which Enter, Space and a click activate. The browser handles all three.
+Escape inside the panel does not close it in native markup; the close request controller of
+UI-034 will handle it.
+
+## Without JavaScript
+
+The section renders, is named and is laid out without a script, the body scrolls, and the close
+button is a working button. Without a listener it does nothing when activated, and Escape does
+nothing.
+
+## Browser caveats
+
+- The body is a scroll container styled like ScrollArea, so the browser draws its scrollbar
+  (ScrollArea's Browser caveats apply).
+- The slide-in is a CSS animation; every engine at the browser floor
+  (`docs/decisions/D-02-browser-and-accessibility-support.md`, D-02) honors
+  `prefers-reduced-motion: reduce`, which turns it off.
+
+## Migrating from 0.7
+
+```tsx
+<div style={{ display: 'flex', height: 320 }}>
+  <DockedPanel title="House 2" side="right" onClose={close} closeLabel="Dismiss" style={{ width: 280 }}>
+    <Text>Log entry 1</Text>
+  </DockedPanel>
+</div>
+```
+
+```html
+<div style="display: flex; height: 320px">
+  <section class="ui-chrome ui-docked-panel" data-side="right" aria-labelledby="house-2-title" style="width: 280px">
+    <div class="ui-docked-panel-header">
+      <span class="ui-chrome-title" id="house-2-title">House 2</span>
+      <button type="button" class="ui-button" data-variant="ghost" data-size="icon-sm" aria-label="Dismiss">
+        <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
+          <path d="M4 4l8 8M12 4l-8 8"></path>
+        </svg>
+      </button>
+    </div>
+    <div class="ui-scroll-area ui-docked-panel-body" tabindex="0">
+      <div class="ui-docked-panel-content">
+        <p>Log entry 1</p>
+      </div>
+    </div>
+  </section>
+</div>
+```
+
+- `title`: write the `.ui-chrome-title` span and name the section with `aria-labelledby`. Base UI
+  generated the id.
+- `side`: the `data-side` attribute. The 0.7 default `left` becomes an attribute you write.
+- `onClose`: a `click` listener on the close button. The Escape handler is the controller's, not
+  here (UI-034).
+- `closeLabel`: the close button's `aria-label`.
+- `children` go in `.ui-docked-panel-content`, inside the body. Write the body as the ScrollArea
+  markup, with `tabindex="0"`; the 0.7 markup nests the ScrollArea viewport, scrollbar and thumb
+  that Base UI rendered.
+- The consumer keeps setting the width and the parent's height, as in 0.7.
+- A function as `className` has no native equivalent.
