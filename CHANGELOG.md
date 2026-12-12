@@ -1,5 +1,67 @@
 # @throw-if-null/ui
 
+## 0.7.8
+
+### Patch Changes
+
+- aba54e1: The AlertDialog migration (UI-030) adds the native `<dialog>` rules beside the Base UI popup rules in
+  `alert-dialog.css`: the dialog's position and closed-state hiding, its entry transition through
+  `@starting-style`, its exit transition behind `@supports (overlay: auto)` (D-05), and the scroll lock
+  behind an open modal dialog. Every rule styles only the native markup and reads semantic tokens; the
+  legacy rendering is unchanged. The backdrop keeps the shared `dialog.ui-chrome::backdrop` of
+  `window-chrome.css`.
+- 2b0d642: The native DropdownMenu controller owns the radio items (`UI-032.2`): a `<button role="menuitemradio">`
+  with a `value` and an initial `aria-checked` is managed like the other items, and activating it makes it
+  its group's only checked item — the group is the item's nearest `role="group"` ancestor inside the menu,
+  or the menu. Because the checked state is state the controller owns and the platform has no event for it,
+  the controller dispatches `ui:dropdown-menu-change` on the menu after it applied the state, with
+  `detail: { value }`, the checked value (D-01, D-24 — the existing `change` transition; the event and its
+  detail shape are proposed in the pull request). The handle exposes that state as `value`, and a new
+  `closeOnClick` option (default `true`, the legacy behavior) keeps the menu open on activation when set to
+  `false`. The stylesheet shows the always-present radio dot only inside an item with
+  `aria-checked="true"`. The emitted native modules change — the menu module grows — and no legacy rule
+  does.
+- 854a2ad: The package stylesheet styles the native select: the trigger, the option highlight paired with
+  Base UI's `[data-highlighted]` as `:focus` (D-13), the disabled option paired with
+  `[aria-disabled="true"]`, the always-present selection indicator shown only inside the option with
+  `aria-selected="true"`, the placeholder value matched with `:has()` on the `ui-select-root`
+  wrapper, and the popup-only popover rules, which the legacy markup never matches. The native
+  select consumes the `src/positioning/` crosscut unchanged (D-28). The emitted native modules
+  change: the new `select.js` controller joins the graphs of `createSelect`, alongside the shared
+  `positioning.js`, `controller-lifecycle.js` and `ui-error.js`.
+- 482ee4b: Sheet migrates to the native markup (UI-031): a full-height modal `<dialog class="ui-chrome
+  ui-sheet" data-side>` styled at its side. The new `createSheet` controller (D-21's model, with the
+  sheet's own mark and error codes) opens the sheet from its `show-modal` trigger buttons and closes
+  it on a backdrop click; Escape, focus, inertness, the scroll lock and the `method="dialog"` close
+  button stay native. `sheet.css` gains native-only rules for the `<dialog>`: the browser's modal
+  centering and size limits give way to the side anchoring and full height, the entry slide runs from
+  `@starting-style` and the exit slide where the browser supports `overlay`, the page behind an open
+  modal sheet does not scroll, and `prefers-reduced-motion: reduce` turns the slide-in off. Every new
+  rule matches only the native markup, so the legacy rendering is unchanged.
+- 84fde6f: The native Toast manager announces every toast through a live region it creates with the viewport:
+  a polite `status` region, and an assertive `alert` region for a `priority: 'high'` toast (D-05).
+  A region persists and its content is replaced, so a screen reader announces the newest message and
+  never re-reads an older one, and the manager never moves focus. The regions are visually hidden
+  (the new `.ui-toast-announce` class in the stylesheet); the viewport, the toasts and the legacy
+  rendering are unchanged. The manager also removes the regions in `destroy()`.
+- 0d866a9: The native Toast and DropdownMenu controllers consume the `src/controller-lifecycle/` crosscut
+  (D-30) like the other controllers do: the mark, the already-enhanced check, the listener group,
+  the idempotent `destroy()` and the destroyed guard are the crosscut's, and each controller passes
+  its cleanup through the crosscut's `onDestroy` hook. The codes stay; the two lifecycle messages
+  become the crosscut's generated wording, which `ui-error.ts` allows in any release. The emitted
+  native modules change — the two controller modules shrink and `controller-lifecycle.js` joins
+  their graphs — and no stylesheet rule does.
+- 4b10a5e: The native Tooltip controller lands (UI-033): `createTooltip` shows a `<div popover="manual"
+  role="tooltip">` while the pointer hovers or the keyboard focus rests on a trigger `<button
+  aria-describedby="…">`, with the hover and focus timing, Escape, the persistence while the pointer
+  is over the tooltip (WCAG 1.4.13) and the positioning of the `src/positioning/` crosscut, consumed
+  unchanged (D-28). `createTooltipGroup` is the caller-created timing scope that replaces
+  `TooltipProvider`'s shared `delay` (D-08: no module state). The controller consumes the
+  `src/controller-lifecycle/` crosscut (D-30), dispatches no `ui:` event (D-24), and adds no markup
+  while the tooltip is closed. `tooltip.css` gains the native popover rules beside the legacy
+  selectors, which keep the legacy rendering unchanged. The emitted modules change: `tooltip.js`
+  joins `dist/native/` and its graph carries `positioning.js` and `controller-lifecycle.js`.
+
 ## 0.7.7
 
 ### Patch Changes
