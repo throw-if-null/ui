@@ -23,6 +23,12 @@
     "node-invalid-markup": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^controller: wrong markup" },
     "node-destroy": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^controller: destroy\\(\\) removes" },
     "node-hover": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^hover: hovering" },
+    "node-radio-select": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^radio-selects-and-closes" },
+    "node-radio-keep-open": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^radio-stays-open" },
+    "node-radio-groups": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^radio-groups" },
+    "node-radio-destroyed": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^lifecycle: the value of a destroyed handle" },
+    "node-invalid-close-on-click": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^controller: a non-boolean closeOnClick" },
+    "radio": { "runner": "story-native", "file": "src/dropdown-menu/DropdownMenu.stories.ts", "name": "Radio Item Selects And Closes" },
     "import-no-global-change": { "runner": "node", "file": "src/native.test.mjs", "name": "^native-import-without-dom" },
     "import-no-handler": { "runner": "node", "file": "src/native.test.mjs", "name": "^no-logging: importing the entry" }
   },
@@ -39,8 +45,8 @@
       "id": "action-no-close",
       "criterion": "action-once-and-close",
       "file": "src/dropdown-menu/dropdown-menu.ts",
-      "find": "    if (item !== null) close(true)",
-      "replace": "    if (item !== null) void item",
+      "find": "    if (item.getAttribute('role') === 'menuitemradio') select(item)\n    if (closeOnClick) close(true)",
+      "replace": "    if (item.getAttribute('role') === 'menuitemradio') select(item)",
       "test": "action"
     },
     {
@@ -526,6 +532,150 @@
       "find": "button.ui-menu-item {\n  appearance: none;\n  border: none;\n  background-color: transparent;\n  color: inherit;\n  font: inherit;\n  text-align: start;\n}\n\n",
       "replace": "",
       "test": "keyboard-nav"
+    },
+    {
+      "id": "radio-check-never",
+      "criterion": "radio-selects-and-closes",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "    for (const radio of radiosOf(groupOf(item))) radio.setAttribute('aria-checked', radio === item ? 'true' : 'false')",
+      "replace": "    for (const radio of radiosOf(groupOf(item))) if (radio !== item) radio.setAttribute('aria-checked', 'false')",
+      "test": "node-radio-select"
+    },
+    {
+      "id": "radio-others-stay-checked",
+      "criterion": "radio-selects-and-closes",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "    for (const radio of radiosOf(groupOf(item))) radio.setAttribute('aria-checked', radio === item ? 'true' : 'false')",
+      "replace": "    for (const radio of radiosOf(groupOf(item))) radio.setAttribute('aria-checked', 'true')",
+      "test": "node-radio-select"
+    },
+    {
+      "id": "radio-event-not-dispatched",
+      "criterion": "radio-selects-and-closes",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "    menu.dispatchEvent(new CustomEvent<DropdownMenuChangeDetail>('ui:dropdown-menu-change', { bubbles: true, detail: { value: lastValue } }))",
+      "replace": "    void menu",
+      "test": "node-radio-select"
+    },
+    {
+      "id": "radio-event-detail-wrong-value",
+      "criterion": "radio-selects-and-closes",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "detail: { value: lastValue }",
+      "replace": "detail: { value: 'Sweden' }",
+      "test": "node-radio-select"
+    },
+    {
+      "id": "radio-select-no-close",
+      "criterion": "radio-selects-and-closes",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "    if (closeOnClick) close(true)",
+      "replace": "",
+      "test": "node-radio-select"
+    },
+    {
+      "id": "radio-close-on-click-default",
+      "criterion": "radio-selects-and-closes",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "  const closeOnClick = options.closeOnClick ?? true",
+      "replace": "  const closeOnClick = options.closeOnClick ?? false",
+      "test": "node-radio-select"
+    },
+    {
+      "id": "radio-value-of-item",
+      "criterion": "radio-selects-and-closes",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "  const valueOf = (item: HTMLButtonElement) => item.getAttribute('value') ?? ''",
+      "replace": "  const valueOf = (item: HTMLButtonElement) => { void item; return '' }",
+      "test": "node-radio-select"
+    },
+    {
+      "id": "radio-initial-value-unknown",
+      "criterion": "radio-selects-and-closes",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "      lastValue = valueOf(radio)\n      break",
+      "replace": "      break",
+      "test": "node-radio-select"
+    },
+    {
+      "id": "radio-value-not-tracked",
+      "criterion": "radio-selects-and-closes",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "    lastValue = valueOf(item)",
+      "replace": "    lastValue = ''",
+      "test": "node-radio-select"
+    },
+    {
+      "id": "radio-keep-open-ignored",
+      "criterion": "radio-stays-open",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "    if (closeOnClick) close(true)",
+      "replace": "    close(true)",
+      "test": "node-radio-keep-open"
+    },
+    {
+      "id": "radio-groups-unscoped",
+      "criterion": "radio-groups",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "    const group = item.closest<HTMLElement>('[role=\"group\"]')",
+      "replace": "    const group = item.closest<HTMLElement>('[role=\"nogroup\"]')",
+      "test": "node-radio-groups"
+    },
+    {
+      "id": "radio-destroyed-guard-removed",
+      "criterion": "the value of a destroyed handle raises invalid-state",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "      lifecycle.assertLive()\n      return lastValue",
+      "replace": "      return lastValue",
+      "test": "node-radio-destroyed"
+    },
+    {
+      "id": "invalid-close-on-click-accepted",
+      "criterion": "a non-boolean closeOnClick raises invalid-option and changes nothing",
+      "file": "src/dropdown-menu/dropdown-menu.ts",
+      "find": "  if (typeof closeOnClick !== 'boolean') {",
+      "replace": "  if (false) {",
+      "test": "node-invalid-close-on-click"
+    },
+    {
+      "id": "story-radio-never-opens",
+      "criterion": "radio-selects-and-closes",
+      "file": "src/dropdown-menu/DropdownMenu.stories.ts",
+      "find": "popovertarget=\"radio-menu\"",
+      "replace": "popovertarget=\"radio-other\"",
+      "test": "radio"
+    },
+    {
+      "id": "story-radio-initial-check-missing",
+      "criterion": "radio-selects-and-closes",
+      "file": "src/dropdown-menu/DropdownMenu.stories.ts",
+      "find": "role=\"menuitemradio\" aria-checked=\"true\" value=\"Sweden\"",
+      "replace": "role=\"menuitemradio\" value=\"Sweden\"",
+      "test": "radio"
+    },
+    {
+      "id": "story-radio-not-a-button",
+      "criterion": "radio-selects-and-closes",
+      "file": "src/dropdown-menu/DropdownMenu.stories.ts",
+      "edits": [
+        {
+          "find": "<button type=\"button\" class=\"ui-menu-item\" role=\"menuitemradio\" aria-checked=\"false\" value=\"United Kingdom\" id=\"radio-menu-uk\">",
+          "replace": "<div class=\"ui-menu-item\" role=\"menuitemradio\" aria-checked=\"false\" value=\"United Kingdom\" id=\"radio-menu-uk\">"
+        },
+        {
+          "find": "        United Kingdom\n      </button>",
+          "replace": "        United Kingdom\n      </div>"
+        }
+      ],
+      "test": "radio"
+    },
+    {
+      "id": "css-radio-dot-visibility-removed",
+      "criterion": "radio-selects-and-closes",
+      "file": "src/dropdown-menu/dropdown-menu.css",
+      "find": ".ui-menu-item[aria-checked=\"false\"] .ui-menu-radio-dot {\n  display: none;\n}\n\n",
+      "replace": "",
+      "test": "radio"
     }
   ]
 }

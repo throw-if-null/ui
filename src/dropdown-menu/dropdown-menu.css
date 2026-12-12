@@ -64,6 +64,13 @@
   background-color: var(--ui-color-text);
 }
 
+/* The native radio item carries the dot in both states; the stylesheet shows it only inside an
+   item with aria-checked="true". The legacy item mounts the dot only when it is checked, so this
+   rule reaches only the native markup. */
+.ui-menu-item[aria-checked="false"] .ui-menu-radio-dot {
+  display: none;
+}
+
 /* The native menu is the popover itself; the browser's stylesheet gives a popover `inset: 0` and
    `margin: auto`, which the positioning module's coordinates replace. The legacy markup has no
    `popover` attribute, so none of these rules reaches it. */

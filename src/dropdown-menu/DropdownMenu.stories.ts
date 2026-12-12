@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/html-vite'
 import { expect, fn, screen, userEvent, waitFor } from 'storybook/test'
 import { createDropdownMenu } from '../native.js'
+import type { DropdownMenuChangeDetail } from '../native.js'
 
 // The legacy story's menu as native markup: the DOM capture in
 // docs/migration/dom-baseline/components-dropdownmenu.html without what Base UI adds. The items are
@@ -24,6 +25,35 @@ function renderMenu(open = false): HTMLElement {
   root.innerHTML = menuMarkup
   createDropdownMenu(root.querySelector<HTMLButtonElement>('button')!)
   if (open) queueMicrotask(() => root.querySelector<HTMLDivElement>('#menu')?.showPopover())
+  return root
+}
+
+// The legacy story's radio menu as native markup: a `<div role="group">` of `role="menuitemradio"`
+// items, each with a `value` and an initial `aria-checked`, carrying the radio mark and dot. The
+// dot is always in the markup; the stylesheet shows it only inside an item with
+// `aria-checked="true"`.
+const radioMenuMarkup = `
+  <button type="button" class="ui-button" data-variant="ghost" popovertarget="radio-menu" aria-haspopup="menu" id="radio-menu-trigger">Sweden</button>
+  <div popover class="ui-chrome ui-menu" id="radio-menu" role="menu" tabindex="-1" aria-label="Country">
+    <div role="group">
+      <button type="button" class="ui-menu-item" role="menuitemradio" aria-checked="true" value="Sweden" id="radio-menu-sweden">
+        <span class="ui-menu-radio-mark" aria-hidden="true"><span class="ui-menu-radio-dot"></span></span>
+        Sweden
+      </button>
+      <button type="button" class="ui-menu-item" role="menuitemradio" aria-checked="false" value="United Kingdom" id="radio-menu-uk">
+        <span class="ui-menu-radio-mark" aria-hidden="true"><span class="ui-menu-radio-dot"></span></span>
+        United Kingdom
+      </button>
+    </div>
+    <div class="ui-menu-separator" role="separator"></div>
+    <button type="button" class="ui-menu-item" role="menuitem" id="radio-menu-add">Add country…</button>
+  </div>`
+
+// Renders the markup and creates the controller, as a consumer's script does.
+function renderRadioMenu(): HTMLElement {
+  const root = document.createElement('div')
+  root.innerHTML = radioMenuMarkup
+  createDropdownMenu(root.querySelector<HTMLButtonElement>('#radio-menu-trigger')!)
   return root
 }
 
@@ -69,6 +99,47 @@ export const ItemRunsAndCloses: Story = {
       await expect(onAdd).toHaveBeenCalledOnce()
       await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument())
       await expect(trigger).toHaveFocus()
+    })
+  },
+}
+
+export const RadioItemSelectsAndCloses: Story = {
+  render: () => renderRadioMenu(),
+  play: async ({ canvas, step }) => {
+    const trigger = canvas.getByRole('button', { name: 'Sweden' })
+
+    await step('radio-selects-and-closes: the menu opens with "Sweden" checked and "United Kingdom" unchecked', async () => {
+      await userEvent.click(trigger)
+      await waitFor(() => expect(screen.getByRole('menu', { name: 'Country' })).toBeVisible())
+      await expect(screen.getByRole('menuitemradio', { name: 'Sweden' })).toHaveAttribute('aria-checked', 'true')
+      await expect(screen.getByRole('menuitemradio', { name: 'United Kingdom' })).toHaveAttribute('aria-checked', 'false')
+      // The radio dot is the markup of both states; the stylesheet shows it only in the checked one.
+      await expect(getComputedStyle(screen.getByRole('menuitemradio', { name: 'Sweden' }).querySelector('.ui-menu-radio-dot')!).display).toBe('block')
+      await expect(getComputedStyle(screen.getByRole('menuitemradio', { name: 'United Kingdom' }).querySelector('.ui-menu-radio-dot')!).display).toBe('none')
+    })
+
+    // The consumer's reaction to the change event: the legacy trigger label follows the selected
+    // value, as its onValueChange sets the React state that the trigger renders.
+    const changes: DropdownMenuChangeDetail['value'][] = []
+    screen.getByRole('menu', { name: 'Country' }).addEventListener('ui:dropdown-menu-change', event => {
+      changes.push(event.detail.value)
+      trigger.textContent = event.detail.value
+    })
+
+    await step('radio-selects-and-closes: activating "United Kingdom" checks it alone, reports it on one change event, and closes the menu', async () => {
+      await userEvent.click(screen.getByRole('menuitemradio', { name: 'United Kingdom' }))
+      await expect(screen.getByRole('menuitemradio', { name: 'United Kingdom' })).toHaveAttribute('aria-checked', 'true')
+      await expect(screen.getByRole('menuitemradio', { name: 'Sweden' })).toHaveAttribute('aria-checked', 'false')
+      await expect(changes).toEqual(['United Kingdom'])
+      await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument())
+      await expect(trigger).toHaveFocus()
+    })
+
+    await step('radio-selects-and-closes: reopening works, with the selection kept and the trigger labeled by it', async () => {
+      await userEvent.click(canvas.getByRole('button', { name: 'United Kingdom' }))
+      await expect(await screen.findByRole('menu')).toBeInTheDocument()
+      await expect(screen.getByRole('menuitemradio', { name: 'United Kingdom' })).toHaveAttribute('aria-checked', 'true')
+      await expect(screen.getByRole('menuitemradio', { name: 'Sweden' })).toHaveAttribute('aria-checked', 'false')
     })
   },
 }
