@@ -1,5 +1,39 @@
 # @throw-if-null/ui
 
+## 0.7.7
+
+### Patch Changes
+
+- d5746d5: The package stylesheet styles the native dropdown menu: the menu is the popover itself, positioned
+  by the new `src/positioning/` crosscut (D-28) with the `--available-height`, `--anchor-width` and
+  `--transform-origin` custom properties and the `data-side`/`data-align` attributes the CSS reads.
+  The menu enters with `@starting-style` and leaves with `overlay` and `allow-discrete` where the
+  browser supports them. The item highlight rule pairs the native `:focus` with Base UI's
+  `[data-highlighted]` and the disabled rule pairs the native `:disabled` with `[data-disabled]`,
+  each native selector first and the legacy selector after it, both with the same specificity, which
+  the DOM capture pairs exactly; the legacy rendering is unchanged. The popover-only rules
+  (`position: fixed`, the item reset for the real `<button>` items) key on `[popover]`, which the
+  legacy markup never matches.
+- 4bbd89e: The package stylesheet styles the native toast manager: the viewport it creates or the caller
+  supplies is a `<div class="ui-toast-viewport" role="region" aria-label="Notifications"
+  tabindex="0">`, and each toast it creates is the window chrome with the title, a ghost icon-sm
+  Close button and the description, with `data-type="error"` giving the title bar the danger colors.
+  A toast the manager holds over the limit or closes gets `hidden`, from which it fades out while
+  `display` waits for the transition (the close works without the transition where the browser does
+  not keep the element rendered); a newly shown toast fades in from `@starting-style`, and
+  `prefers-reduced-motion: reduce` turns the exit transition off. Every new rule matches only the
+  native markup, so the legacy rendering is unchanged. Swipe dismissal, `data-limited` and the F6
+  shortcut stay with the legacy markup (D-05); the live-region announcements are UI-039.2.
+- 47186c7: The native ToggleGroup controller makes the toggles of a group share one value: a `<button
+  class="ui-button ui-toggle">` with `aria-pressed` and a non-empty `value` inside an element with
+  `role="group"` joins the group, pressing one releases the others, the `multiple: true` option keeps
+  several pressed, and `aria-disabled="true"` on the group disables every toggle. The controller owns
+  the toggles' `aria-pressed`, their one roving tab stop and the `disabled` it applies, and reports
+  the value in `ui:toggle-group-change` on the group. The lifecycle skeleton the three controllers
+  share (the mark, the already-enhanced check, the listener group, the idempotent destroy and the
+  destroyed guard) moves into the new `src/controller-lifecycle/` crosscut, so the emitted native
+  modules change and no stylesheet rule does.
+
 ## 0.7.6
 
 ### Patch Changes
