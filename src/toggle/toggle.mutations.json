@@ -118,8 +118,8 @@
       "id": "keyboard-space-missing",
       "criterion": "toggle-keyboard",
       "file": "src/toggle/toggle.ts",
-      "find": "  root.addEventListener('click', () => {\n    const pressed = !isPressed()\n    write(pressed)\n    root.dispatchEvent(new CustomEvent<ToggleChangeDetail>('ui:toggle-change', { bubbles: true, detail: { pressed } }))\n  }, { signal: listeners.signal })\n",
-      "replace": "  const onPress = () => {\n    const pressed = !isPressed()\n    write(pressed)\n    root.dispatchEvent(new CustomEvent<ToggleChangeDetail>('ui:toggle-change', { bubbles: true, detail: { pressed } }))\n  }\n  root.addEventListener('pointerdown', onPress, { signal: listeners.signal })\n  root.addEventListener('keydown', event => { if (event.key === 'Enter') onPress() }, { signal: listeners.signal })\n",
+      "find": "  root.addEventListener('click', () => {\n    const pressed = !isPressed()\n    write(pressed)\n    root.dispatchEvent(new CustomEvent<ToggleChangeDetail>('ui:toggle-change', { bubbles: true, detail: { pressed } }))\n  }, { signal: lifecycle.signal })\n",
+      "replace": "  const onPress = () => {\n    const pressed = !isPressed()\n    write(pressed)\n    root.dispatchEvent(new CustomEvent<ToggleChangeDetail>('ui:toggle-change', { bubbles: true, detail: { pressed } }))\n  }\n  root.addEventListener('pointerdown', onPress, { signal: lifecycle.signal })\n  root.addEventListener('keydown', event => { if (event.key === 'Enter') onPress() }, { signal: lifecycle.signal })\n",
       "test": "ghost"
     },
     {
@@ -261,15 +261,15 @@
     {
       "id": "two-instances-shared-destroyed",
       "criterion": "Two instances with different configuration [LIB-13]",
-      "file": "src/toggle/toggle.ts",
+      "file": "src/controller-lifecycle/controller-lifecycle.ts",
       "edits": [
         {
           "find": "  let destroyed = false\n",
           "replace": ""
         },
         {
-          "find": "const MARK = Symbol.for('@throw-if-null/ui:toggle')\n",
-          "replace": "const MARK = Symbol.for('@throw-if-null/ui:toggle')\nlet destroyed = false\n"
+          "find": "import { UiError } from '../ui-error/ui-error.js'\n",
+          "replace": "import { UiError } from '../ui-error/ui-error.js'\nlet destroyed = false\n"
         }
       ],
       "test": "two-toggles"
@@ -277,8 +277,8 @@
     {
       "id": "duplicate-check-removed",
       "criterion": "Duplicate enhancement raises invalid-state",
-      "file": "src/toggle/toggle.ts",
-      "find": "  if (MARK in root) {",
+      "file": "src/controller-lifecycle/controller-lifecycle.ts",
+      "find": "  if (Object.hasOwn(root, mark)) {",
       "replace": "  if (false) {",
       "test": "duplicate"
     },
@@ -303,13 +303,13 @@
       "criterion": "Invalid markup leaves the element unchanged",
       "file": "src/toggle/toggle.ts",
       "find": "  const initial = root.getAttribute('aria-pressed')\n",
-      "replace": "  Object.defineProperty(root, MARK, { value: true, configurable: true })\n  const initial = root.getAttribute('aria-pressed')\n",
+      "replace": "  Object.defineProperty(root, Symbol.for('@throw-if-null/ui:toggle'), { value: true, configurable: true })\n  const initial = root.getAttribute('aria-pressed')\n",
       "test": "invalid-markup"
     },
     {
       "id": "destroy-no-abort",
       "criterion": "After destroy() no listener remains",
-      "file": "src/toggle/toggle.ts",
+      "file": "src/controller-lifecycle/controller-lifecycle.ts",
       "find": "      listeners.abort()\n",
       "replace": "",
       "test": "destroy-leaves-nothing"
@@ -317,17 +317,17 @@
     {
       "id": "destroy-mark-kept",
       "criterion": "After destroy() no mark remains",
-      "file": "src/toggle/toggle.ts",
-      "find": "      Reflect.deleteProperty(root, MARK)\n",
+      "file": "src/controller-lifecycle/controller-lifecycle.ts",
+      "find": "      Reflect.deleteProperty(root, mark)\n",
       "replace": "",
       "test": "destroy-leaves-nothing"
     },
     {
       "id": "destroy-attribute-added",
       "criterion": "After destroy() no added attribute remains",
-      "file": "src/toggle/toggle.ts",
-      "find": "  Object.defineProperty(root, MARK, { value: true, configurable: true })\n",
-      "replace": "  Object.defineProperty(root, MARK, { value: true, configurable: true })\n  root.setAttribute('data-enhanced', '')\n",
+      "file": "src/controller-lifecycle/controller-lifecycle.ts",
+      "find": "  Object.defineProperty(root, mark, { value: true, configurable: true })\n",
+      "replace": "  Object.defineProperty(root, mark, { value: true, configurable: true })\n  root.setAttribute('data-enhanced', '')\n",
       "test": "destroy-leaves-nothing"
     },
     {
@@ -341,15 +341,15 @@
     {
       "id": "destroy-removes-aria-pressed",
       "criterion": "After destroy() aria-pressed keeps its value",
-      "file": "src/toggle/toggle.ts",
-      "find": "      Reflect.deleteProperty(root, MARK)\n",
-      "replace": "      Reflect.deleteProperty(root, MARK)\n      root.removeAttribute('aria-pressed')\n",
+      "file": "src/controller-lifecycle/controller-lifecycle.ts",
+      "find": "      Reflect.deleteProperty(root, mark)\n",
+      "replace": "      Reflect.deleteProperty(root, mark)\n      root.removeAttribute('aria-pressed')\n",
       "test": "destroy-leaves-nothing"
     },
     {
       "id": "re-enhance-destroy-not-idempotent",
       "criterion": "Re-enhancement works",
-      "file": "src/toggle/toggle.ts",
+      "file": "src/controller-lifecycle/controller-lifecycle.ts",
       "find": "      if (destroyed) return\n",
       "replace": "",
       "test": "re-enhance"
@@ -358,7 +358,7 @@
       "id": "destroyed-getter-unchecked",
       "criterion": "Destroyed handle raises invalid-state",
       "file": "src/toggle/toggle.ts",
-      "find": "      assertLive()\n      return isPressed()",
+      "find": "      lifecycle.assertLive()\n      return isPressed()",
       "replace": "      return isPressed()",
       "test": "destroyed-handle"
     },
@@ -366,7 +366,7 @@
       "id": "destroyed-set-pressed-unchecked",
       "criterion": "Destroyed handle raises invalid-state",
       "file": "src/toggle/toggle.ts",
-      "find": "    setPressed(pressed) {\n      assertLive()\n",
+      "find": "    setPressed(pressed) {\n      lifecycle.assertLive()\n",
       "replace": "    setPressed(pressed) {\n",
       "test": "destroyed-handle"
     },
@@ -374,16 +374,16 @@
       "id": "import-touches-document",
       "criterion": "Nothing runs on import",
       "file": "src/toggle/toggle.ts",
-      "find": "const MARK = Symbol.for('@throw-if-null/ui:toggle')\n",
-      "replace": "const MARK = Symbol.for('@throw-if-null/ui:toggle')\nglobalThis.document?.addEventListener('x', () => {})\n",
+      "find": "import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'\n",
+      "replace": "import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'\nglobalThis.document?.addEventListener('x', () => {})\n",
       "test": "import-no-handler"
     },
     {
       "id": "import-sets-global",
       "criterion": "Nothing runs on import",
       "file": "src/toggle/toggle.ts",
-      "find": "const MARK = Symbol.for('@throw-if-null/ui:toggle')\n",
-      "replace": "const MARK = Symbol.for('@throw-if-null/ui:toggle')\n;(globalThis as Record<string, unknown>).uiToggles = []\n",
+      "find": "import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'\n",
+      "replace": "import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'\n;(globalThis as Record<string, unknown>).uiToggles = []\n",
       "test": "import-no-global-change"
     },
     {

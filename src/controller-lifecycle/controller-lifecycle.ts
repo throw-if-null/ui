@@ -1,0 +1,49 @@
+import { UiError } from '../ui-error/ui-error.js'
+
+/**
+ * The lifecycle parts that every native controller shares, as `docs/controller-lifecycle.md` states
+ * them for every controller: the mark of one controller per element, the `AbortController` listener
+ * group, the destroyed guard and the idempotent `destroy()`. A controller validates its element, its
+ * markup and its options first and calls this last, before it adds listeners or writes state, so a
+ * call that raises leaves the element as it was (D-08).
+ */
+export interface ControllerLifecycle {
+  /** The signal that every listener the controller adds is registered with. */
+  readonly signal: AbortSignal
+  /** Raises `invalid-state` `<component>/destroyed` after `destroy()`. */
+  assertLive(): void
+  /**
+   * Runs the cleanup the controller passed, aborts the listeners and removes the mark. A second
+   * call does nothing.
+   */
+  destroy(): void
+}
+
+export function createControllerLifecycle(
+  root: Element,
+  component: string,
+  onDestroy?: () => void,
+): ControllerLifecycle {
+  const mark = Symbol.for(`@throw-if-null/ui:${component}`)
+  if (Object.hasOwn(root, mark)) {
+    throw new UiError('invalid-state', `${component}/already-enhanced`, `This element already has a ${component} controller.`)
+  }
+  const listeners = new AbortController()
+  let destroyed = false
+  Object.defineProperty(root, mark, { value: true, configurable: true })
+  return {
+    signal: listeners.signal,
+    assertLive() {
+      if (destroyed) {
+        throw new UiError('invalid-state', `${component}/destroyed`, `This ${component} controller is destroyed.`)
+      }
+    },
+    destroy() {
+      if (destroyed) return
+      destroyed = true
+      onDestroy?.()
+      listeners.abort()
+      Reflect.deleteProperty(root, mark)
+    },
+  }
+}
