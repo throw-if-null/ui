@@ -69,6 +69,26 @@
       "runner": "node",
       "file": "src/toast/toast.test.mjs",
       "name": "^import:"
+    },
+    "announce-error": {
+      "runner": "node",
+      "file": "src/toast/toast.test.mjs",
+      "name": "^error-announced:"
+    },
+    "announce-normal": {
+      "runner": "node",
+      "file": "src/toast/toast.test.mjs",
+      "name": "^normal-announced-politely:"
+    },
+    "announce-once": {
+      "runner": "node",
+      "file": "src/toast/toast.test.mjs",
+      "name": "^announced-once:"
+    },
+    "announce-focus": {
+      "runner": "node",
+      "file": "src/toast/toast.test.mjs",
+      "name": "^focus-not-stolen:"
     }
   },
   "mutations": [
@@ -367,6 +387,86 @@
       "find": "import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'\n",
       "replace": "import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'\nglobalThis.document?.addEventListener('x', () => {})\n",
       "test": "import"
+    },
+    {
+      "id": "announce-alert-unannounced",
+      "criterion": "error-announced",
+      "file": "src/toast/toast.ts",
+      "find": "      if (priority === 'high') announcement.alert(titleText, description)\n      else announcement.status(titleText, description)",
+      "replace": "      announcement.status(titleText, description)",
+      "test": "announce-error"
+    },
+    {
+      "id": "announce-alert-role-lost",
+      "criterion": "error-announced",
+      "file": "src/toast/toast.ts",
+      "find": "  alert.setAttribute('role', 'alert')\n",
+      "replace": "",
+      "test": "announce-error"
+    },
+    {
+      "id": "announce-description-lost",
+      "criterion": "error-announced",
+      "file": "src/toast/toast.ts",
+      "find": "      nodes.push(descriptionNode)",
+      "replace": "      void descriptionNode",
+      "test": "announce-error"
+    },
+    {
+      "id": "announce-status-unannounced",
+      "criterion": "normal-announced-politely",
+      "file": "src/toast/toast.ts",
+      "find": "      if (priority === 'high') announcement.alert(titleText, description)\n      else announcement.status(titleText, description)",
+      "replace": "      if (priority === 'high') announcement.alert(titleText, description)",
+      "test": "announce-normal"
+    },
+    {
+      "id": "announce-status-role-lost",
+      "criterion": "normal-announced-politely",
+      "file": "src/toast/toast.ts",
+      "find": "  status.setAttribute('role', 'status')\n",
+      "replace": "",
+      "test": "announce-normal"
+    },
+    {
+      "id": "announce-content-appended",
+      "criterion": "announced-once",
+      "file": "src/toast/toast.ts",
+      "find": "    region.replaceChildren(...nodes)",
+      "replace": "    region.append(...nodes)",
+      "test": "announce-once"
+    },
+    {
+      "id": "announce-text-as-markup",
+      "criterion": "announced-once",
+      "file": "src/toast/toast.ts",
+      "find": "    titleNode.textContent = title",
+      "replace": "    titleNode.innerHTML = title",
+      "test": "announce-once"
+    },
+    {
+      "id": "announce-focus-stolen",
+      "criterion": "focus-not-stolen",
+      "file": "src/toast/toast.ts",
+      "find": "      viewportElement.prepend(element)",
+      "replace": "      viewportElement.prepend(element)\n      ;(viewportElement as HTMLElement).focus()",
+      "test": "announce-focus"
+    },
+    {
+      "id": "announce-viewport-unreachable",
+      "criterion": "focus-not-stolen",
+      "file": "src/toast/toast.ts",
+      "find": "  viewport.setAttribute('tabindex', '0')",
+      "replace": "  viewport.setAttribute('tabindex', '-1')",
+      "test": "announce-focus"
+    },
+    {
+      "id": "announce-regions-kept",
+      "criterion": "destroy() removes the nodes",
+      "file": "src/toast/toast.ts",
+      "find": "    announcement.remove()",
+      "replace": "    void announcement",
+      "test": "destroy-supplied"
     }
   ]
 }
