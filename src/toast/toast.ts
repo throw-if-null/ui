@@ -1,0 +1,380 @@
+import { UiError } from '../ui-error/ui-error.js'
+
+export interface ToastManagerOptions {
+  /**
+   * The element that holds the toasts. Default: the manager creates a region named
+   * "Notifications" with the `ui-toast-viewport` class and appends it to the document body.
+   */
+  viewport?: Element
+  /** How many toasts show at once; toasts beyond it wait hidden until one closes. Default 3. */
+  limit?: number
+  /**
+   * The timeout in milliseconds of a toast that `add` gets no `timeout` of its own; `0` keeps a
+   * toast until it is closed. Default 5000.
+   */
+  timeout?: number
+}
+
+export interface ToastOptions {
+  /** The title in the toast's title bar. It is written with `textContent`, never as markup. */
+  title: string
+  /** The text below the title bar, written with `textContent`. */
+  description?: string
+  /**
+   * `'error'` marks the toast, its title, its description and its Close button with
+   * `data-type="error"`, which gives the title bar the danger colors.
+   */
+  type?: 'error'
+  /**
+   * `'high'` marks the toast for the assertive announcement. The announcements are UI-039.2; this
+   * slice accepts and keeps the option without announcing.
+   */
+  priority?: 'high'
+  /**
+   * The milliseconds until the toast closes by itself; `0` keeps it until Close. The timer pauses
+   * while the pointer is over the toast or the toast holds focus, and resumes with the remaining
+   * time. A toast held over the limit starts its timer when it is shown. Default: the manager's
+   * `timeout`.
+   */
+  timeout?: number
+}
+
+export interface ToastRef {
+  /** Identifies the toast for `close()`. */
+  readonly id: number
+  /** Closes the toast. Closing a toast that has closed already does nothing. */
+  close(): void
+}
+
+export interface ToastManagerHandle {
+  /** The viewport: the element the caller supplied, or the one the manager created. */
+  readonly viewport: Element
+  /** Shows a toast newest and nearest the corner, and returns the handle that closes it. */
+  add(options: ToastOptions): ToastRef
+  /**
+   * Closes the toast with the id. Raises `invalid-argument` `toast/unknown-id` when no live toast
+   * of this manager has the id.
+   */
+  close(id: number): void
+  /**
+   * Stops every timer, removes every toast and the viewport the manager created, and removes the
+   * mark. A second call does nothing. Afterwards `add`, `close` and `viewport` raise
+   * `invalid-state` `toast/destroyed`.
+   */
+  destroy(): void
+}
+
+/** One live toast of a manager: its node, its timer state and whether it is shown or held. */
+interface ToastRecord {
+  id: number
+  element: HTMLElement
+  /** The effective timeout: `0` keeps the toast until Close. */
+  timeout: number
+  /** The time left when the timer is paused; the full timeout while it runs. */
+  remaining: number
+  /** The id of the running timeout, or `undefined` while the timer is paused. */
+  timer: ReturnType<typeof setTimeout> | undefined
+  /** When the running timeout would close the toast. */
+  deadline: number
+  /** Whether the pointer is over the toast. */
+  hovered: boolean
+  /** Whether the toast holds focus. */
+  focused: boolean
+  /** Whether the toast is shown; a toast over the limit waits until it is. */
+  shown: boolean
+  /** Whether the toast has closed; a closed toast ignores its pause and resume listeners. */
+  closed: boolean
+}
+
+const MARK = Symbol.for('@throw-if-null/ui:toast')
+const DEFAULT_LIMIT = 3
+const DEFAULT_TIMEOUT = 5000
+
+const isElement = (value: unknown): value is Element =>
+  Object.prototype.toString.call(value).endsWith('Element]')
+
+const isTimeout = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value) && value >= 0
+
+/** The close glyph of every window-like surface, documented in .storybook-native/Window.mdx. */
+function closeGlyph(): SVGSVGElement {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+  svg.setAttribute('viewBox', '0 0 16 16')
+  svg.setAttribute('fill', 'none')
+  svg.setAttribute('stroke', 'currentColor')
+  svg.setAttribute('stroke-linecap', 'square')
+  svg.setAttribute('stroke-width', '2.5')
+  svg.setAttribute('aria-hidden', 'true')
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+  path.setAttribute('d', 'M4 4l8 8M12 4l-8 8')
+  svg.append(path)
+  return svg
+}
+
+/** The viewport the manager creates when the caller supplies none (D-05: a named region). */
+function createViewport(): HTMLElement {
+  const viewport = document.createElement('div')
+  viewport.className = 'ui-toast-viewport'
+  viewport.setAttribute('role', 'region')
+  viewport.setAttribute('aria-label', 'Notifications')
+  viewport.setAttribute('tabindex', '0')
+  document.body.append(viewport)
+  return viewport
+}
+
+/**
+ * The milliseconds the exit transition of a toast runs, read from its computed style. Zero means
+ * no transition runs, for example under `prefers-reduced-motion` or with `--ui-duration: 0s`, and
+ * the toast is removed at once.
+ */
+function exitMs(element: HTMLElement): number {
+  const style = getComputedStyle(element)
+  const max = (value: string) => Math.max(0, ...value.split(',').map(part => Number.parseFloat(part) || 0))
+  return Math.round((max(style.transitionDuration) + max(style.transitionDelay)) * 1000)
+}
+
+/**
+ * Creates a toast manager that shows toasts in a viewport: the newest nearest the corner, up to
+ * `limit` at once, each with a title bar (its title and a Close button) and its description below.
+ * `type: 'error'` gives the title bar the danger colors, and `timeout: 0` keeps a toast until the
+ * user activates Close. A toast closes by itself after its timeout, which pauses while the pointer
+ * is over it or it holds focus.
+ *
+ * The manager owns the viewport and the toast nodes: it creates them when it must (the viewport,
+ * when no `viewport` option is given, and every toast) and removes them in `destroy()`. Message
+ * texts are written with `textContent`, never as markup. It installs no listener outside its own
+ * nodes, no global handler and no timer that outlives it, and nothing runs when the module is
+ * imported.
+ *
+ * Raises a `UiError` and leaves the DOM as it was:
+ *
+ * - `invalid-argument` `toast/invalid-option`: `options` is not an object, `limit` is not a
+ *   non-negative integer, or `timeout` is not a non-negative number.
+ * - `invalid-markup` `toast/not-an-element`: the `viewport` option is not an element.
+ * - `invalid-state` `toast/already-enhanced`: the viewport already has a toast manager.
+ */
+export function createToastManager(options: ToastManagerOptions = {}): ToastManagerHandle {
+  if (typeof options !== 'object' || options === null) {
+    throw new UiError('invalid-argument', 'toast/invalid-option', 'The options of createToastManager must be an object.')
+  }
+  const { viewport, limit = DEFAULT_LIMIT, timeout: defaultTimeout = DEFAULT_TIMEOUT } = options
+  if (!(Number.isInteger(limit) && limit >= 0)) {
+    throw new UiError('invalid-argument', 'toast/invalid-option', 'limit must be a non-negative integer.')
+  }
+  if (!isTimeout(defaultTimeout)) {
+    throw new UiError('invalid-argument', 'toast/invalid-option', 'timeout must be a non-negative number of milliseconds.')
+  }
+  if (viewport !== undefined && !isElement(viewport)) {
+    throw new UiError('invalid-markup', 'toast/not-an-element', 'createToastManager needs an element as its viewport.')
+  }
+
+  const ownsViewport = viewport === undefined
+  const viewportElement = viewport ?? createViewport()
+  if (MARK in viewportElement) {
+    throw new UiError('invalid-state', 'toast/already-enhanced', 'This viewport already has a toast manager.')
+  }
+  Object.defineProperty(viewportElement, MARK, { value: true, configurable: true })
+
+  const records = new Map<number, ToastRecord>()
+  const exitTimers = new Set<ReturnType<typeof setTimeout>>()
+  let nextId = 1
+  let destroyed = false
+  const assertLive = () => {
+    if (destroyed) throw new UiError('invalid-state', 'toast/destroyed', 'This toast manager is destroyed.')
+  }
+
+  const stopTimer = (record: ToastRecord) => {
+    if (record.timer !== undefined) {
+      clearTimeout(record.timer)
+      record.timer = undefined
+    }
+  }
+
+  const startTimer = (record: ToastRecord, ms: number) => {
+    record.remaining = ms
+    record.deadline = Date.now() + ms
+    record.timer = setTimeout(() => {
+      record.timer = undefined
+      closeToast(record)
+    }, ms)
+  }
+
+  const pauseTimer = (record: ToastRecord) => {
+    if (record.timer === undefined) return
+    record.remaining = Math.max(0, record.deadline - Date.now())
+    stopTimer(record)
+  }
+
+  const resumeTimer = (record: ToastRecord) => {
+    if (record.closed || record.timer !== undefined || !record.shown || record.hovered || record.focused) return
+    startTimer(record, record.remaining)
+  }
+
+  /** Shows the oldest toast that the limit holds, whose timer starts when it appears. */
+  const releaseHeld = () => {
+    for (const record of records.values()) {
+      if (record.shown) continue
+      record.shown = true
+      record.element.hidden = false
+      if (record.timeout > 0) startTimer(record, record.timeout)
+      return
+    }
+  }
+
+  const closeToast = (record: ToastRecord) => {
+    if (record.closed) return
+    record.closed = true
+    stopTimer(record)
+    records.delete(record.id)
+    if (record.shown) {
+      // D-13: a closing toast gets hidden. Where the browser keeps it rendered while `display`
+      // transitions to none (the `allow-discrete` floor behavior), the node goes when the exit
+      // transition ends; where none runs (Firefox, reduced motion, a zero `--ui-duration`), it
+      // goes at once (D-05: the close works without the transition). A toast that the limit holds
+      // was never rendered, so there is nothing to fade out.
+      record.element.hidden = true
+      const ms = record.element.getAnimations().length > 0 ? exitMs(record.element) : 0
+      if (ms === 0) record.element.remove()
+      else {
+        const timer = setTimeout(() => record.element.remove(), ms)
+        exitTimers.add(timer)
+      }
+      releaseHeld()
+    } else {
+      record.element.remove()
+    }
+  }
+
+  return {
+    get viewport() {
+      assertLive()
+      return viewportElement
+    },
+    add(options) {
+      assertLive()
+      if (typeof options !== 'object' || options === null) {
+        throw new UiError('invalid-argument', 'toast/invalid-toast', 'The options of add must be an object.')
+      }
+      const { title: titleText, description, type, priority, timeout } = options
+      if (typeof titleText !== 'string') {
+        throw new UiError('invalid-argument', 'toast/invalid-toast', 'add needs a string title.')
+      }
+      if (description !== undefined && typeof description !== 'string') {
+        throw new UiError('invalid-argument', 'toast/invalid-toast', 'The description of add must be a string.')
+      }
+      if (type !== undefined && type !== 'error') {
+        throw new UiError('invalid-argument', 'toast/invalid-toast', 'The type of add must be "error".')
+      }
+      if (priority !== undefined && priority !== 'high') {
+        throw new UiError('invalid-argument', 'toast/invalid-toast', 'The priority of add must be "high".')
+      }
+      if (timeout !== undefined && !isTimeout(timeout)) {
+        throw new UiError('invalid-argument', 'toast/invalid-toast', 'The timeout of add must be a non-negative number of milliseconds.')
+      }
+      const toastTimeout = timeout ?? defaultTimeout
+
+      const element = document.createElement('div')
+      element.className = 'ui-chrome ui-toast'
+      const titlebar = document.createElement('div')
+      titlebar.className = 'ui-chrome-titlebar'
+      const title = document.createElement('h2')
+      title.className = 'ui-chrome-title'
+      title.textContent = titleText
+      const close = document.createElement('button')
+      close.type = 'button'
+      close.className = 'ui-button'
+      close.setAttribute('data-variant', 'ghost')
+      close.setAttribute('data-size', 'icon-sm')
+      close.setAttribute('aria-label', 'Close')
+      close.append(closeGlyph())
+      if (type !== undefined) {
+        element.setAttribute('data-type', type)
+        title.setAttribute('data-type', type)
+        close.setAttribute('data-type', type)
+      }
+      titlebar.append(title, close)
+      element.append(titlebar)
+      if (description !== undefined) {
+        const text = document.createElement('p')
+        text.className = 'ui-toast-description'
+        text.textContent = description
+        if (type !== undefined) text.setAttribute('data-type', type)
+        element.append(text)
+      }
+
+      const record: ToastRecord = {
+        id: nextId,
+        element,
+        timeout: toastTimeout,
+        remaining: toastTimeout,
+        timer: undefined,
+        deadline: 0,
+        hovered: false,
+        focused: false,
+        shown: true,
+        closed: false,
+      }
+      close.addEventListener('click', () => closeToast(record))
+      element.addEventListener('pointerenter', () => {
+        record.hovered = true
+        pauseTimer(record)
+      })
+      element.addEventListener('pointerleave', () => {
+        record.hovered = false
+        resumeTimer(record)
+      })
+      element.addEventListener('focusin', () => {
+        record.focused = true
+        pauseTimer(record)
+      })
+      element.addEventListener('focusout', event => {
+        if (record.element.contains(event.relatedTarget as Node | null)) return
+        record.focused = false
+        resumeTimer(record)
+      })
+      element.hidden = false
+      viewportElement.prepend(element)
+      records.set(record.id, record)
+      // The new toast is shown; if the stack grows past the limit, the oldest shown toast waits
+      // hidden until one closes (D-05: older toasts beyond the limit wait). Its timer starts when
+      // it is shown again.
+      const shown = [...records.values()].filter(live => live.shown)
+      if (shown.length > limit) {
+        const held = shown[0]
+        held.shown = false
+        held.element.hidden = true
+        stopTimer(held)
+      }
+      if (toastTimeout > 0) startTimer(record, toastTimeout)
+      nextId += 1
+      return {
+        id: record.id,
+        close() {
+          assertLive()
+          closeToast(record)
+        },
+      }
+    },
+    close(id) {
+      assertLive()
+      const record = records.get(id)
+      if (!record) {
+        throw new UiError('invalid-argument', 'toast/unknown-id', `No live toast of this manager has the id ${id}.`)
+      }
+      closeToast(record)
+    },
+    destroy() {
+      if (destroyed) return
+      destroyed = true
+      for (const record of records.values()) {
+        stopTimer(record)
+        record.element.remove()
+      }
+      records.clear()
+      for (const timer of exitTimers) clearTimeout(timer)
+      exitTimers.clear()
+      Reflect.deleteProperty(viewportElement, MARK)
+      if (ownsViewport) viewportElement.remove()
+    },
+  }
+}

@@ -35,6 +35,35 @@
   display: none;
 }
 
+/* Native only (the native manager marks a closing toast and a held toast with hidden, which the
+   Base UI markup never gets): a closing toast keeps rendering until its exit transition ends,
+   with `display` waiting for it; a toast held over the limit was never rendered, so no
+   transition runs and it stays out of the layout. When a held toast is shown, it fades in from
+   these values. */
+.ui-toast[hidden] {
+  opacity: 0;
+  translate: 0 var(--ui-space-3);
+  transition:
+    opacity calc(2 * var(--ui-duration)),
+    translate calc(2 * var(--ui-duration)) ease-out,
+    display calc(2 * var(--ui-duration)) allow-discrete;
+}
+
+/* Native only: a newly shown toast fades in from these values. The legacy markup starts its
+   entry with [data-starting-style], which the rule above leaves as it is. */
+@starting-style {
+  .ui-toast:not([hidden]) {
+    opacity: 0;
+    translate: 0 var(--ui-space-3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-toast[hidden] {
+    transition: none;
+  }
+}
+
 .ui-toast-description {
   margin: 0;
   padding: var(--ui-space-3);
