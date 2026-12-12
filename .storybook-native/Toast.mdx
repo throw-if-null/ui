@@ -6,12 +6,12 @@ import * as ToastStories from '../src/toast/Toast.stories'
 # Toast
 
 A toast manager shows notifications in the bottom-right corner, newest nearest the corner, up to a
-limit at once. The manager is the component's controller; it owns the viewport and the toasts it
-creates. The caller creates it, shows toasts with `add`, and destroys it when it is done.
+limit at once. The manager is the component's controller; it owns the viewport, the announcement
+regions and the toasts it creates. The caller creates it, shows toasts with `add`, and destroys it
+when it is done.
 
-Scope: this slice is the manager, the viewport and the timers. The live-region announcements, with
-the `priority: 'high'` option's assertive region, are UI-039.2 (#65); the manager already accepts
-and keeps `priority` for them.
+Scope: this slice is the manager, the viewport, the timers and the live-region announcements
+(UI-039.2).
 
 ## Markup
 
@@ -32,11 +32,15 @@ the window chrome of the component's markup; the caller writes no toast markup:
     </div>
     <p class="ui-toast-description">Tyla Glas is now a top pick.</p>
   </div>
+  <!-- The announcement regions, visually hidden -->
+  <div class="ui-toast-announce" role="alert" aria-live="assertive" aria-atomic="true"></div>
+  <div class="ui-toast-announce" role="status" aria-live="polite" aria-atomic="true"></div>
 </div>
 ```
 
 A caller who wants their own viewport element passes it as the `viewport` option. It carries the
-same classes and region attributes, with the name the caller chooses:
+same classes and region attributes, with the name the caller chooses, and the manager appends the
+two announcement regions to it as well:
 
 ```html
 <div class="ui-toast-viewport" role="region" aria-label="Server notifications" tabindex="0"></div>
@@ -59,11 +63,13 @@ same classes and region attributes, with the name the caller chooses:
     <tr><td>`ui-button`, `data-variant="ghost"`, `data-size="icon-sm"`, `aria-label="Close"`</td><td>each toast's Close button</td><td></td><td></td><td>the manager</td></tr>
     <tr><td>`ui-toast-description`</td><td>the toast's description (`<p>`)</td><td></td><td></td><td>the manager</td></tr>
     <tr><td>`hidden`</td><td>a toast over the limit, and a closing toast while its exit transition runs</td><td></td><td></td><td>the manager</td></tr>
+    <tr><td>`ui-toast-announce`</td><td>the two announcement regions</td><td></td><td></td><td>the manager</td></tr>
+    <tr><td>`role`, `aria-live`, `aria-atomic`</td><td>the announcement regions</td><td>`alert`/`assertive`/`true` and `status`/`polite`/`true`</td><td></td><td>the manager</td></tr>
   </tbody>
 </table>
 
 - The title and the description are written with `textContent`: message text renders as text,
-  never as markup.
+  never as markup. The announcements carry the same text, also written with `textContent`.
 - A toast over the limit has `hidden`, which takes it out of the layout and the focus order, as
   Base UI's `data-limited` and `inert` did (D-13).
 
@@ -72,8 +78,15 @@ same classes and region attributes, with the name the caller chooses:
 - The viewport is a region named "Notifications" (or the caller's name). A toast has no role and
   no dialog semantics (D-05); its title is an `<h2>` and its description a `<p>`.
 - Tab reaches the viewport and then each shown toast's Close button. The F6 shortcut is dropped
-  (D-05): the viewport is reachable with Tab.
-- Screen readers are announced through the polite and assertive live regions of UI-039.2.
+  (D-05): the viewport is reachable with Tab, and adding a toast never moves focus.
+- Every toast is announced through a live region the manager creates with the viewport: a polite
+  `status` region, and an assertive `alert` region for a `priority: 'high'` toast (D-05). The
+  region persists and its content is replaced, so a screen reader announces the newest message and
+  never re-reads an older one. Each announcement carries the title and, when `add` gets one, the
+  description.
+- That a screen reader announces a message exactly once, and how each engine treats the regions,
+  is the maintainer's manual screen-reader check (D-02, D-22): Orca with Firefox and Chromium on
+  Fedora; every other platform is a recorded gap.
 - A toast's Close button closes it; the click is the native click event, which bubbles.
 
 ## Without JavaScript
@@ -114,25 +127,28 @@ manager.destroy()
   - `description`: the text below the title bar, a string.
   - `type`: `'error'` marks the toast and its parts with `data-type="error"`, which gives the
     title bar the danger colors.
-  - `priority`: `'high'` marks the toast for the assertive announcement of UI-039.2; until that
-    lands, the manager keeps the option without announcing.
+  - `priority`: `'high'` announces the toast through the manager's assertive `alert` region; a
+    toast without `priority` is announced politely through the `status` region (D-05).
   - `timeout`: the milliseconds until the toast closes by itself; `0` keeps it until the user
     activates Close. Default: the manager's `timeout`.
 - `toast.id` identifies the toast for `manager.close()`. `toast.close()` closes it; closing a
   toast that has closed already does nothing.
 - `manager.close(id)` closes the toast with the id.
 - `manager.viewport` is the element the caller supplied, or the one the manager created.
-- `manager.destroy()` stops every timer, removes every toast and the viewport the manager
-  created, and removes the mark. A second call does nothing. Afterwards `add`, `close` and
-  `viewport` raise `invalid-state` `toast/destroyed`.
+- `manager.destroy()` stops every timer, removes every toast, the announcement regions and the
+  viewport the manager created, and removes the mark. A second call does nothing. Afterwards
+  `add`, `close` and `viewport` raise `invalid-state` `toast/destroyed`.
 - Timer rules: a toast closes by itself after its timeout, which pauses while the pointer is over
   it or the toast holds focus, and resumes with the remaining time. `timeout: 0` sets no timer.
   A toast held over the limit starts its timer when it is shown.
 - The manager dispatches no `ui:` event (D-24): a close is the native click on the Close button,
   which bubbles, and the programmatic `add`, `close` and `destroy` apply state no event reports.
+  The announcements are presentation, not a transition, and D-24's vocabulary has no event for
+  them.
 - The manager sets `data-type="error"` from the `type` option, `hidden` on a toast over the limit
   and on a closing toast while its exit transition runs, and, on the viewport it creates, the
-  class and the region attributes of the markup section. It adds no other attribute.
+  class and the region attributes of the markup section, and, on the two announcement regions it
+  creates, the `ui-toast-announce` class and their live-region roles. It adds no other attribute.
 - The manager installs no listener outside its own nodes, no global handler and no timer that
   outlives it, and nothing runs when the module is imported.
 
@@ -188,5 +204,6 @@ manager.destroy()
   wait until one closes.
 - Swipe dismissal and the F6 viewport shortcut are dropped (D-05). The close button dismisses,
   and the viewport is reachable with Tab.
-- A toast has no `role="dialog"` (D-05); it is announced through the live regions of UI-039.2.
+- A toast has no `role="dialog"` (D-05); the manager announces it through its polite `status`
+  region, or through the assertive `alert` region for `priority: 'high'`.
 - `render`, a function as `className`, and Base UI's event details have no native equivalent.
