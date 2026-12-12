@@ -95,8 +95,8 @@ test('measure-report: the report carries the stylesheet, the controller graphs a
     writeFileSync(join(dist, 'native', 'toggle', 'toggle.js'), 'import { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
     writeFileSync(join(dist, 'native', 'dialog', 'dialog.js'), 'import { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
     writeFileSync(join(dist, 'native', 'toggle-group', 'toggle-group.js'), 'import { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'native', 'toast', 'toast.js'), 'import { UiError } from "../ui-error/ui-error.js"\n')
-    writeFileSync(join(dist, 'native', 'dropdown-menu', 'dropdown-menu.js'), 'import { UiError } from "../ui-error/ui-error.js"\nimport { positionPopup } from "../positioning/positioning.js"\n')
+    writeFileSync(join(dist, 'native', 'toast', 'toast.js'), 'import { UiError } from "../ui-error/ui-error.js"\nimport { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
+    writeFileSync(join(dist, 'native', 'dropdown-menu', 'dropdown-menu.js'), 'import { UiError } from "../ui-error/ui-error.js"\nimport { positionPopup } from "../positioning/positioning.js"\nimport { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
     writeFileSync(join(dist, 'native', 'positioning', 'positioning.js'), 'export const place = () => {}\n')
     writeFileSync(join(dist, 'fonts', 'space-mono-latin-400-normal.woff2'), 'w')
     writeFileSync(join(dist, 'fonts', 'space-mono-latin-ext-400-normal.woff2'), 'w')
@@ -105,8 +105,8 @@ test('measure-report: the report carries the stylesheet, the controller graphs a
       'Toggle graph (toggle.js, controller-lifecycle.js, ui-error.js)',
       'Dialog graph (dialog.js, controller-lifecycle.js, ui-error.js)',
       'ToggleGroup graph (toggle-group.js, controller-lifecycle.js, ui-error.js)',
-      'Toast graph (toast.js, ui-error.js)',
-      'DropdownMenu graph (dropdown-menu.js, positioning.js, ui-error.js)',
+      'Toast graph (toast.js, controller-lifecycle.js, ui-error.js)',
+      'DropdownMenu graph (dropdown-menu.js, positioning.js, controller-lifecycle.js, ui-error.js)',
       'All five controllers, shared modules once',
     ])
     const { fonts } = measure(dist)

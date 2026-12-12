@@ -167,8 +167,8 @@
       "id": "trigger-state-initial-missing",
       "criterion": "trigger-state",
       "file": "src/dropdown-menu/dropdown-menu.ts",
-      "find": "  trigger.setAttribute('aria-expanded', 'false')\n  Object.defineProperty(trigger, MARK, { value: true, configurable: true })",
-      "replace": "  Object.defineProperty(trigger, MARK, { value: true, configurable: true })",
+      "find": "  trigger.setAttribute('aria-expanded', 'false')\n\n  return {\n",
+      "replace": "\n  return {\n",
       "test": "node-trigger-state"
     },
     {
@@ -218,17 +218,17 @@
     {
       "id": "duplicate-no-check",
       "criterion": "Duplicate enhancement raises invalid-state",
-      "file": "src/dropdown-menu/dropdown-menu.ts",
-      "find": "  if (Object.hasOwn(trigger, MARK)) {",
+      "file": "src/controller-lifecycle/controller-lifecycle.ts",
+      "find": "  if (Object.hasOwn(root, mark)) {",
       "replace": "  if (false) {",
       "test": "node-duplicate"
     },
     {
       "id": "duplicate-wrong-category",
       "criterion": "Duplicate enhancement raises invalid-state",
-      "file": "src/dropdown-menu/dropdown-menu.ts",
-      "find": "new UiError('invalid-state', 'dropdown-menu/already-enhanced'",
-      "replace": "new UiError('invalid-argument', 'dropdown-menu/already-enhanced'",
+      "file": "src/controller-lifecycle/controller-lifecycle.ts",
+      "find": "new UiError('invalid-state', `${component}/already-enhanced`",
+      "replace": "new UiError('invalid-argument', `${component}/already-enhanced`",
       "test": "node-duplicate"
     },
     {
@@ -236,7 +236,7 @@
       "criterion": "Invalid markup raises invalid-markup and leaves the DOM unchanged",
       "file": "src/dropdown-menu/dropdown-menu.ts",
       "find": "export function createDropdownMenu(trigger: HTMLButtonElement, options: DropdownMenuOptions = {}): DropdownMenuHandle {\n",
-      "replace": "export function createDropdownMenu(trigger: HTMLButtonElement, options: DropdownMenuOptions = {}): DropdownMenuHandle {\n  Object.defineProperty(trigger, MARK, { value: true, configurable: true })\n",
+      "replace": "export function createDropdownMenu(trigger: HTMLButtonElement, options: DropdownMenuOptions = {}): DropdownMenuHandle {\n  createControllerLifecycle(trigger, 'dropdown-menu')\n",
       "test": "node-invalid-markup"
     },
     {
@@ -306,17 +306,17 @@
     {
       "id": "destroy-abort",
       "criterion": "After destroy() no listener remains",
-      "file": "src/dropdown-menu/dropdown-menu.ts",
-      "find": "      close(false)\n      listeners.abort()\n      if (addedExpanded) trigger.removeAttribute('aria-expanded')",
-      "replace": "      close(false)\n      if (addedExpanded) trigger.removeAttribute('aria-expanded')",
+      "file": "src/controller-lifecycle/controller-lifecycle.ts",
+      "find": "      listeners.abort()\n",
+      "replace": "",
       "test": "node-destroy"
     },
     {
       "id": "destroy-close-removed",
       "criterion": "destroy() closes an open menu",
       "file": "src/dropdown-menu/dropdown-menu.ts",
-      "find": "      close(false)\n      listeners.abort()\n      if (addedExpanded) trigger.removeAttribute('aria-expanded')",
-      "replace": "      listeners.abort()\n      if (addedExpanded) trigger.removeAttribute('aria-expanded')",
+      "find": "    close(false)\n    if (addedExpanded) trigger.removeAttribute('aria-expanded')",
+      "replace": "    if (addedExpanded) trigger.removeAttribute('aria-expanded')",
       "test": "node-destroy"
     },
     {
@@ -329,7 +329,7 @@
           "replace": ""
         },
         {
-          "find": "      if (addedExpanded) trigger.removeAttribute('aria-expanded')\n",
+          "find": "    if (addedExpanded) trigger.removeAttribute('aria-expanded')\n",
           "replace": ""
         }
       ],
@@ -339,7 +339,7 @@
       "id": "destroy-positioning-kept",
       "criterion": "After destroy() no positioning write remains",
       "file": "src/dropdown-menu/dropdown-menu.ts",
-      "find": "      for (const property of ['left', 'top', '--available-height', '--anchor-width', '--transform-origin']) {\n        menu.style.removeProperty(property)\n      }\n",
+      "find": "    for (const property of ['left', 'top', '--available-height', '--anchor-width', '--transform-origin']) {\n      menu.style.removeProperty(property)\n    }\n",
       "replace": "",
       "test": "node-destroy"
     },
@@ -347,15 +347,15 @@
       "id": "destroy-data-side-kept",
       "criterion": "After destroy() no added attribute remains",
       "file": "src/dropdown-menu/dropdown-menu.ts",
-      "find": "      menu.removeAttribute('data-side')\n      menu.removeAttribute('data-align')\n",
+      "find": "    menu.removeAttribute('data-side')\n    menu.removeAttribute('data-align')\n",
       "replace": "",
       "test": "node-destroy"
     },
     {
       "id": "destroy-mark-kept",
       "criterion": "After destroy() no mark remains, and re-enhancement works",
-      "file": "src/dropdown-menu/dropdown-menu.ts",
-      "find": "      Reflect.deleteProperty(trigger, MARK)",
+      "file": "src/controller-lifecycle/controller-lifecycle.ts",
+      "find": "      Reflect.deleteProperty(root, mark)\n",
       "replace": "",
       "test": "node-destroy"
     },
@@ -483,8 +483,8 @@
       "id": "import-sets-global",
       "criterion": "Nothing runs on import",
       "file": "src/dropdown-menu/dropdown-menu.ts",
-      "find": "const MARK = Symbol.for('@throw-if-null/ui:dropdown-menu')\n",
-      "replace": "const MARK = Symbol.for('@throw-if-null/ui:dropdown-menu')\n;(globalThis as unknown as Record<string, unknown>).uiMenus = []\n",
+      "find": "import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'\n",
+      "replace": "import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'\n;(globalThis as unknown as Record<string, unknown>).uiMenus = []\n",
       "test": "import-no-global-change"
     },
     {
