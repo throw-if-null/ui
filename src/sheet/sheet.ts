@@ -1,0 +1,89 @@
+import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'
+import { UiError } from '../ui-error/ui-error.js'
+
+export interface SheetOptions {
+  /** Default `true`. A click on the backdrop closes the sheet. */
+  closeOnBackdropClick?: boolean
+}
+
+export interface SheetHandle {
+  /**
+   * Removes the controller's listeners and its mark from the sheet. It leaves the sheet open or
+   * closed as it is. A second call does nothing.
+   */
+  destroy(): void
+}
+
+/**
+ * Adds to a `<dialog>` what the browsers at the support floor do not do natively, as `createDialog`
+ * does for `ui-dialog` (D-21); the mark and the error codes are the sheet's own:
+ *
+ * - A click on a `<button commandfor="<sheet id>" command="show-modal">`, the command in any
+ *   letter case, opens the sheet with `showModal()`. The buttons are found in the sheet's
+ *   document or shadow root when the controller is created.
+ * - A click on the backdrop closes the sheet, unless `closeOnBackdropClick` is `false`. A press
+ *   that starts or ends inside the sheet is not a backdrop click.
+ *
+ * The browser handles the rest: Escape, focus, inertness, the scroll lock and the close button's
+ * `<form method="dialog">`. The controller adds no attribute, dispatches no event and adds no
+ * listener outside the sheet and its trigger buttons.
+ *
+ * Raises a `UiError`, before it changes anything:
+ * - `invalid-markup`, `sheet/not-a-dialog`: `sheet` is not a `<dialog>` element.
+ * - `invalid-argument`, `sheet/invalid-option`: `options` is not an object, or
+ *   `closeOnBackdropClick` is not a boolean.
+ * - `invalid-state`, `sheet/already-enhanced`: the sheet already has a controller.
+ */
+export function createSheet(sheet: HTMLDialogElement, options: SheetOptions = {}): SheetHandle {
+  // The type tag rather than instanceof, so that a sheet from another window passes too.
+  if (Object.prototype.toString.call(sheet) !== '[object HTMLDialogElement]') {
+    throw new UiError('invalid-markup', 'sheet/not-a-dialog', 'createSheet needs a <dialog> element.')
+  }
+  if (typeof options !== 'object' || options === null) {
+    throw new UiError('invalid-argument', 'sheet/invalid-option', 'The options of createSheet must be an object.')
+  }
+  const { closeOnBackdropClick = true } = options
+  if (typeof closeOnBackdropClick !== 'boolean') {
+    throw new UiError('invalid-argument', 'sheet/invalid-option', 'closeOnBackdropClick must be a boolean.')
+  }
+  const lifecycle = createControllerLifecycle(sheet, 'sheet')
+  const { signal } = lifecycle
+
+  for (const trigger of triggersOf(sheet)) {
+    // Where the browser supports invoker commands, it opens the sheet after this listener, and
+    // its showModal() does nothing on an open sheet.
+    trigger.addEventListener('click', () => {
+      if (!sheet.open) sheet.showModal()
+    }, { signal })
+  }
+
+  if (closeOnBackdropClick) {
+    // A click on ::backdrop targets the sheet, at a point outside the sheet's box. A click
+    // whose press started on the sheet's content and ended on the backdrop targets the sheet
+    // too, so the press must have been on the backdrop as well.
+    const onBackdrop = (event: MouseEvent) => {
+      if (event.target !== sheet) return false
+      const box = sheet.getBoundingClientRect()
+      return event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom
+    }
+    let pressedOnBackdrop = false
+    sheet.addEventListener('pointerdown', event => {
+      pressedOnBackdrop = onBackdrop(event)
+    }, { signal })
+    sheet.addEventListener('click', event => {
+      if (pressedOnBackdrop && onBackdrop(event)) sheet.close()
+      pressedOnBackdrop = false
+    }, { signal })
+  }
+
+  return {
+    destroy: lifecycle.destroy,
+  }
+}
+
+function triggersOf(sheet: HTMLDialogElement): HTMLButtonElement[] {
+  if (!sheet.id) return []
+  const root = sheet.getRootNode() as ParentNode
+  return [...root.querySelectorAll<HTMLButtonElement>('button[commandfor]')].filter(button =>
+    button.getAttribute('commandfor') === sheet.id && button.getAttribute('command')?.toLowerCase() === 'show-modal')
+}
