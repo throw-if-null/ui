@@ -81,7 +81,8 @@ Rules for this package:
   a changeset (`npx changeset`).
 - An agent runs only the checks of the code it changed: lint, typecheck, build, and the story and
   `*.test.mjs` tests of the component it changed (`DECISIONS.md` D-22). CI runs the full suite and the
-  screenshot comparison. For each new or changed assertion, add an entry to the component's or
+  screenshot comparison. A pull request that adds or changes a controller also runs
+  `npm run measure` and reports its graph's size against the D-26 and D-31 budgets. For each new or changed assertion, add an entry to the component's or
   fixture's mutation list (`src/<component>/<name>.mutations.json`, or `<fixture>/*.mutations.json` for
   a fixture folder under `examples/`) and run `npm run test:mutations -- <component|fixture-folder>`. The pack
   list of `src/consumer/` runs behind `UI_PACK=1`, which `npm run test:pack` sets. Do not break

@@ -50,16 +50,25 @@ export function measure(dist) {
   const stylesheetSize = sizes([join(dist, 'styles.css')])
   const toggleGraph = moduleGraph(join(dist, 'native', 'toggle', 'toggle.js'))
   const dialogGraph = moduleGraph(join(dist, 'native', 'dialog', 'dialog.js'))
+  const toggleGroupGraph = moduleGraph(join(dist, 'native', 'toggle-group', 'toggle-group.js'))
+  const toastGraph = moduleGraph(join(dist, 'native', 'toast', 'toast.js'))
+  const menuGraph = moduleGraph(join(dist, 'native', 'dropdown-menu', 'dropdown-menu.js'))
   const toggle = sizes(toggleGraph)
   const dialog = sizes(dialogGraph)
-  const combined = sizes([...new Set([...toggleGraph, ...dialogGraph])])
+  const toggleGroup = sizes(toggleGroupGraph)
+  const toast = sizes(toastGraph)
+  const menu = sizes(menuGraph)
+  const combined = sizes([...new Set([...toggleGraph, ...dialogGraph, ...toggleGroupGraph, ...toastGraph, ...menuGraph])])
   const fonts = fontSizes(join(dist, 'fonts'))
   return {
     rows: [
       { scenario: 'dist/styles.css (tokens, both themes, all components)', ...stylesheetSize },
-      { scenario: 'Toggle graph (toggle.js, ui-error.js)', ...toggle },
-      { scenario: 'Dialog graph (dialog.js, ui-error.js)', ...dialog },
-      { scenario: 'Toggle + Dialog, shared modules once', ...combined },
+      { scenario: 'Toggle graph (toggle.js, controller-lifecycle.js, ui-error.js)', ...toggle },
+      { scenario: 'Dialog graph (dialog.js, controller-lifecycle.js, ui-error.js)', ...dialog },
+      { scenario: 'ToggleGroup graph (toggle-group.js, controller-lifecycle.js, ui-error.js)', ...toggleGroup },
+      { scenario: 'Toast graph (toast.js, ui-error.js)', ...toast },
+      { scenario: 'DropdownMenu graph (dropdown-menu.js, positioning.js, ui-error.js)', ...menu },
+      { scenario: 'All five controllers, shared modules once', ...combined },
     ],
     fonts,
   }

@@ -43,8 +43,9 @@ D-01 to D-10 decide the native migration planned in
 | D-23 | [Local verification and mutation runner](docs/decisions/D-23-local-verification-and-mutation-runner.md) | 2026-12-06 | D-29 |
 | D-24 | [Native custom event naming](docs/decisions/D-24-native-custom-event-naming.md) | 2026-12-06 |  |
 | D-25 | [Native staging build in the packed tarball](docs/decisions/D-25-native-staging-build-in-the-packed-tarball.md) | 2026-12-06 |  |
-| D-26 | [Payload budgets from the vertical slice](docs/decisions/D-26-payload-budgets-from-the-vertical-slice.md) | 2026-12-07 |  |
+| D-26 | [Payload budgets from the vertical slice](docs/decisions/D-26-payload-budgets-from-the-vertical-slice.md) | 2026-12-07 | D-31 |
 | D-27 | [No lifecycle crosscut for the vertical slice](docs/decisions/D-27-no-lifecycle-crosscut-for-the-vertical-slice.md) | 2026-12-07 |  |
 | D-28 | [Popup positioning: a local module for the menu, select and tooltip](docs/decisions/D-28-popup-positioning-local-module.md) | 2026-12-09 |  |
 | D-29 | [Mutation lists cover the consumer fixtures](docs/decisions/D-29-mutation-lists-cover-the-consumer-fixtures.md) | 2026-12-10 |  |
 | D-30 | [The controller lifecycle crosscut](docs/decisions/D-30-the-controller-lifecycle-crosscut.md) | 2026-12-10 |  |
+| D-31 | [Controller graph budgets by kind](docs/decisions/D-31-controller-graph-budgets-by-kind.md) | 2026-12-12 |  |
