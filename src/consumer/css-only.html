@@ -2,16 +2,147 @@
 <html lang="en" data-theme="retro">
 <head>
   <meta charset="utf-8">
-  <title>Consumer</title>
+  <title>CSS-only families</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <h1>Account</h1>
-  <p>Sign in to continue.</p>
-  <div style="display: grid; gap: 8px; width: 280px">
-    <label class="ui-label" for="name">Name</label>
-    <input class="ui-input" id="name" placeholder="id_name">
-  </div>
-  <button type="button" class="ui-button">Enter</button>
+  <main>
+    <h1>CSS-only families</h1>
+    <p>Every family whose behavior is the browser's, on one page with no design-system JavaScript.</p>
+
+    <section aria-labelledby="button-heading">
+      <h2 class="ui-overline" id="button-heading">Button</h2>
+      <p>
+        <button type="button" class="ui-button">Save</button>
+        <button type="submit" class="ui-button" data-variant="primary" data-size="sm">Save</button>
+        <button type="button" class="ui-button" data-variant="ghost" data-size="icon" aria-label="Close">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 4l8 8M12 4l-8 8"></path>
+          </svg>
+        </button>
+        <a class="ui-button" href="#input-heading">Open input</a>
+        <label class="ui-button">
+          Import
+          <input type="file" name="house" accept=".json">
+        </label>
+        <button type="button" class="ui-button" disabled>Disabled</button>
+      </p>
+    </section>
+
+    <section aria-labelledby="input-heading">
+      <h2 class="ui-overline" id="input-heading">Input, InputGroup and Label</h2>
+      <p>
+        <label class="ui-label" for="house-name">Name</label>
+        <input class="ui-input" id="house-name" name="name">
+      </p>
+      <div class="ui-input-group" style="width: 280px">
+        <span class="ui-input-group-icon" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="7" cy="7" r="4.5"></circle>
+            <path d="M10.5 10.5L14 14"></path>
+          </svg>
+        </span>
+        <input class="ui-input" aria-label="Search location" placeholder="Search...">
+      </div>
+    </section>
+
+    <section aria-labelledby="textarea-heading">
+      <h2 class="ui-overline" id="textarea-heading">Textarea</h2>
+      <label class="ui-label" for="notes">Notes</label>
+      <textarea class="ui-textarea" id="notes" name="notes" placeholder="First impressions, questions..."></textarea>
+    </section>
+
+    <section aria-labelledby="badge-heading">
+      <h2 class="ui-overline" id="badge-heading">Badge, Text and Overline</h2>
+      <p>
+        <span class="ui-badge">Status</span>
+        <span class="ui-badge" data-variant="accent">New</span>
+        <span class="ui-text" data-size="md" data-tone="muted">Medium muted text</span>
+        <span class="ui-text" data-size="xs" data-tone="muted">Muted caption as a span</span>
+        <span class="ui-overline">Status overline</span>
+      </p>
+    </section>
+
+    <section aria-labelledby="separator-heading">
+      <h2 class="ui-overline" id="separator-heading">Separator</h2>
+      <p>Status</p>
+      <hr class="ui-separator">
+      <p>Notes</p>
+      <div style="display: flex; gap: 12px; align-items: center">
+        <span>Areas</span>
+        <hr class="ui-separator" aria-orientation="vertical">
+        <span>Houses</span>
+      </div>
+    </section>
+
+    <section aria-labelledby="window-heading">
+      <h2 class="ui-overline" id="window-heading">Window</h2>
+      <section class="ui-chrome ui-window" aria-labelledby="copy-title">
+        <div class="ui-chrome-titlebar">
+          <span class="ui-chrome-title" id="copy-title">Copy</span>
+          <button type="button" class="ui-button" data-variant="ghost" data-size="icon-sm" aria-label="Close">
+            <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
+              <path d="M4 4l8 8M12 4l-8 8"></path>
+            </svg>
+          </button>
+        </div>
+        <div class="ui-window-body">
+          <p>Copying 3 files…</p>
+        </div>
+      </section>
+    </section>
+
+    <section aria-labelledby="scroll-heading">
+      <h2 class="ui-overline" id="scroll-heading">ScrollArea</h2>
+      <div class="ui-scroll-area" tabindex="0" style="height: 160px">
+        <ul style="margin: 0; padding: 0 16px">
+          <li>House 1</li>
+          <li>House 2</li>
+          <li>House 3</li>
+          <li>House 4</li>
+          <li>House 5</li>
+          <li>House 6</li>
+          <li>House 7</li>
+          <li>House 8</li>
+          <li>House 9</li>
+          <li>House 10</li>
+        </ul>
+      </div>
+    </section>
+
+    <section aria-labelledby="slider-heading">
+      <h2 class="ui-overline" id="slider-heading">Slider</h2>
+      <input class="ui-slider" type="range" min="10" max="100" step="5" value="60" aria-label="Opacity" style="width: 240px">
+    </section>
+
+    <section aria-labelledby="docked-heading">
+      <h2 class="ui-overline" id="docked-heading">DockedPanel</h2>
+      <div style="display: flex; height: 320px">
+        <section class="ui-chrome ui-docked-panel" data-side="left" aria-labelledby="house-2-title" style="width: 280px">
+          <div class="ui-docked-panel-header">
+            <span class="ui-chrome-title" id="house-2-title">House 2</span>
+            <button type="button" class="ui-button" data-variant="ghost" data-size="icon-sm" aria-label="Close">
+              <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
+                <path d="M4 4l8 8M12 4l-8 8"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="ui-scroll-area ui-docked-panel-body" tabindex="0">
+            <div class="ui-docked-panel-content">
+              <p>Log entry 1</p>
+              <p>Log entry 2</p>
+              <p>Log entry 3</p>
+              <p>Log entry 4</p>
+              <p>Log entry 5</p>
+              <p>Log entry 6</p>
+              <p>Log entry 7</p>
+              <p>Log entry 8</p>
+            </div>
+          </div>
+        </section>
+        <div style="flex: 1; padding: 16px">Map</div>
+      </div>
+    </section>
+  </main>
 </body>
 </html>

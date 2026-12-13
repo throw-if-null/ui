@@ -24,10 +24,12 @@ Layout:
 - `src/class-name/`, `src/window-chrome/`: internal crosscuts. `class-name` merges a consumer
   `className` with a component's base class. `window-chrome` holds the frame, title bar and overlay
   styles that every window-like component shares.
-- `src/consumer/`: the consumer-proof harness of the native build (UI-018): the static fixture pages
-  `css-only.html` and `toggle.html`, their tests in `consumer.test.mjs`, and the packed-consumer
-  trial in `pack.test.mjs`, with the mutation lists beside them. The tests serve the pages and
-  `dist/` from the non-root path `/ui/` of a local HTTP server, and `pack.test.mjs` installs the
+- `src/consumer/`: the consumer-proof harness of the native build (UI-018, UI-040): the static
+  fixture pages `css-only.html`, which holds every family without a controller, and one page per
+  controller family (`dialog.html`, `select.html`, `toast.html`, …), their tests in
+  `consumer.test.mjs`, and the packed-consumer trial in `pack.test.mjs`, with the mutation lists
+  beside them. The tests serve the pages and `dist/` from the non-root path `/ui/` of a local HTTP
+  server, check each page with scripts enabled and disabled, and `pack.test.mjs` installs the
   `npm pack` tarball into a clean fixture. `npm run build` first; `pack.test.mjs` runs behind
   `UI_PACK=1`, which `npm run test:pack` sets.
 - `examples/`: the consumer fixtures outside the package (UI-041, UI-042): the HTMX fragment
