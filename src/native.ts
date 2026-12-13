@@ -28,6 +28,9 @@ export type { ToggleChangeDetail, ToggleHandle } from './toggle/toggle.js'
 export { createToggleGroup } from './toggle-group/toggle-group.js'
 export type { ToggleGroupChangeDetail, ToggleGroupHandle, ToggleGroupOptions } from './toggle-group/toggle-group.js'
 
+export { createToolbar } from './toolbar/toolbar.js'
+export type { ToolbarHandle, ToolbarOptions } from './toolbar/toolbar.js'
+
 export { createTooltip, createTooltipGroup } from './tooltip/tooltip.js'
 export type { TooltipGroup, TooltipGroupOptions, TooltipHandle, TooltipOptions, TooltipPlacement } from './tooltip/tooltip.js'
 
