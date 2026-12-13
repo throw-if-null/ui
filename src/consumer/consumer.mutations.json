@@ -52,6 +52,14 @@
       "test": "controller-page"
     },
     {
+      "id": "toolbar-relative-url",
+      "criterion": "controller-page",
+      "file": "src/consumer/toolbar.html",
+      "find": "from './native/toolbar/toolbar.js'",
+      "replace": "from '/native/toolbar/toolbar.js'",
+      "test": "controller-page"
+    },
+    {
       "id": "controller-selective-graph",
       "criterion": "controller-page",
       "file": "src/toggle/toggle.ts",
@@ -73,6 +81,14 @@
       "file": "src/consumer/toggle.html",
       "find": "aria-pressed=\"false\"",
       "replace": "aria-pressed=\"true\"",
+      "test": "no-js"
+    },
+    {
+      "id": "no-js-toolbar-state",
+      "criterion": "no-js",
+      "file": "src/consumer/toolbar.html",
+      "find": "id=\"place-pin\" data-variant=\"ghost\" data-size=\"icon\" aria-label=\"Place pin\" aria-pressed=\"false\"",
+      "replace": "id=\"place-pin\" data-variant=\"ghost\" data-size=\"icon\" aria-label=\"Place pin\" aria-pressed=\"true\"",
       "test": "no-js"
     },
     {
