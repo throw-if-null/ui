@@ -26,7 +26,8 @@ Layout:
   styles that every window-like component shares.
 - `src/consumer/`: the consumer-proof harness of the native build (UI-018, UI-040): the static
   fixture pages `css-only.html`, which holds every family without a controller, and one page per
-  controller family (`dialog.html`, `select.html`, `toast.html`, …), their tests in
+  controller family (`dialog.html`, `select.html`, `toast.html`, …), plus `lifecycle.html` for the
+  100-cycle stress and `nested.html` for the nested overlays, their tests in
   `consumer.test.mjs`, and the packed-consumer trial in `pack.test.mjs`, with the mutation lists
   beside them. The tests serve the pages and `dist/` from the non-root path `/ui/` of a local HTTP
   server, check each page with scripts enabled and disabled, and `pack.test.mjs` installs the

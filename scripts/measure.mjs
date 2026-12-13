@@ -57,6 +57,8 @@ export function measure(dist) {
   const selectGraph = moduleGraph(join(dist, 'native', 'select', 'select.js'))
   const sheetGraph = moduleGraph(join(dist, 'native', 'sheet', 'sheet.js'))
   const tooltipGraph = moduleGraph(join(dist, 'native', 'tooltip', 'tooltip.js'))
+  const toolbarGraph = moduleGraph(join(dist, 'native', 'toolbar', 'toolbar.js'))
+  const dockedPanelGraph = moduleGraph(join(dist, 'native', 'docked-panel', 'docked-panel.js'))
   const toggle = sizes(toggleGraph)
   const dialog = sizes(dialogGraph)
   const alertDialog = sizes(alertDialogGraph)
@@ -66,7 +68,9 @@ export function measure(dist) {
   const select = sizes(selectGraph)
   const sheet = sizes(sheetGraph)
   const tooltip = sizes(tooltipGraph)
-  const combined = sizes([...new Set([...toggleGraph, ...dialogGraph, ...alertDialogGraph, ...toggleGroupGraph, ...toastGraph, ...menuGraph, ...selectGraph, ...sheetGraph, ...tooltipGraph])])
+  const toolbar = sizes(toolbarGraph)
+  const dockedPanel = sizes(dockedPanelGraph)
+  const combined = sizes([...new Set([...toggleGraph, ...dialogGraph, ...alertDialogGraph, ...toggleGroupGraph, ...toastGraph, ...menuGraph, ...selectGraph, ...sheetGraph, ...tooltipGraph, ...toolbarGraph, ...dockedPanelGraph])])
   const fonts = fontSizes(join(dist, 'fonts'))
   return {
     rows: [
@@ -80,7 +84,9 @@ export function measure(dist) {
       { scenario: 'Select graph (select.js, positioning.js, controller-lifecycle.js, ui-error.js)', ...select },
       { scenario: 'Sheet graph (sheet.js, controller-lifecycle.js, ui-error.js)', ...sheet },
       { scenario: 'Tooltip graph (tooltip.js, positioning.js, controller-lifecycle.js, ui-error.js)', ...tooltip },
-      { scenario: 'All nine controllers, shared modules once', ...combined },
+      { scenario: 'Toolbar graph (toolbar.js, controller-lifecycle.js, ui-error.js)', ...toolbar },
+      { scenario: 'DockedPanel graph (docked-panel.js, controller-lifecycle.js, ui-error.js)', ...dockedPanel },
+      { scenario: 'All eleven controllers, shared modules once', ...combined },
     ],
     fonts,
   }

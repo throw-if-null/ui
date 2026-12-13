@@ -375,6 +375,80 @@ for (const engine of ENGINES) {
       }
     })
 
+    test('lifecycle-page: every controller survives 100 create/destroy cycles without a duplicate event, a leaked node or a lost behavior', async () => {
+      const harness = await startServer()
+      try {
+        const context = await browser.newContext()
+        const page = await context.newPage()
+        await page.goto(`${harness.origin}${MOUNT}lifecycle.html`)
+        await page.waitForFunction(() => window.lifecycleReady === true, null, { timeout: 30000 })
+        assert.deepEqual(await page.evaluate(() => window.lifecycleReport), {
+          toggle: { nodesStable: true, changes: 1, pressed: 'true' },
+          toggleGroup: { nodesStable: true, changes: 1, value: ['b'] },
+          dropdownMenu: { nodesStable: true, changes: 1, value: 'b' },
+          select: { nodesStable: true, changes: 1, value: 'GB' },
+          tooltip: { nodesStable: true, opened: true, openedAfterDestroy: false },
+          toast: { nodesStable: true, viewports: 0, shown: 1, afterDestroy: 0 },
+          toolbar: { nodesStable: true, focusEvents: 1, active: 'tool-b' },
+          dockedPanel: { nodesStable: true, requests: 1 },
+          dialog: { nodesStable: true, opened: true, closed: true },
+          alertDialog: { nodesStable: true, opened: true, closed: true },
+          sheet: { nodesStable: true, opened: true, closed: true },
+        })
+        await context.close()
+      } finally {
+        await stopServer(harness)
+      }
+    })
+
+    test('nested-overlays: a menu in a sheet, a select in a docked panel, a tooltip in a dialog and a dialog in a dialog close in order', async () => {
+      const harness = await startServer()
+      try {
+        const context = await browser.newContext()
+        const page = await context.newPage()
+        await page.goto(`${harness.origin}${MOUNT}nested.html`)
+        await page.waitForFunction(() => window.nestedReady === true, null, { timeout: 5000 })
+
+        await page.click('#open-sheet')
+        await page.click('#sheet-menu-trigger')
+        await page.waitForSelector('#sheet-menu', { state: 'visible' })
+        await page.keyboard.press('Escape')
+        await page.waitForSelector('#sheet-menu', { state: 'hidden' })
+        assert.equal(await page.locator('#sheet').isVisible(), true, 'Escape closed the sheet with the menu')
+        await page.keyboard.press('Escape')
+        await page.waitForSelector('#sheet', { state: 'hidden' })
+
+        await page.click('#panel-select-trigger')
+        await page.waitForSelector('#panel-select-popup', { state: 'visible' })
+        await page.keyboard.press('Escape')
+        await page.waitForSelector('#panel-select-popup', { state: 'hidden' })
+        assert.deepEqual(await page.evaluate(() => window.panelCloseRequests ?? []), [], 'Escape in the select also requested a panel close')
+        await page.keyboard.press('Escape')
+        await page.waitForFunction(() => window.panelCloseRequests?.length === 1)
+
+        await page.click('#open-tip-dialog')
+        await page.hover('#dialog-tip-trigger')
+        await page.waitForFunction(() => document.getElementById('dialog-tip').matches(':popover-open'))
+        await page.keyboard.press('Escape')
+        await page.waitForFunction(() => !document.getElementById('dialog-tip').matches(':popover-open'))
+        assert.equal(await page.locator('#tip-dialog').isVisible(), true, 'Escape closed the dialog with the tooltip')
+        await page.keyboard.press('Escape')
+        await page.waitForSelector('#tip-dialog', { state: 'hidden' })
+
+        await page.click('#open-outer')
+        await page.click('#open-inner')
+        await page.waitForSelector('#inner', { state: 'visible' })
+        await page.keyboard.press('Escape')
+        await page.waitForSelector('#inner', { state: 'hidden' })
+        assert.equal(await page.locator('#outer').isVisible(), true, 'Escape closed both dialogs')
+        await page.keyboard.press('Escape')
+        await page.waitForSelector('#outer', { state: 'hidden' })
+        await context.close()
+      } finally {
+        await stopServer(harness)
+      }
+    })
+
     for (const entry of CONTROLLER_PAGES) {
       test(`controller-page ${entry.page}: the family initializes from a selective relative import and works`, async () => {
         const harness = await startServer()

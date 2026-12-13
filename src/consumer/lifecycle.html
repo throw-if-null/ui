@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Lifecycle stress</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <h1>Lifecycle stress</h1>
+    <p>Each controller is created and destroyed 100 times, then created once more and driven. A listener
+      a destroyed controller left behind duplicates the final event; a node it left behind changes the
+      element count.</p>
+
+    <button type="button" class="ui-button ui-toggle" id="toggle" aria-pressed="false">Toggle</button>
+
+    <div role="group" class="ui-toggle-group" aria-label="Status" id="group">
+      <button type="button" class="ui-button ui-toggle" value="a" aria-pressed="true">A</button>
+      <button type="button" class="ui-button ui-toggle" value="b" aria-pressed="false">B</button>
+    </div>
+
+    <button type="button" class="ui-button" popovertarget="menu" aria-haspopup="menu" id="menu-trigger">Menu</button>
+    <div popover class="ui-chrome ui-menu" id="menu" role="menu" tabindex="-1" aria-label="Menu">
+      <button type="button" class="ui-menu-item" role="menuitemradio" aria-checked="true" value="a">A</button>
+      <button type="button" class="ui-menu-item" role="menuitemradio" aria-checked="false" value="b">B</button>
+    </div>
+
+    <div class="ui-select-root">
+      <label id="select-label">Country</label>
+      <button type="button" class="ui-select-trigger" role="combobox" aria-haspopup="listbox"
+              aria-controls="select-list" aria-labelledby="select-label" popovertarget="select-popup" id="select-trigger">
+        <span class="ui-select-value">Sweden</span>
+      </button>
+      <div popover class="ui-chrome ui-select-popup" id="select-popup" role="presentation" tabindex="-1">
+        <div class="ui-select-list" role="listbox" id="select-list" aria-labelledby="select-label">
+          <div class="ui-select-item" role="option" aria-selected="true" data-value="SE">
+            <span class="ui-select-indicator" aria-hidden="true"></span>
+            <div class="ui-select-item-text">Sweden</div>
+          </div>
+          <div class="ui-select-item" role="option" aria-selected="false" data-value="GB">
+            <span class="ui-select-indicator" aria-hidden="true"></span>
+            <div class="ui-select-item-text">United Kingdom</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="ui-button" aria-describedby="tip" id="tip-trigger">Tooltip</button>
+    <div id="tip" popover="manual" class="ui-tooltip" role="tooltip">Hint</div>
+
+    <div role="toolbar" class="ui-chrome ui-toolbar" id="toolbar" aria-label="Tools">
+      <button type="button" class="ui-button" id="tool-a">A</button>
+      <button type="button" class="ui-button" id="tool-b">B</button>
+    </div>
+
+    <section class="ui-chrome ui-docked-panel" id="panel" data-side="left" aria-labelledby="panel-title" style="width: 240px">
+      <div class="ui-docked-panel-header">
+        <span class="ui-chrome-title" id="panel-title">Panel</span>
+      </div>
+      <div class="ui-scroll-area ui-docked-panel-body" tabindex="0">
+        <div class="ui-docked-panel-content">
+          <button type="button" class="ui-button" id="panel-action">Action</button>
+        </div>
+      </div>
+    </section>
+
+    <button type="button" class="ui-button" commandfor="dialog" command="show-modal" id="dialog-trigger">Dialog</button>
+    <dialog class="ui-chrome ui-dialog" id="dialog" aria-labelledby="dialog-title">
+      <div class="ui-chrome-titlebar ui-dialog-header"><h2 class="ui-chrome-title" id="dialog-title">Dialog</h2></div>
+      <form method="dialog"><button class="ui-button">Close</button></form>
+    </dialog>
+
+    <button type="button" class="ui-button" commandfor="alert" command="show-modal" id="alert-trigger">Alert</button>
+    <dialog role="alertdialog" class="ui-chrome ui-alert-dialog" id="alert" aria-labelledby="alert-title">
+      <div class="ui-chrome-titlebar ui-alert-dialog-header"><h2 class="ui-chrome-title" id="alert-title">Alert</h2></div>
+      <form method="dialog"><button class="ui-button" value="cancel">Cancel</button></form>
+    </dialog>
+
+    <button type="button" class="ui-button" commandfor="sheet" command="show-modal" id="sheet-trigger">Sheet</button>
+    <dialog class="ui-chrome ui-sheet" data-side="right" id="sheet" aria-labelledby="sheet-title">
+      <div class="ui-chrome-titlebar ui-sheet-header"><h2 class="ui-chrome-title" id="sheet-title">Sheet</h2></div>
+      <form method="dialog"><button class="ui-button">Close</button></form>
+    </dialog>
+  </main>
+  <script type="module">
+    import { createAlertDialog } from './native/alert-dialog/alert-dialog.js'
+    import { createDialog } from './native/dialog/dialog.js'
+    import { createDockedPanel } from './native/docked-panel/docked-panel.js'
+    import { createDropdownMenu } from './native/dropdown-menu/dropdown-menu.js'
+    import { createSelect } from './native/select/select.js'
+    import { createSheet } from './native/sheet/sheet.js'
+    import { createToastManager } from './native/toast/toast.js'
+    import { createToggle } from './native/toggle/toggle.js'
+    import { createToggleGroup } from './native/toggle-group/toggle-group.js'
+    import { createToolbar } from './native/toolbar/toolbar.js'
+    import { createTooltip } from './native/tooltip/tooltip.js'
+
+    const CYCLES = 100
+    const report = {}
+    const countNodes = () => document.querySelectorAll('*').length
+
+    // Runs `create` and `destroy` 100 times and reports whether the element count stayed the same.
+    function cycles(create) {
+      const before = countNodes()
+      for (let index = 0; index < CYCLES; index += 1) {
+        create().destroy()
+      }
+      return countNodes() === before
+    }
+
+    {
+      const button = document.getElementById('toggle')
+      const nodesStable = cycles(() => createToggle(button))
+      let changes = 0
+      button.addEventListener('ui:toggle-change', () => { changes += 1 })
+      const handle = createToggle(button)
+      button.click()
+      report.toggle = { nodesStable, changes, pressed: button.getAttribute('aria-pressed') }
+      handle.destroy()
+    }
+
+    {
+      const group = document.getElementById('group')
+      const nodesStable = cycles(() => createToggleGroup(group))
+      let changes = 0
+      group.addEventListener('ui:toggle-group-change', () => { changes += 1 })
+      const handle = createToggleGroup(group)
+      group.querySelector('[value="b"]').click()
+      report.toggleGroup = { nodesStable, changes, value: handle.value }
+      handle.destroy()
+    }
+
+    {
+      const trigger = document.getElementById('menu-trigger')
+      const menu = document.getElementById('menu')
+      const nodesStable = cycles(() => createDropdownMenu(trigger))
+      let changes = 0
+      menu.addEventListener('ui:dropdown-menu-change', () => { changes += 1 })
+      const handle = createDropdownMenu(trigger)
+      trigger.click()
+      menu.querySelector('[value="b"]').click()
+      report.dropdownMenu = { nodesStable, changes, value: handle.value }
+      handle.destroy()
+    }
+
+    {
+      const trigger = document.getElementById('select-trigger')
+      const nodesStable = cycles(() => createSelect(trigger))
+      let changes = 0
+      trigger.addEventListener('ui:select-change', () => { changes += 1 })
+      const handle = createSelect(trigger)
+      trigger.click()
+      document.querySelector('#select-list [data-value="GB"]').click()
+      report.select = { nodesStable, changes, value: handle.value }
+      handle.destroy()
+    }
+
+    {
+      const trigger = document.getElementById('tip-trigger')
+      const tip = document.getElementById('tip')
+      const wait = () => new Promise(resolve => setTimeout(resolve, 10))
+      const nodesStable = cycles(() => createTooltip(trigger, { delay: 0 }))
+      const handle = createTooltip(trigger, { delay: 0 })
+      trigger.focus()
+      await wait()
+      const opened = tip.matches(':popover-open')
+      handle.destroy()
+      trigger.blur()
+      trigger.focus()
+      await wait()
+      const openedAfterDestroy = tip.matches(':popover-open')
+      report.tooltip = { nodesStable, opened, openedAfterDestroy }
+    }
+
+    {
+      const before = countNodes()
+      for (let index = 0; index < CYCLES; index += 1) {
+        const manager = createToastManager({ timeout: 0 })
+        manager.add({ title: 'Stress' })
+        manager.destroy()
+      }
+      const nodesStable = countNodes() === before
+      const viewports = document.querySelectorAll('.ui-toast-viewport').length
+      const manager = createToastManager({ timeout: 0 })
+      manager.add({ title: 'Final' })
+      const shown = document.querySelectorAll('.ui-toast').length
+      manager.destroy()
+      report.toast = { nodesStable, viewports, shown, afterDestroy: document.querySelectorAll('.ui-toast').length }
+    }
+
+    {
+      const toolbar = document.getElementById('toolbar')
+      const first = document.getElementById('tool-a')
+      const nodesStable = cycles(() => createToolbar(toolbar))
+      let focusEvents = 0
+      toolbar.addEventListener('focusin', () => { focusEvents += 1 })
+      const handle = createToolbar(toolbar)
+      first.focus()
+      focusEvents = 0
+      first.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+      report.toolbar = { nodesStable, focusEvents, active: document.activeElement.id }
+      handle.destroy()
+    }
+
+    {
+      const panel = document.getElementById('panel')
+      const nodesStable = cycles(() => createDockedPanel(panel))
+      let requests = 0
+      panel.addEventListener('ui:docked-panel-close-request', () => { requests += 1 })
+      const handle = createDockedPanel(panel)
+      document.getElementById('panel-action').focus()
+      document.getElementById('panel-action').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+      report.dockedPanel = { nodesStable, requests }
+      handle.destroy()
+    }
+
+    for (const [name, dialogId, triggerId, factory] of [
+      ['dialog', 'dialog', 'dialog-trigger', createDialog],
+      ['alertDialog', 'alert', 'alert-trigger', createAlertDialog],
+      ['sheet', 'sheet', 'sheet-trigger', createSheet],
+    ]) {
+      const dialog = document.getElementById(dialogId)
+      const nodesStable = cycles(() => factory(dialog))
+      const handle = factory(dialog)
+      document.getElementById(triggerId).click()
+      const opened = dialog.open
+      if (name === 'alertDialog') dialog.querySelector('button').click()
+      else dialog.close()
+      report[name] = { nodesStable, opened, closed: !dialog.open }
+      handle.destroy()
+    }
+
+    window.lifecycleReport = report
+    window.lifecycleReady = true
+  </script>
+</body>
+</html>
