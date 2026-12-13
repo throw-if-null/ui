@@ -1,5 +1,16 @@
 # @throw-if-null/ui
 
+## 0.7.9
+
+### Patch Changes
+
+- 07c6cfa: The native DockedPanel gains its close-request controller: Escape with focus inside the panel dispatches
+  `ui:docked-panel-close-request` with `detail: { reason: 'escape' }`, and an Escape a nested popup already
+  handled (its keydown is default-prevented) dispatches nothing. The consumer performs the close. No stylesheet
+  rule changes; the emitted native modules do.
+- bd0c0cb: Select: form participation for the custom tier and a styled native `<select class="ui-select">` tier.
+- 87e045e: Add the native Toolbar controller (`createToolbar`), its stylesheet pairing, and native story.
+
 ## 0.7.8
 
 ### Patch Changes
