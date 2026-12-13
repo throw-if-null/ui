@@ -91,8 +91,7 @@ const SHARED_MODULES = new Set(['controller-lifecycle', 'ui-error', 'positioning
 const CONTROLLER_PAGES = [
   {
     page: 'alert-dialog.html',
-    family: 'alert-dialog',
-    ready: 'alertDialogReady',
+    family: 'alert-dialog',    ready: 'alertDialogReady',
     async smoke(page) {
       await page.click('#open-delete')
       assert.equal(await page.locator('#delete-house').isVisible(), true, 'the trigger did not open the alert dialog')
@@ -116,6 +115,23 @@ const CONTROLLER_PAGES = [
     },
     async withoutScripts(page) {
       await assertStaysClosedOrClosesNatively(page, '#open-login', '#login')
+    },
+  },
+  {
+    page: 'docked-panel.html',
+    family: 'docked-panel',
+    ready: 'dockedPanelReady',
+    async smoke(page) {
+      await page.focus('#panel-action')
+      await page.keyboard.press('Escape')
+      await page.waitForFunction(() => window.closeRequests?.length === 1)
+      assert.deepEqual(await page.evaluate(() => window.closeRequests), [{ reason: 'escape' }])
+    },
+    async withoutScripts(page) {
+      assert.equal(await page.locator('#house-panel').isVisible(), true, 'the panel did not render')
+      await page.focus('#panel-action')
+      await page.keyboard.press('Escape')
+      assert.equal(await page.locator('#house-panel').isVisible(), true, 'the panel closed without a controller')
     },
   },
   {
@@ -215,6 +231,28 @@ const CONTROLLER_PAGES = [
     },
   },
   {
+    page: 'toolbar.html',
+    families: ['toolbar', 'toggle', 'tooltip'],
+    ready: 'toolbarReady',
+    async smoke(page) {
+      await page.focus('#place-pin')
+      await page.keyboard.press('ArrowRight')
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'draw-area', 'the arrow key did not move focus')
+      await page.click('#place-pin')
+      assert.equal(await page.getAttribute('#place-pin', 'aria-pressed'), 'true')
+      await page.hover('#draw-area')
+      await page.waitForFunction(() => document.getElementById('draw-area-tip').matches(':popover-open'))
+    },
+    async withoutScripts(page) {
+      assert.equal(await page.getAttribute('#place-pin', 'aria-pressed'), 'false')
+      assert.equal(await page.getAttribute('#place-pin', 'tabindex'), null, 'a toolbar item has a roving tab stop without the controller')
+      await page.click('#place-pin')
+      assert.equal(await page.getAttribute('#place-pin', 'aria-pressed'), 'false', 'a click changed the state without the toggle controller')
+      await page.hover('#draw-area')
+      assert.equal(await page.locator('#draw-area-tip').isVisible(), false, 'the tooltip showed without the tooltip controller')
+    },
+  },
+  {
     page: 'tooltip.html',
     family: 'tooltip',
     ready: 'tooltipReady',
@@ -231,14 +269,13 @@ const CONTROLLER_PAGES = [
   },
 ]
 
-const CONTROLLER_FAMILIES = new Set(CONTROLLER_PAGES.map(entry => entry.family))
+const CONTROLLER_FAMILIES = new Set(CONTROLLER_PAGES.flatMap(entry => entry.families ?? [entry.family]))
 
 // The CSS-only page holds one root of every family that has no controller, so a family that
 // disappears from the page fails the test.
 const CSS_ONLY_ROOTS = [
   '.ui-badge',
   '.ui-button',
-  '.ui-docked-panel',
   '.ui-input',
   '.ui-input-group',
   '.ui-label',
@@ -354,13 +391,14 @@ for (const engine of ENGINES) {
             assert.match(path, new RegExp(`^${MOUNT}native/[^/]+/[^/]+\\.js$`), `${path} is not a native module`)
           }
           const families = moduleFamilies(modules)
-          assert.ok(families.includes(entry.family), `the page did not import ${entry.family}`)
+          const expected = entry.families ?? [entry.family]
+          for (const family of expected) assert.ok(families.includes(family), `the page did not import ${family}`)
           assert.deepEqual(
             families.filter(family => CONTROLLER_FAMILIES.has(family)).sort(),
-            [entry.family],
+            [...expected].sort(),
             'the page imported another controller family',
           )
-          assert.ok(families.every(family => family === entry.family || SHARED_MODULES.has(family)), 'the page imported an unknown module')
+          assert.ok(families.every(family => expected.includes(family) || SHARED_MODULES.has(family)), 'the page imported an unknown module')
 
           await entry.smoke(page)
           await context.close()
