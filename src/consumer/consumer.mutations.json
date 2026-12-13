@@ -5,10 +5,15 @@
       "file": "src/consumer/consumer.test.mjs",
       "name": "^css-only-page:"
     },
-    "selective-import": {
+    "controller-page": {
       "runner": "node",
       "file": "src/consumer/consumer.test.mjs",
-      "name": "^selective-import:"
+      "name": "^controller-page"
+    },
+    "no-js": {
+      "runner": "node",
+      "file": "src/consumer/consumer.test.mjs",
+      "name": "^no-js"
     }
   },
   "mutations": [
@@ -31,28 +36,52 @@
       "test": "css-only-page"
     },
     {
-      "id": "selective-toggle-graph",
-      "criterion": "selective-import",
+      "id": "css-only-family",
+      "criterion": "css-only-page",
+      "file": "src/consumer/css-only.html",
+      "find": "        <span class=\"ui-badge\">Status</span>\n        <span class=\"ui-badge\" data-variant=\"accent\">New</span>\n",
+      "replace": "",
+      "test": "css-only-page"
+    },
+    {
+      "id": "controller-relative-url",
+      "criterion": "controller-page",
+      "file": "src/consumer/toggle.html",
+      "find": "from './native/toggle/toggle.js'",
+      "replace": "from '/native/toggle/toggle.js'",
+      "test": "controller-page"
+    },
+    {
+      "id": "controller-selective-graph",
+      "criterion": "controller-page",
       "file": "src/toggle/toggle.ts",
       "edits": [
         {
           "find": "import { UiError } from '../ui-error/ui-error.js'\n",
-          "replace": "import { UiError } from '../ui-error/ui-error.js'\nimport { retroPalettes } from '../themes/retro.js'\n"
+          "replace": "import { UiError } from '../ui-error/ui-error.js'\nimport { createSelect } from '../select/select.js'\n"
         },
         {
           "find": "'createToggle needs a <button> element.'",
-          "replace": "`createToggle needs a <button> element. (${retroPalettes.length})`"
+          "replace": "`createToggle needs a <button> element. (${typeof createSelect})`"
         }
       ],
-      "test": "selective-import"
+      "test": "controller-page"
     },
     {
-      "id": "selective-relative-url",
-      "criterion": "selective-import",
+      "id": "no-js-toggle-state",
+      "criterion": "no-js",
       "file": "src/consumer/toggle.html",
-      "find": "from './native/toggle/toggle.js'",
-      "replace": "from '/native/toggle/toggle.js'",
-      "test": "selective-import"
+      "find": "aria-pressed=\"false\"",
+      "replace": "aria-pressed=\"true\"",
+      "test": "no-js"
+    },
+    {
+      "id": "no-js-popover-target",
+      "criterion": "no-js",
+      "file": "src/consumer/select.html",
+      "find": " popovertarget=\"country-popup\"",
+      "replace": "",
+      "test": "no-js"
     }
   ]
 }

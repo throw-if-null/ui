@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>AlertDialog</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <h1>AlertDialog</h1>
+    <button type="button" class="ui-button" data-variant="danger" commandfor="delete-house" command="show-modal" id="open-delete">Delete house</button>
+
+    <dialog role="alertdialog" class="ui-chrome ui-alert-dialog" id="delete-house" aria-labelledby="delete-house-title" aria-describedby="delete-house-description">
+      <div class="ui-chrome-titlebar ui-alert-dialog-header">
+        <h2 class="ui-chrome-title" id="delete-house-title">Delete this house?</h2>
+      </div>
+      <p class="ui-alert-dialog-description" id="delete-house-description">Red house and its log are deleted for all users.</p>
+      <form method="dialog">
+        <div class="ui-alert-dialog-footer">
+          <button class="ui-button" data-variant="secondary" value="cancel">Cancel</button>
+          <button class="ui-button" data-variant="danger" value="confirm">Delete</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+  <script type="module">
+    import { createAlertDialog } from './native/alert-dialog/alert-dialog.js'
+    const dialog = document.getElementById('delete-house')
+    createAlertDialog(dialog)
+    dialog.addEventListener('close', () => { window.lastReturnValue = dialog.returnValue })
+    window.alertDialogReady = true
+  </script>
+</body>
+</html>

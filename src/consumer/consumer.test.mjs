@@ -1,6 +1,7 @@
 // Feature: the native consumer. Boundary: the static HTML pages of this folder, served from the
 // non-root path /ui/ of a real HTTP server over the build output in dist/, in a real browser. The
-// pages are css-only.html and toggle.html; their criteria are the consumer criteria of UI-018.
+// pages are css-only.html, which holds every family without a controller, and one page per
+// controller family. Their criteria are the consumer criteria of UI-018 and UI-040.
 // Run `npm run build` first; the browsers are Playwright's (`npx playwright install chromium`).
 //
 // UI_ENGINES=chromium,firefox,webkit runs the tests in each listed engine, as CI does.
@@ -68,6 +69,206 @@ async function stopServer(harness) {
   await new Promise(resolvePromise => harness.server.close(resolvePromise))
 }
 
+// Every URL the page requested, as the browser saw it, so a request that left the server is
+// visible too: the pages must work offline, with no CDN and no bundler.
+function requestedUrls(page) {
+  const urls = []
+  page.on('request', request => urls.push(request.url()))
+  return urls
+}
+
+const servedModules = harness => harness.requests
+  .filter(request => request.status === 200 && request.path.endsWith('.js'))
+  .map(request => request.path)
+
+// The native module folder of each served JS path: the controller family, or a shared crosscut.
+const moduleFamilies = paths => [...new Set(paths.map(path => path.slice(`${MOUNT}native/`.length).split('/')[0]))]
+
+const SHARED_MODULES = new Set(['controller-lifecycle', 'ui-error', 'positioning', 'themes'])
+
+// One page per controller family. `ready` is the mark the page sets after it initialized the
+// controller; `smoke` drives the family once; `withoutScripts` asserts the documented fallback.
+const CONTROLLER_PAGES = [
+  {
+    page: 'alert-dialog.html',
+    family: 'alert-dialog',
+    ready: 'alertDialogReady',
+    async smoke(page) {
+      await page.click('#open-delete')
+      assert.equal(await page.locator('#delete-house').isVisible(), true, 'the trigger did not open the alert dialog')
+      await page.click('#delete-house button[value="cancel"]')
+      await page.waitForSelector('#delete-house', { state: 'hidden' })
+      assert.equal(await page.evaluate(() => window.lastReturnValue), 'cancel')
+    },
+    async withoutScripts(page) {
+      await assertStaysClosedOrClosesNatively(page, '#open-delete', '#delete-house')
+    },
+  },
+  {
+    page: 'dialog.html',
+    family: 'dialog',
+    ready: 'dialogReady',
+    async smoke(page) {
+      await page.click('#open-login')
+      assert.equal(await page.locator('#login').isVisible(), true, 'the trigger did not open the dialog')
+      await page.keyboard.press('Escape')
+      await page.waitForSelector('#login', { state: 'hidden' })
+    },
+    async withoutScripts(page) {
+      await assertStaysClosedOrClosesNatively(page, '#open-login', '#login')
+    },
+  },
+  {
+    page: 'dropdown-menu.html',
+    family: 'dropdown-menu',
+    ready: 'dropdownMenuReady',
+    async smoke(page) {
+      await page.click('#country-trigger')
+      assert.equal(await page.locator('#country-menu').isVisible(), true, 'the trigger did not open the menu')
+      await page.click('#country-menu [role="menuitemradio"][value="United Kingdom"]')
+      assert.equal(await page.evaluate(() => window.lastCountry), 'United Kingdom')
+      assert.equal(await page.getAttribute('#country-menu [value="United Kingdom"]', 'aria-checked'), 'true')
+      await page.waitForSelector('#country-menu', { state: 'hidden' })
+    },
+    async withoutScripts(page) {
+      await assertOpensAndClosesNatively(page, '#country-trigger', '#country-menu')
+    },
+  },
+  {
+    page: 'select.html',
+    family: 'select',
+    ready: 'selectReady',
+    async smoke(page) {
+      await page.click('#country-trigger')
+      assert.equal(await page.locator('#country-popup').isVisible(), true, 'the trigger did not open the listbox')
+      await page.click('#country-list [data-value="GB"]')
+      await page.waitForFunction(() => document.querySelector('.ui-select-value').textContent === 'United Kingdom')
+      assert.equal(await page.evaluate(() => window.lastCountry), 'GB')
+    },
+    async withoutScripts(page) {
+      await assertOpensAndClosesNatively(page, '#country-trigger', '#country-popup')
+    },
+  },
+  {
+    page: 'sheet.html',
+    family: 'sheet',
+    ready: 'sheetReady',
+    async smoke(page) {
+      await page.click('#open-settings')
+      assert.equal(await page.locator('#settings').isVisible(), true, 'the trigger did not open the sheet')
+      await page.keyboard.press('Escape')
+      await page.waitForSelector('#settings', { state: 'hidden' })
+    },
+    async withoutScripts(page) {
+      await assertStaysClosedOrClosesNatively(page, '#open-settings', '#settings')
+    },
+  },
+  {
+    page: 'toast.html',
+    family: 'toast',
+    ready: 'toastReady',
+    async smoke(page) {
+      assert.equal(await page.locator('.ui-toast').first().isVisible(), true, 'the manager added no visible toast')
+      await page.click('.ui-toast [aria-label="Close"]')
+      await page.waitForSelector('.ui-toast', { state: 'detached' })
+    },
+    async withoutScripts(page) {
+      assert.equal(await page.locator('.ui-toast-viewport').count(), 0, 'a viewport exists without the manager')
+      assert.equal(await page.locator('.ui-toast').count(), 0, 'a toast exists without the manager')
+    },
+  },
+  {
+    page: 'toggle-group.html',
+    family: 'toggle-group',
+    ready: 'toggleGroupReady',
+    async smoke(page) {
+      await page.click('#status [value="contacted"]')
+      assert.equal(await page.getAttribute('#status [value="contacted"]', 'aria-pressed'), 'true')
+      assert.deepEqual(await page.evaluate(() => window.lastStatus), ['contacted'])
+    },
+    async withoutScripts(page) {
+      const first = '#status [value="new"]'
+      const second = '#status [value="contacted"]'
+      assert.equal(await page.getAttribute(first, 'aria-pressed'), 'true')
+      assert.equal(await page.getAttribute(first, 'tabindex'), null, 'a toggle has a roving tab stop without the controller')
+      await page.click(second)
+      assert.equal(await page.getAttribute(second, 'aria-pressed'), 'false', 'a click changed the state without the controller')
+    },
+  },
+  {
+    page: 'toggle.html',
+    family: 'toggle',
+    ready: 'toggleReady',
+    async smoke(page) {
+      await page.evaluate(() => {
+        window.changes = []
+        document.querySelector('.ui-toggle').addEventListener('ui:toggle-change', event => window.changes.push(event.detail))
+      })
+      await page.click('.ui-toggle')
+      assert.equal(await page.getAttribute('.ui-toggle', 'aria-pressed'), 'true')
+      assert.deepEqual(await page.evaluate(() => window.changes), [{ pressed: true }])
+    },
+    async withoutScripts(page) {
+      assert.equal(await page.getAttribute('.ui-toggle', 'aria-pressed'), 'false')
+      await page.click('.ui-toggle')
+      assert.equal(await page.getAttribute('.ui-toggle', 'aria-pressed'), 'false', 'a click changed the state without the controller')
+    },
+  },
+  {
+    page: 'tooltip.html',
+    family: 'tooltip',
+    ready: 'tooltipReady',
+    async smoke(page) {
+      await page.hover('#pin-trigger')
+      await page.waitForFunction(() => document.getElementById('pin-tip').matches(':popover-open'))
+      await page.keyboard.press('Escape')
+      await page.waitForFunction(() => !document.getElementById('pin-tip').matches(':popover-open'))
+    },
+    async withoutScripts(page) {
+      await page.hover('#pin-trigger')
+      assert.equal(await page.locator('#pin-tip').isVisible(), false, 'the tooltip showed without the controller')
+    },
+  },
+]
+
+const CONTROLLER_FAMILIES = new Set(CONTROLLER_PAGES.map(entry => entry.family))
+
+// The CSS-only page holds one root of every family that has no controller, so a family that
+// disappears from the page fails the test.
+const CSS_ONLY_ROOTS = [
+  '.ui-badge',
+  '.ui-button',
+  '.ui-docked-panel',
+  '.ui-input',
+  '.ui-input-group',
+  '.ui-label',
+  '.ui-scroll-area',
+  '.ui-separator',
+  '.ui-slider',
+  '.ui-text',
+  '.ui-textarea',
+  '.ui-window',
+]
+
+async function assertStaysClosedOrClosesNatively(page, trigger, dialog) {
+  assert.equal(await page.locator(dialog).isVisible(), false, 'the dialog is open before its trigger')
+  await page.click(trigger)
+  // Invoker commands are progressive enhancement: where the browser supports them the dialog
+  // opens without a script, and the browser's own Escape closes it. Where it does not, the
+  // trigger does nothing.
+  if (await page.locator(dialog).isVisible()) {
+    await page.keyboard.press('Escape')
+    await page.waitForSelector(dialog, { state: 'hidden' })
+  }
+}
+
+async function assertOpensAndClosesNatively(page, trigger, popup) {
+  await page.click(trigger)
+  assert.equal(await page.locator(popup).isVisible(), true, 'the popover did not open without a script')
+  await page.keyboard.press('Escape')
+  await page.waitForSelector(popup, { state: 'hidden' })
+}
+
 for (const engine of ENGINES) {
   describe(engine, () => {
     let browser
@@ -78,11 +279,12 @@ for (const engine of ENGINES) {
       await browser?.close()
     })
 
-    test('css-only-page: the page served from a non-root path renders with fonts and requests no design-system JS', async () => {
+    test('css-only-page: the page served from a non-root path renders every CSS-only family with fonts and requests no design-system JS', async () => {
       const harness = await startServer()
       try {
         const context = await browser.newContext({ viewport: { width: 800, height: 600 } })
         const page = await context.newPage()
+        const urls = requestedUrls(page)
         await page.goto(`${harness.origin}${MOUNT}css-only.html`)
         // A face of each family the retro theme uses is loaded, whatever weight the page renders it at.
         await page.waitForFunction(
@@ -93,12 +295,13 @@ for (const engine of ENGINES) {
           null,
           { timeout: 5000 },
         )
+        for (const root of CSS_ONLY_ROOTS) {
+          assert.equal(await page.locator(root).first().isVisible(), true, `${root} is not visible`)
+        }
 
+        for (const url of urls) assert.ok(url.startsWith(harness.origin), `${url} left the local origin`)
         const served = harness.requests.filter(request => request.status === 200)
-        assert.ok(
-          served.some(request => request.path === `${MOUNT}styles.css`),
-          'the stylesheet was not served',
-        )
+        assert.ok(served.some(request => request.path === `${MOUNT}styles.css`), 'the stylesheet was not served')
         assert.ok(
           served.some(request => request.path.startsWith(`${MOUNT}fonts/`) && request.path.endsWith('.woff2')),
           'no font file was served',
@@ -114,38 +317,76 @@ for (const engine of ENGINES) {
       }
     })
 
-    test('selective-import: a page that imports only the Toggle module by relative URL loads only its module graph, and the toggle works', async () => {
+    test('css-only-page: with scripts disabled, every CSS-only family still renders from the prebuilt stylesheet', async () => {
       const harness = await startServer()
       try {
-        const context = await browser.newContext()
+        const context = await browser.newContext({ javaScriptEnabled: false })
         const page = await context.newPage()
-        await page.goto(`${harness.origin}${MOUNT}toggle.html`)
-        await page.waitForFunction(() => window.toggleReady === true, null, { timeout: 5000 })
-
-        const modulesRequested = harness.requests
-          .filter(request => request.path.endsWith('.js'))
-          .map(request => request.path)
-          .sort()
+        await page.goto(`${harness.origin}${MOUNT}css-only.html`)
+        for (const root of CSS_ONLY_ROOTS) {
+          assert.equal(await page.locator(root).first().isVisible(), true, `${root} is not visible without scripts`)
+        }
+        assert.ok(harness.requests.some(request => request.path === `${MOUNT}styles.css`), 'the stylesheet was not served')
         assert.deepEqual(
-          modulesRequested,
-          [
-            `${MOUNT}native/controller-lifecycle/controller-lifecycle.js`,
-            `${MOUNT}native/toggle/toggle.js`,
-            `${MOUNT}native/ui-error/ui-error.js`,
-          ].sort(),
+          harness.requests.filter(request => request.path.endsWith('.js')),
+          [],
+          'the page requested design-system JS',
         )
-
-        await page.evaluate(() => {
-          window.changes = []
-          document.querySelector('.ui-toggle').addEventListener('ui:toggle-change', event => window.changes.push(event.detail))
-        })
-        await page.click('.ui-toggle')
-        assert.equal(await page.getAttribute('.ui-toggle', 'aria-pressed'), 'true')
-        assert.deepEqual(await page.evaluate(() => window.changes), [{ pressed: true }])
         await context.close()
       } finally {
         await stopServer(harness)
       }
     })
+
+    for (const entry of CONTROLLER_PAGES) {
+      test(`controller-page ${entry.page}: the family initializes from a selective relative import and works`, async () => {
+        const harness = await startServer()
+        try {
+          const context = await browser.newContext()
+          const page = await context.newPage()
+          const urls = requestedUrls(page)
+          await page.goto(`${harness.origin}${MOUNT}${entry.page}`)
+          await page.waitForFunction(ready => window[ready] === true, entry.ready, { timeout: 5000 })
+
+          for (const url of urls) assert.ok(url.startsWith(harness.origin), `${url} left the local origin`)
+          const modules = servedModules(harness)
+          for (const path of modules) {
+            assert.match(path, new RegExp(`^${MOUNT}native/[^/]+/[^/]+\\.js$`), `${path} is not a native module`)
+          }
+          const families = moduleFamilies(modules)
+          assert.ok(families.includes(entry.family), `the page did not import ${entry.family}`)
+          assert.deepEqual(
+            families.filter(family => CONTROLLER_FAMILIES.has(family)).sort(),
+            [entry.family],
+            'the page imported another controller family',
+          )
+          assert.ok(families.every(family => family === entry.family || SHARED_MODULES.has(family)), 'the page imported an unknown module')
+
+          await entry.smoke(page)
+          await context.close()
+        } finally {
+          await stopServer(harness)
+        }
+      })
+
+      test(`no-js ${entry.page}: with scripts disabled, the family renders and degrades as documented`, async () => {
+        const harness = await startServer()
+        try {
+          const context = await browser.newContext({ javaScriptEnabled: false })
+          const page = await context.newPage()
+          await page.goto(`${harness.origin}${MOUNT}${entry.page}`)
+          assert.ok(harness.requests.some(request => request.path === `${MOUNT}styles.css`), 'the stylesheet was not served')
+          assert.deepEqual(
+            harness.requests.filter(request => request.path.endsWith('.js')),
+            [],
+            'the page requested design-system JS without scripts',
+          )
+          await entry.withoutScripts(page)
+          await context.close()
+        } finally {
+          await stopServer(harness)
+        }
+      })
+    }
   })
 }
