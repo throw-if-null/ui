@@ -2,7 +2,9 @@
   "tests": {
     "left": { "runner": "story-native", "file": "src/docked-panel/DockedPanel.stories.ts", "name": "Left" },
     "right": { "runner": "story-native", "file": "src/docked-panel/DockedPanel.stories.ts", "name": "Right" },
-    "close": { "runner": "story-native", "file": "src/docked-panel/DockedPanel.stories.ts", "name": "Closes With Button And Escape" }
+    "close": { "runner": "story-native", "file": "src/docked-panel/DockedPanel.stories.ts", "name": "Closes With Button And Escape" },
+    "escape": { "runner": "story-native", "file": "src/docked-panel/DockedPanel.stories.ts", "name": "Escape Requests Close" },
+    "escape-popup": { "runner": "story-native", "file": "src/docked-panel/DockedPanel.stories.ts", "name": "Escape In Popup Closes Popup Only" }
   },
   "mutations": [
     {
@@ -100,6 +102,22 @@
       "find": "<button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"icon-sm\" aria-label=\"Close\">",
       "replace": "<button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"icon-sm\" aria-label=\"Close\" disabled>",
       "test": "close"
+    },
+    {
+      "id": "escape-listener-removed",
+      "criterion": "escape-requests-close",
+      "file": "src/docked-panel/docked-panel.ts",
+      "find": "  panel.addEventListener('keydown', onKeyDown as EventListener, { signal })",
+      "replace": "  // panel.addEventListener('keydown', onKeyDown as EventListener, { signal })",
+      "test": "escape"
+    },
+    {
+      "id": "nested-escape-not-ignored",
+      "criterion": "escape-in-popup-closes-popup-only",
+      "file": "src/docked-panel/docked-panel.ts",
+      "find": "    if (event.defaultPrevented) return",
+      "replace": "    // if (event.defaultPrevented) return",
+      "test": "escape-popup"
     }
   ]
 }

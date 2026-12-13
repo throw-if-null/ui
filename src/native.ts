@@ -7,6 +7,8 @@ export type { AlertDialogHandle } from './alert-dialog/alert-dialog.js'
 export { createDialog } from './dialog/dialog.js'
 export type { DialogHandle, DialogOptions } from './dialog/dialog.js'
 
+export { createDockedPanel } from './docked-panel/docked-panel.js'
+export type { DockedPanelCloseRequestDetail, DockedPanelHandle, DockedPanelOptions } from './docked-panel/docked-panel.js'
 export { createDropdownMenu } from './dropdown-menu/dropdown-menu.js'
 export type { DropdownMenuChangeDetail, DropdownMenuHandle, DropdownMenuOptions, DropdownMenuPlacement } from './dropdown-menu/dropdown-menu.js'
 

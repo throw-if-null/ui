@@ -5,10 +5,9 @@ import * as DockedPanelStories from '../src/docked-panel/DockedPanel.stories'
 
 # DockedPanel
 
-A panel attached to one edge of its parent, in the page flow, named by its title. DockedPanel has
-no controller. For a modal panel, use Sheet. The close behavior — Escape inside the panel, and the
-`ui:docked-panel-close-request` event — is UI-034's, after Select's migration; the close button is
-consumer-owned markup.
+A panel attached to one edge of its parent, in the page flow, named by its title. For a modal panel,
+use Sheet. The close button is consumer-owned markup; Escape inside the panel is turned into a close
+request by the controller of UI-034, which dispatches `ui:docked-panel-close-request`.
 
 ## Markup
 
@@ -108,14 +107,29 @@ document.querySelector('.ui-docked-panel [aria-label="Close"]').addEventListener
 The section has the role `region`, named by `aria-labelledby` after its title. The section has no
 keys of its own; Tab moves through its focusable elements in DOM order, among them the scrollable
 body and the close button, which Enter, Space and a click activate. The browser handles all three.
-Escape inside the panel does not close it in native markup; the close request controller of
-UI-034 will handle it.
+Escape inside the panel, with focus in the panel, is turned by the controller into a
+`ui:docked-panel-close-request` event with `detail: { reason: 'escape' }`; the consumer performs the
+close. Without the controller, Escape does nothing.
 
 ## Without JavaScript
 
 The section renders, is named and is laid out without a script, the body scrolls, and the close
 button is a working button. Without a listener it does nothing when activated, and Escape does
 nothing.
+
+## Controller
+
+- Import: `import { createDockedPanel } from '../native.js'`.
+- `createDockedPanel(panel, options?)`: `panel` is the `<section class="ui-chrome ui-docked-panel">`. `options` is an object; the default is `{}`.
+- The handle has one method: `destroy()`, which removes the keydown listener and the mark.
+- `ui:docked-panel-close-request`: fires on the section when the user presses Escape while focus rests inside the panel and the keydown was not already handled by a nested popup. `detail: { reason: 'escape' }`. The event bubbles, is not cancelable and is not composed. The controller performs no close itself; the consumer closes the panel.
+- The controller adds no attribute. The close button and its click listener stay consumer-owned.
+- Error codes:
+  - `invalid-markup` `docked-panel/not-a-section`: `panel` is not a `<section>` element.
+  - `invalid-argument` `docked-panel/invalid-option`: `options` is not an object.
+  - `invalid-state` `docked-panel/already-enhanced`: the panel already has a docked-panel controller.
+  - `invalid-state` `docked-panel/destroyed`: a method is called on a destroyed handle.
+- Nested Escape: a popup nested in the panel, such as an open Select, handles Escape in its own keydown by calling `preventDefault()` and closing itself. The panel's keydown listener runs in the bubble phase after that, sees `defaultPrevented` and emits nothing, so Escape closes the popup only. A second Escape, with no popup open, emits one close request.
 
 ## Browser caveats
 

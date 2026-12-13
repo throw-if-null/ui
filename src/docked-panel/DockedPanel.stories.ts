@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite'
-import { expect, fn, userEvent } from 'storybook/test'
+import { expect, fn, screen, userEvent, waitFor } from 'storybook/test'
+import { createDockedPanel, createSelect } from '../native.js'
 
 // The close button of the title bar. Its SVG is the close glyph that every window-like surface
 // shares, documented in .storybook-native/Window.mdx.
@@ -154,6 +155,77 @@ export const ClosesWithButtonAndEscape: Story = {
     await step('close-click-once: a click runs the close listener once', async () => {
       await userEvent.click(close)
       await expect(onClose).toHaveBeenCalledOnce()
+    })
+  },
+}
+
+const selectMarkup = `
+  <div class="ui-select-root">
+    <button type="button" class="ui-select-trigger" role="combobox" aria-haspopup="listbox" aria-controls="country-list" aria-label="Country" popovertarget="country-popup" id="country-trigger">
+      <span class="ui-select-value">Sweden</span>
+    </button>
+    <div popover class="ui-chrome ui-select-popup" id="country-popup" role="presentation" tabindex="-1">
+      <div class="ui-select-list" role="listbox" id="country-list" aria-label="Country">
+        <div class="ui-select-item" role="option" aria-selected="true" data-value="SE" tabindex="0"><div class="ui-select-item-text">Sweden</div></div>
+        <div class="ui-select-item" role="option" aria-selected="false" data-value="GB" tabindex="-1"><div class="ui-select-item-text">United Kingdom</div></div>
+      </div>
+    </div>
+  </div>`
+
+function renderEscapePanel(): HTMLElement {
+  const root = document.createElement('div')
+  root.innerHTML = layout('left', '<button type="button" class="ui-button" id="inside">Inside</button>')
+  createDockedPanel(root.querySelector('section')!)
+  return root
+}
+
+export const EscapeRequestsClose: Story = {
+  render: () => renderEscapePanel(),
+  play: async ({ canvas, step }) => {
+    const panel = canvas.getByRole('region', { name: 'House 2' })
+    const inside = canvas.getByRole('button', { name: 'Inside' })
+    const requests = fn()
+    panel.addEventListener('ui:docked-panel-close-request', requests)
+
+    await step('escape-requests-close: Escape inside the panel emits one close request', async () => {
+      inside.focus()
+      await userEvent.keyboard('{Escape}')
+      await expect(requests).toHaveBeenCalledOnce()
+      const event = requests.mock.calls[0][0] as CustomEvent
+      await expect(event.detail).toEqual({ reason: 'escape' })
+    })
+  },
+}
+
+function renderEscapeInPopup(): HTMLElement {
+  const root = document.createElement('div')
+  root.innerHTML = layout('left', selectMarkup)
+  const panel = root.querySelector('section')!
+  createDockedPanel(panel)
+  createSelect(root.querySelector<HTMLButtonElement>('#country-trigger')!)
+  return root
+}
+
+export const EscapeInPopupClosesPopupOnly: Story = {
+  render: () => renderEscapeInPopup(),
+  play: async ({ canvas, step }) => {
+    const panel = canvas.getByRole('region', { name: 'House 2' })
+    const trigger = canvas.getByRole('combobox', { name: 'Country' })
+    const requests = fn()
+    panel.addEventListener('ui:docked-panel-close-request', requests)
+
+    await step('escape-in-popup-closes-popup-only: Escape closes the listbox only', async () => {
+      await userEvent.click(trigger)
+      await waitFor(() => expect(screen.getByRole('listbox', { name: 'Country' })).toBeVisible())
+      await userEvent.keyboard('{Escape}')
+      await waitFor(() => expect(screen.queryByRole('listbox')).not.toBeInTheDocument())
+      await expect(requests).not.toHaveBeenCalled()
+    })
+
+    await step('escape-requests-close: a second Escape emits one close request', async () => {
+      trigger.focus()
+      await userEvent.keyboard('{Escape}')
+      await expect(requests).toHaveBeenCalledOnce()
     })
   },
 }
