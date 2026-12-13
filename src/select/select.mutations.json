@@ -1,30 +1,145 @@
 {
   "tests": {
-    "story-select": { "runner": "story-native", "file": "src/select/Select.stories.ts", "name": "Selects And Shows Label" },
-    "story-no-chevron": { "runner": "story-native", "file": "src/select/Select.stories.ts", "name": "Without Chevron" },
-    "node-shows-label": { "runner": "node", "file": "src/select/select.test.mjs", "name": "^shows-label" },
-    "node-select-closes": { "runner": "node", "file": "src/select/select.test.mjs", "name": "^select-closes" },
-    "node-no-chevron": { "runner": "node", "file": "src/select/select.test.mjs", "name": "^no-chevron" },
-    "node-rich-options": { "runner": "node", "file": "src/select/select.test.mjs", "name": "^rich-options" },
-    "node-keyboard-open": { "runner": "node", "file": "src/select/select.test.mjs", "name": "^keyboard-open" },
-    "node-keyboard-navigate": { "runner": "node", "file": "src/select/select.test.mjs", "name": "^keyboard-navigate" },
-    "node-keyboard-select": { "runner": "node", "file": "src/select/select.test.mjs", "name": "^keyboard-select" },
-    "node-dismiss-escape": { "runner": "node", "file": "src/select/select.test.mjs", "name": "^dismiss-escape" },
-    "node-dismiss-outside": { "runner": "node", "file": "src/select/select.test.mjs", "name": "^dismiss-outside" },
-    "node-trigger-state": { "runner": "node", "file": "src/select/select.test.mjs", "name": "^trigger-state" },
-    "node-trigger-toggle": { "runner": "node", "file": "src/select/select.test.mjs", "name": "^the open trigger closes" },
-    "node-hover": { "runner": "node", "file": "src/select/select.test.mjs", "name": "^hover" },
-    "node-styles": { "runner": "node", "file": "src/select/select.test.mjs", "name": "^styles" },
-    "node-placement-default": { "runner": "node", "file": "src/select/select.test.mjs", "name": "^placement: the listbox opens below" },
-    "node-placement-end": { "runner": "node", "file": "src/select/select.test.mjs", "name": "^placement-end" },
-    "node-lib-13": { "runner": "node", "file": "src/select/select.test.mjs", "name": "^controller: two selects" },
-    "node-duplicate": { "runner": "node", "file": "src/select/select.test.mjs", "name": "^controller: a second createSelect" },
-    "node-invalid-markup": { "runner": "node", "file": "src/select/select.test.mjs", "name": "^controller: wrong markup" },
-    "node-destroy": { "runner": "node", "file": "src/select/select.test.mjs", "name": "^controller: destroy" },
-    "node-import": { "runner": "node", "file": "src/select/select.test.mjs", "name": "^controller: importing" },
-    "node-placeholder": { "runner": "node", "file": "src/select/select.test.mjs", "name": "^placeholder" },
-    "import-no-global-change": { "runner": "node", "file": "src/native.test.mjs", "name": "^native-import-without-dom" },
-    "import-no-handler": { "runner": "node", "file": "src/native.test.mjs", "name": "^no-logging: importing the entry" }
+    "story-select": {
+      "runner": "story-native",
+      "file": "src/select/Select.stories.ts",
+      "name": "Selects And Shows Label"
+    },
+    "story-no-chevron": {
+      "runner": "story-native",
+      "file": "src/select/Select.stories.ts",
+      "name": "Without Chevron"
+    },
+    "node-shows-label": {
+      "runner": "node",
+      "file": "src/select/select.test.mjs",
+      "name": "^shows-label"
+    },
+    "node-select-closes": {
+      "runner": "node",
+      "file": "src/select/select.test.mjs",
+      "name": "^select-closes"
+    },
+    "node-no-chevron": {
+      "runner": "node",
+      "file": "src/select/select.test.mjs",
+      "name": "^no-chevron"
+    },
+    "node-rich-options": {
+      "runner": "node",
+      "file": "src/select/select.test.mjs",
+      "name": "^rich-options"
+    },
+    "node-keyboard-open": {
+      "runner": "node",
+      "file": "src/select/select.test.mjs",
+      "name": "^keyboard-open"
+    },
+    "node-keyboard-navigate": {
+      "runner": "node",
+      "file": "src/select/select.test.mjs",
+      "name": "^keyboard-navigate"
+    },
+    "node-keyboard-select": {
+      "runner": "node",
+      "file": "src/select/select.test.mjs",
+      "name": "^keyboard-select"
+    },
+    "node-dismiss-escape": {
+      "runner": "node",
+      "file": "src/select/select.test.mjs",
+      "name": "^dismiss-escape"
+    },
+    "node-dismiss-outside": {
+      "runner": "node",
+      "file": "src/select/select.test.mjs",
+      "name": "^dismiss-outside"
+    },
+    "node-trigger-state": {
+      "runner": "node",
+      "file": "src/select/select.test.mjs",
+      "name": "^trigger-state"
+    },
+    "node-trigger-toggle": {
+      "runner": "node",
+      "file": "src/select/select.test.mjs",
+      "name": "^the open trigger closes"
+    },
+    "node-hover": {
+      "runner": "node",
+      "file": "src/select/select.test.mjs",
+      "name": "^hover"
+    },
+    "node-styles": {
+      "runner": "node",
+      "file": "src/select/select.test.mjs",
+      "name": "^styles"
+    },
+    "node-placement-default": {
+      "runner": "node",
+      "file": "src/select/select.test.mjs",
+      "name": "^placement: the listbox opens below"
+    },
+    "node-placement-end": {
+      "runner": "node",
+      "file": "src/select/select.test.mjs",
+      "name": "^placement-end"
+    },
+    "node-lib-13": {
+      "runner": "node",
+      "file": "src/select/select.test.mjs",
+      "name": "^controller: two selects"
+    },
+    "node-duplicate": {
+      "runner": "node",
+      "file": "src/select/select.test.mjs",
+      "name": "^controller: a second createSelect"
+    },
+    "node-invalid-markup": {
+      "runner": "node",
+      "file": "src/select/select.test.mjs",
+      "name": "^controller: wrong markup"
+    },
+    "node-destroy": {
+      "runner": "node",
+      "file": "src/select/select.test.mjs",
+      "name": "^controller: destroy"
+    },
+    "node-import": {
+      "runner": "node",
+      "file": "src/select/select.test.mjs",
+      "name": "^controller: importing"
+    },
+    "node-placeholder": {
+      "runner": "node",
+      "file": "src/select/select.test.mjs",
+      "name": "^placeholder"
+    },
+    "import-no-global-change": {
+      "runner": "node",
+      "file": "src/native.test.mjs",
+      "name": "^native-import-without-dom"
+    },
+    "import-no-handler": {
+      "runner": "node",
+      "file": "src/native.test.mjs",
+      "name": "^no-logging: importing the entry"
+    },
+    "node-native-tier": {
+      "runner": "node",
+      "file": "src/select/select.test.mjs",
+      "name": "^native-tier-styled"
+    },
+    "node-custom-form-value": {
+      "runner": "node",
+      "file": "src/select/select.test.mjs",
+      "name": "^custom-form-value"
+    },
+    "node-required-disabled": {
+      "runner": "node",
+      "file": "src/select/select.test.mjs",
+      "name": "^required-disabled"
+    }
   },
   "mutations": [
     {
@@ -87,8 +202,8 @@
       "id": "choose-no-close",
       "criterion": "select-closes",
       "file": "src/select/select.ts",
-      "find": "    if (valueSpan) valueSpan.textContent = labelOf(option)\n    close()",
-      "replace": "    if (valueSpan) valueSpan.textContent = labelOf(option)",
+      "find": "    if (valueSpan) valueSpan.textContent = labelOf(option)\n    if (formInput) formInput.value = nextValue\n    close()",
+      "replace": "    if (valueSpan) valueSpan.textContent = labelOf(option)\n    if (formInput) formInput.value = nextValue\n",
       "test": "node-select-closes"
     },
     {
@@ -379,24 +494,24 @@
       "id": "placement-default-changed",
       "criterion": "placement",
       "file": "src/select/select.ts",
-      "find": "  const { placement = 'bottom-start', sideOffset = 6 } = options",
-      "replace": "  const { placement = 'bottom-end', sideOffset = 6 } = options",
+      "find": "  const { placement = 'bottom-start', sideOffset = 6, name, required } = options",
+      "replace": "  const { placement = 'bottom-end', sideOffset = 6, name, required } = options",
       "test": "node-placement-default"
     },
     {
       "id": "offset-default-changed",
       "criterion": "placement",
       "file": "src/select/select.ts",
-      "find": "  const { placement = 'bottom-start', sideOffset = 6 } = options",
-      "replace": "  const { placement = 'bottom-start', sideOffset = 0 } = options",
+      "find": "  const { placement = 'bottom-start', sideOffset = 6, name, required } = options",
+      "replace": "  const { placement = 'bottom-start', sideOffset = 0, name, required } = options",
       "test": "node-placement-default"
     },
     {
       "id": "placement-ignored",
       "criterion": "placement",
       "file": "src/select/select.ts",
-      "find": "  const { placement = 'bottom-start', sideOffset = 6 } = options",
-      "replace": "  const { sideOffset = 6 } = options\n  const placement: SelectPlacement = 'bottom-start'",
+      "find": "  const { placement = 'bottom-start', sideOffset = 6, name, required } = options",
+      "replace": "  const { sideOffset = 6, name, required } = options\n  const placement: SelectPlacement = 'bottom-start'",
       "test": "node-lib-13"
     },
     {
@@ -718,6 +833,38 @@
       "find": "import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'\n",
       "replace": "import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'\n;(globalThis as unknown as Record<string, unknown>).uiSelects = []\n",
       "test": "import-no-global-change"
+    },
+    {
+      "id": "native-tier-unstyled",
+      "criterion": "native-tier-styled",
+      "file": "src/select/select.css",
+      "find": ".ui-select-trigger,\nselect.ui-select {\n  box-sizing: border-box;",
+      "replace": ".ui-select-trigger {\n  box-sizing: border-box;",
+      "test": "node-native-tier"
+    },
+    {
+      "id": "form-input-not-synced",
+      "criterion": "custom-form-value",
+      "file": "src/select/select.ts",
+      "find": "    if (valueSpan) valueSpan.textContent = labelOf(option)\n    if (formInput) formInput.value = nextValue\n",
+      "replace": "    if (valueSpan) valueSpan.textContent = labelOf(option)\n",
+      "test": "node-custom-form-value"
+    },
+    {
+      "id": "required-not-set",
+      "criterion": "required-disabled",
+      "file": "src/select/select.ts",
+      "find": "    if (resolvedRequired) formInput.setAttribute('required', '')\n    else if (created) formInput.removeAttribute('required')\n",
+      "replace": "    if (created) formInput.removeAttribute('required')\n",
+      "test": "node-required-disabled"
+    },
+    {
+      "id": "disabled-attribute-removed",
+      "criterion": "required-disabled",
+      "file": "src/select/select.test.mjs",
+      "find": "disabled name=\"disabledCountry\"",
+      "replace": "name=\"disabledCountry\"",
+      "test": "node-required-disabled"
     }
   ]
 }

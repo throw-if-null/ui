@@ -75,6 +75,78 @@ export const SelectsAndShowsLabel: Story = {
 }
 
 // A trigger whose content shows the value itself, such as a color swatch, has no chevron.
+// Native tier: a plain <select class="ui-select"> needs no JavaScript and renders with the trigger
+// styles. The theme toolbar switches themes; no controller is created here.
+export const NativeSelect: Story = {
+  render: () => `
+    <select class="ui-select" aria-label="Country" style="width: 12rem">
+      <option value="">Choose a country</option>
+      <option value="SE" selected>Sweden</option>
+      <option value="GB">United Kingdom</option>
+      <option value="FI">Finland</option>
+    </select>`,
+  play: async ({ canvas }) => {
+    const select = canvas.getByRole('combobox', { name: 'Country' })
+    await expect(select).toHaveValue('SE')
+  },
+}
+
+const formMarkup = `
+  <form id="country-form">
+    <div class="ui-select-root">
+      <label class="ui-label" id="country-label">Default country</label>
+      <button type="button" class="ui-select-trigger" role="combobox" aria-haspopup="listbox" aria-controls="form-list" aria-labelledby="country-label" name="country" popovertarget="form-popup" id="country-trigger">
+        <span class="ui-select-value">SE</span>
+        ${chevron}
+      </button>
+      <div popover class="ui-chrome ui-select-popup" id="form-popup" role="presentation" tabindex="-1">
+        <div class="ui-select-list" role="listbox" id="form-list" aria-labelledby="country-label">${option('last', 'Last used')}<div class="ui-select-separator" role="presentation"></div>${option('SE', 'Sweden', true)}<div class="ui-select-item" role="option" aria-selected="false" data-value="GB" tabindex="-1">${indicator}<div class="ui-select-item-text">United Kingdom</div></div>${option('FI', 'Finland')}</div>
+      </div>
+    </div>
+    <button type="submit">Submit</button>
+    <button type="reset">Reset</button>
+  </form>`
+
+export const FormValue: Story = {
+  render: () => {
+    const root = document.createElement('div')
+    root.innerHTML = formMarkup
+    createSelect(root.querySelector<HTMLButtonElement>('.ui-select-trigger')!)
+    return root
+  },
+  play: async ({ canvas, step }) => {
+    const trigger = canvas.getByRole('combobox', { name: 'Default country' })
+    const form = trigger.closest('form')!
+    let submitted: string | null = null
+    form.addEventListener('submit', event => {
+      event.preventDefault()
+      submitted = String(new FormData(form).get('country'))
+    })
+
+    await step('custom-form-value: submitted FormData carries the selected value', async () => {
+      form.requestSubmit()
+      expect(submitted).toBe('SE')
+    })
+
+    await step('custom-form-value: after a selection the submitted value changes', async () => {
+      await userEvent.click(trigger)
+      await waitFor(() => expect(screen.getByRole('listbox', { name: 'Default country' })).toBeVisible())
+      await userEvent.click(screen.getByRole('option', { name: 'United Kingdom' }))
+      await waitFor(() => expect(screen.queryByRole('listbox')).not.toBeInTheDocument())
+      form.requestSubmit()
+      expect(submitted).toBe('GB')
+    })
+
+    await step('custom-form-value: after form reset it carries the initial value and the trigger shows its label', async () => {
+      form.reset()
+      await waitFor(() => expect(trigger).toHaveTextContent('Sweden'))
+      submitted = null
+      form.requestSubmit()
+      expect(submitted).toBe('SE')
+    })
+  },
+}
+
 export const WithoutChevron: Story = {
   render: () => renderSelect(colorMarkup),
   play: async ({ canvas, step }) => {

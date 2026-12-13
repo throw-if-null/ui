@@ -761,6 +761,74 @@ for (const engine of ENGINES) {
       assert.equal(await page.getByRole('combobox', { name: 'Default country' }).textContent(), 'Sweden')
       await page.context().close()
     })
+
+    test('native-tier-styled: a select.ui-select renders with the trigger styles without JavaScript', async () => {
+      const page = await openPage(browser, `<div style="padding: 24px"><select class="ui-select" aria-label="Country"><option value="">Choose a country</option><option value="SE" selected>Sweden</option></select></div>`)
+      const height = await page.evaluate(() => getComputedStyle(document.querySelector('select.ui-select')).height)
+      const radius = await page.evaluate(() => getComputedStyle(document.querySelector('select.ui-select')).borderRadius)
+      assert.equal(height, '32px', 'the native select is not the trigger height')
+      assert.equal(radius, '4px', 'the native select is not the trigger radius')
+      await page.context().close()
+    })
+
+    test('custom-form-value: a custom select with a name submits its value, and reset restores it', async () => {
+      const page = await openPage(browser, `<div style="padding: 24px"><form id="country-form">${countrySelect('form').replace('id="form-trigger"', 'name="country" id="form-trigger"')}<button type="submit">Submit</button><button type="reset">Reset</button></form></div>`)
+      await create(page, '#form-trigger')
+      await page.evaluate(() => {
+        window.submitted = null
+        document.getElementById('country-form').addEventListener('submit', event => {
+          event.preventDefault()
+          window.submitted = new FormData(event.target).get('country')
+        })
+      })
+      await page.evaluate(() => document.getElementById('country-form').requestSubmit())
+      assert.equal(await page.evaluate(() => window.submitted), 'SE', 'the initial value is not submitted')
+
+      await page.getByRole('combobox', { name: 'Default country' }).click()
+      assert.equal(await settledOpen(page, 'form-popup', true), true)
+      await page.getByRole('option', { name: 'United Kingdom' }).click()
+      assert.equal(await settledOpen(page, 'form-popup', false), false)
+      await page.evaluate(() => document.getElementById('country-form').requestSubmit())
+      assert.equal(await page.evaluate(() => window.submitted), 'GB', 'the selected value is not submitted')
+
+      await page.evaluate(() => document.getElementById('country-form').reset())
+      await page.waitForTimeout(50)
+      assert.equal(await page.getByRole('combobox', { name: 'Default country' }).textContent(), 'Sweden', 'the trigger does not show the initial label after reset')
+      await page.evaluate(() => document.getElementById('country-form').requestSubmit())
+      assert.equal(await page.evaluate(() => window.submitted), 'SE', 'the initial value is not restored after reset')
+      await page.context().close()
+    })
+
+    test('required-disabled: required blocks submission and disabled cannot be opened', async () => {
+      const requiredMarkup = `<div class="ui-select-root">
+        <label class="ui-label" id="req-label">Required country</label>
+        <button type="button" class="ui-select-trigger" role="combobox" aria-haspopup="listbox" aria-controls="req-list" aria-labelledby="req-label" name="requiredCountry" required popovertarget="req-popup" id="req-trigger">
+          <span class="ui-select-value">Choose a country</span>${CHEVRON}
+        </button>
+        <div popover class="ui-chrome ui-select-popup" id="req-popup" role="presentation" tabindex="-1">
+          <div class="ui-select-list" role="listbox" id="req-list" aria-labelledby="req-label">${optionMarkup('req-se', 'SE', 'Sweden')}${optionMarkup('req-gb', 'GB', 'United Kingdom')}</div>
+        </div>
+      </div>`
+      const disabledMarkup = disabledSelect('dis').replace('id="dis-trigger"', 'disabled name="disabledCountry" id="dis-trigger"')
+      const page = await openPage(browser, `<div style="padding: 24px"><form id="req-form">${requiredMarkup}<button type="submit">Submit</button></form><div style="margin-top: 16px">${disabledMarkup}</div></div>`)
+      await create(page, '#req-trigger')
+      await create(page, '#dis-trigger')
+
+      await page.evaluate(() => {
+        window.reqSubmitted = false
+        document.getElementById('req-form').addEventListener('submit', () => { window.reqSubmitted = true })
+      })
+      await page.evaluate(() => { try { document.getElementById('req-form').requestSubmit() } catch (error) { window.reqError = error && error.message } })
+      await page.waitForTimeout(100)
+      assert.equal(await page.evaluate(() => window.reqSubmitted), false, 'the required select submitted without a value')
+      const valid = await page.evaluate(() => document.querySelector('input.ui-select-input[name="requiredCountry"]')?.checkValidity())
+      assert.equal(valid, false, 'the hidden input is not invalid when empty')
+
+      await page.evaluate(() => document.getElementById('dis-trigger').click())
+      await page.waitForTimeout(100)
+      assert.equal(await page.evaluate(() => document.getElementById('dis-popup').matches(':popover-open')), false, 'the disabled select opened on click')
+      await page.context().close()
+    })
   })
 }
 

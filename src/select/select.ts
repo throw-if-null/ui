@@ -15,6 +15,10 @@ export interface SelectOptions {
   placement?: SelectPlacement
   /** Distance between the trigger and the listbox, in px, `0` or more. Default `6`. */
   sideOffset?: number
+  /** The name the custom select submits its value under. Default: the trigger's `name` attribute. */
+  name?: string
+  /** Whether the select is required in its form. Default: the trigger's `required` attribute. */
+  required?: boolean
 }
 
 /** The `detail` of the `ui:select-change` event (D-24). */
@@ -117,7 +121,13 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
   if (typeof options !== 'object' || options === null) {
     throw new UiError('invalid-argument', 'select/invalid-option', 'The options of createSelect must be an object.')
   }
-  const { placement = 'bottom-start', sideOffset = 6 } = options
+  const { placement = 'bottom-start', sideOffset = 6, name, required } = options
+  if (name !== undefined && typeof name !== 'string') {
+    throw new UiError('invalid-argument', 'select/invalid-option', 'name must be a string.')
+  }
+  if (required !== undefined && typeof required !== 'boolean') {
+    throw new UiError('invalid-argument', 'select/invalid-option', 'required must be a boolean.')
+  }
   if (!PLACEMENTS.includes(placement)) {
     throw new UiError('invalid-argument', 'select/invalid-option', `placement is ${JSON.stringify(placement)}; use one of ${PLACEMENTS.join(', ')}.`)
   }
@@ -169,6 +179,8 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
   // The listeners a controller holds only while its listbox is open (D-08).
   let openListeners: AbortController | null = null
   let positioning: PopupPosition | null = null
+  // A hidden input the controller creates for form participation, if it created one.
+  let createdInput: HTMLInputElement | null = null
   // A press on the trigger closes an open listbox, and the click that follows the press must not
   // reopen it.
   let swallowClick = false
@@ -176,6 +188,7 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
 
   const isOpen = () => popup.matches(':popover-open')
   const isDisabled = (option: HTMLElement) => option.getAttribute('aria-disabled') === 'true'
+  const isTriggerDisabled = () => trigger.disabled || trigger.getAttribute('aria-disabled') === 'true'
   const selectedOption = () => options_.find(option => option.getAttribute('aria-selected') === 'true') ?? null
   // An option's label is its text, which is also its accessible name.
   const labelOf = (option: HTMLElement) => (option.textContent ?? '').trim()
@@ -207,6 +220,7 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
 
   const open = () => {
     if (isOpen()) return
+    if (isTriggerDisabled()) return
     popup.showPopover()
     trigger.setAttribute('aria-expanded', 'true')
     positioning ??= positionPopup(trigger, popup, { placement, sideOffset })
@@ -245,9 +259,60 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
     popup.removeAttribute('data-align')
     // removeProperty leaves an empty style attribute, which the browser serializes as style="".
     if (popup.getAttribute('style') === '') popup.removeAttribute('style')
+    if (createdInput) {
+      createdInput.remove()
+      createdInput = null
+    }
   })
 
   const valueOf = () => selectedOption()?.getAttribute('data-value') ?? null
+
+  // Form participation: a hidden native input carries the selected value under `name`, so that
+  // the custom select submits like a form control. The controller creates it when a name (or
+  // required/disabled) is given and none is present; a consumer-supplied one is reused.
+  const initialSelectedOption = selectedOptions[0] ?? null
+  const initialLabel = initialSelectedOption ? labelOf(initialSelectedOption) : (trigger.querySelector<HTMLElement>('.ui-select-value')?.textContent?.trim() ?? '')
+  const root = (trigger.closest('.ui-select-root') as HTMLElement | null) ?? trigger.parentElement
+  let formInput: HTMLInputElement | null = root?.querySelector<HTMLInputElement>('input.ui-select-input, input[aria-hidden="true"]') ?? null
+  const resolvedName = (typeof name === 'string' ? name : null) ?? trigger.getAttribute('name') ?? formInput?.getAttribute('name') ?? ''
+  const resolvedRequired = required === true
+    || trigger.hasAttribute('required')
+    || trigger.getAttribute('aria-required') === 'true'
+    || formInput?.hasAttribute('required') === true
+  const resolvedDisabled = isTriggerDisabled() || formInput?.disabled === true
+  const created = formInput === null && (resolvedName !== '' || resolvedRequired || resolvedDisabled)
+  if (created) {
+    formInput = document.createElement('input')
+    formInput.type = 'text'
+    formInput.className = 'ui-select-input'
+    trigger.insertAdjacentElement('afterend', formInput)
+    createdInput = formInput
+  }
+  if (formInput) {
+    if (resolvedName !== '' || formInput.hasAttribute('name')) formInput.name = resolvedName || formInput.name
+    const initialValue = valueOf() ?? formInput.getAttribute('value') ?? formInput.value ?? ''
+    if (!formInput.hasAttribute('value')) formInput.setAttribute('value', initialValue)
+    formInput.value = formInput.getAttribute('value') ?? initialValue
+    if (resolvedRequired) formInput.setAttribute('required', '')
+    else if (created) formInput.removeAttribute('required')
+    formInput.disabled = resolvedDisabled
+    formInput.setAttribute('aria-hidden', 'true')
+    formInput.setAttribute('tabindex', '-1')
+    if (!formInput.classList.contains('ui-select-input')) formInput.classList.add('ui-select-input')
+
+    const form = formInput.form ?? trigger.closest('form')
+    if (form) {
+      form.addEventListener('reset', () => {
+        for (const option of options_) {
+          option.setAttribute('aria-selected', option === initialSelectedOption ? 'true' : 'false')
+          option.setAttribute('tabindex', option === initialSelectedOption ? '0' : '-1')
+        }
+        const valueSpan = trigger.querySelector<HTMLElement>('.ui-select-value')
+        if (valueSpan && initialSelectedOption) valueSpan.textContent = initialLabel
+        formInput!.value = initialValue
+      }, { signal: lifecycle.signal })
+    }
+  }
 
   // Selecting an option applies the value: the markup state first, then the trigger's label, then
   // the close, then the event on the component root (D-01, D-24). A disabled option receives no
@@ -260,6 +325,7 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
     for (const other of options_) other.setAttribute('tabindex', other === option ? '0' : '-1')
     const valueSpan = trigger.querySelector<HTMLElement>('.ui-select-value')
     if (valueSpan) valueSpan.textContent = labelOf(option)
+    if (formInput) formInput.value = nextValue
     close()
     if (changed) {
       trigger.dispatchEvent(new CustomEvent<SelectChangeDetail>('ui:select-change', { bubbles: true, detail: { value: nextValue } }))
@@ -268,6 +334,7 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
 
   trigger.addEventListener('click', event => {
     event.preventDefault()
+    if (isTriggerDisabled()) return
     if (swallowClick) {
       swallowClick = false
       return
@@ -280,6 +347,7 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
   // input. Enter and Space need no handler: the button's native activation fires its click, which
   // opens the listbox, in every browser at the support floor.
   trigger.addEventListener('keydown', (event: KeyboardEvent) => {
+    if (isTriggerDisabled()) return
     if (isOpen() || event.ctrlKey || event.metaKey) return
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault()

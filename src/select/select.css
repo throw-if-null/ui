@@ -1,4 +1,5 @@
-.ui-select-trigger {
+.ui-select-trigger,
+select.ui-select {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
@@ -18,17 +19,20 @@
   user-select: none;
 }
 
-.ui-select-trigger:hover {
+.ui-select-trigger:hover,
+select.ui-select:hover {
   background-color: var(--ui-color-surface-hover);
 }
 
-.ui-select-trigger:focus-visible {
+.ui-select-trigger:focus-visible,
+select.ui-select:focus-visible {
   outline: 2px solid var(--ui-color-focus);
   outline-offset: 2px;
 }
 
 .ui-select-trigger:disabled,
-.ui-select-trigger[data-disabled] {
+.ui-select-trigger[data-disabled],
+select.ui-select:disabled {
   cursor: not-allowed;
   opacity: 0.5;
 }
@@ -179,4 +183,25 @@
       display var(--ui-duration) allow-discrete,
       overlay var(--ui-duration) allow-discrete;
   }
+}
+
+/* Native tier: a plain <select class="ui-select"> carries its value in the form and needs no
+   JavaScript. Its placeholder state is the selected option with an empty value. */
+select.ui-select:has(option:checked[value=""]) {
+  color: var(--ui-color-text-muted);
+}
+
+/* Visually hidden but focusable-ish carrier of the custom select's value for form participation.
+   type="text" keeps required validation working; the visual hiding follows the hidden-input
+   pattern. */
+.ui-select-input {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }

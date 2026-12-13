@@ -127,9 +127,22 @@ The controller handles the keys, so they work the same for trusted and emulated 
 
 ## Forms
 
-The form participation — the hidden input with the name and value, reset, and validation — is
-deferred to UI-035.2 (#59), like the native `<select>` tier it belongs with. The custom select
-reports its value in `ui:select-change`; until UI-035.2 lands it submits nothing.
+The custom select submits its value under its `name` through a visually hidden text input the
+controller creates beside the trigger (or reuses one the consumer supplies). `name` comes from the
+`name` option of `createSelect` or the trigger's `name` attribute. The input carries `required`
+and `disabled` from the trigger's attributes (or options), so required validation uses the
+browser's blocking and a disabled select submits nothing. A selection updates the input's value;
+a form reset restores the initial value and the trigger shows the initial option's label.
+
+The native tier is a plain `<select class="ui-select">`: it participates in forms natively, with
+`required`, `disabled` and reset handled by the browser.
+
+## Native tier
+
+A styled native `<select class="ui-select">` for plain text options: CSS only, no JavaScript. It
+reuses the trigger's box, border, background, focus and disabled styles, and its placeholder
+state is the selected option with an empty value. Use it when the options are plain text and form
+participation matters.
 
 ## Without JavaScript
 
@@ -242,6 +255,7 @@ The markup above, with `createSelect`, replaces it.
 - `SelectSeparator` becomes the `<div class="ui-select-separator" role="presentation">`.
 - `onValueChange` becomes a listener for `ui:select-change` on the trigger, whose `detail` holds
   `value`.
-- The hidden form input, `name`, `required` and the controlled `value` prop are deferred to
-  UI-035.2 (#59).
+- Form participation: add `name` (and `required` where needed) to the trigger; the controller
+  creates the hidden input. `disabled` on the trigger disables the input. The controlled `value`
+  prop has no native equivalent: read `handle.value` or listen for `ui:select-change`.
 - A function as `className`, `render`, and Base UI's event details have no native equivalent.
