@@ -1,0 +1,89 @@
+{
+  "tests": {
+    "node-toolbar-named": { "runner": "node", "file": "src/toolbar/toolbar.test.mjs", "name": "^toolbar-named" },
+    "node-arrow-focus": { "runner": "node", "file": "src/toolbar/toolbar.test.mjs", "name": "^arrow-focus" },
+    "node-composed-state": { "runner": "node", "file": "src/toolbar/toolbar.test.mjs", "name": "^composed-state" },
+    "node-composed-tooltip": { "runner": "node", "file": "src/toolbar/toolbar.test.mjs", "name": "^composed-tooltip" },
+    "node-disabled": { "runner": "node", "file": "src/toolbar/toolbar.test.mjs", "name": "^disabled-focusable" },
+    "node-vertical": { "runner": "node", "file": "src/toolbar/toolbar.test.mjs", "name": "^vertical" },
+    "node-duplicate": { "runner": "node", "file": "src/toolbar/toolbar.test.mjs", "name": "^controller: a second createToolbar" },
+    "node-invalid": { "runner": "node", "file": "src/toolbar/toolbar.test.mjs", "name": "^controller: wrong markup" },
+    "node-destroy": { "runner": "node", "file": "src/toolbar/toolbar.test.mjs", "name": "^controller: destroy" },
+    "node-import-handler": { "runner": "node", "file": "src/native.test.mjs", "name": "^no-logging: importing the entry" },
+    "node-import-global": { "runner": "node", "file": "src/native.test.mjs", "name": "^native-import-without-dom" }
+  },
+  "mutations": [
+    {
+      "id": "duplicate-undetected",
+      "criterion": "a second createToolbar raises invalid-state",
+      "file": "src/toolbar/toolbar.ts",
+      "find": "createControllerLifecycle(root, 'toolbar', () => {",
+      "replace": "createControllerLifecycle(root, 'toolbar-other', () => {",
+      "test": "node-duplicate"
+    },
+    {
+      "id": "markup-check-removed",
+      "criterion": "wrong markup raises invalid-markup and changes nothing",
+      "file": "src/toolbar/toolbar.ts",
+      "find": "  if ((root as Element | null | undefined)?.getAttribute?.('role') !== 'toolbar') {",
+      "replace": "  if (false) {",
+      "test": "node-invalid"
+    },
+    {
+      "id": "items-check-removed",
+      "criterion": "wrong markup raises invalid-markup and changes nothing",
+      "file": "src/toolbar/toolbar.ts",
+      "find": "  if (items.length === 0) {",
+      "replace": "  if (false) {",
+      "test": "node-invalid"
+    },
+    {
+      "id": "destroy-tabindex-survives",
+      "criterion": "destroy() removes listeners and tabindex",
+      "file": "src/toolbar/toolbar.ts",
+      "find": "    for (const item of items) item.removeAttribute('tabindex')",
+      "replace": "",
+      "test": "node-destroy"
+    },
+    {
+      "id": "arrow-forward-backward-swapped",
+      "criterion": "ArrowRight then ArrowLeft move focus",
+      "file": "src/toolbar/toolbar.ts",
+      "find": "    const forward = isVertical() ? 'ArrowDown' : 'ArrowRight'",
+      "replace": "    const forward = isVertical() ? 'ArrowDown' : 'ArrowLeft'",
+      "test": "node-arrow-focus"
+    },
+    {
+      "id": "disabled-activation-not-cancelled",
+      "criterion": "activating a disabled item does nothing",
+      "file": "src/toolbar/toolbar.ts",
+      "find": "    item.addEventListener('click', event => {\n      event.preventDefault()\n      event.stopPropagation()\n    }, { capture: true, signal: lifecycle.signal })",
+      "replace": "",
+      "test": "node-disabled"
+    },
+    {
+      "id": "vertical-orientation-ignored",
+      "criterion": "ArrowDown and ArrowUp move focus in vertical orientation",
+      "file": "src/toolbar/toolbar.ts",
+      "find": "  const isVertical = () => root.getAttribute('aria-orientation') === 'vertical' || root.getAttribute('data-orientation') === 'vertical'",
+      "replace": "  const isVertical = () => root.getAttribute('aria-orientation') === 'horizontal' || root.getAttribute('data-orientation') === 'horizontal'",
+      "test": "node-vertical"
+    },
+    {
+      "id": "import-sets-global",
+      "criterion": "Nothing runs on import",
+      "file": "src/toolbar/toolbar.ts",
+      "find": "import { UiError } from '../ui-error/ui-error.js'\n",
+      "replace": "import { UiError } from '../ui-error/ui-error.js'\n;(globalThis as unknown as Record<string, unknown>).uiToolbars = []\n",
+      "test": "node-import-global"
+    },
+    {
+      "id": "import-logs",
+      "criterion": "Importing the entry writes nothing",
+      "file": "src/toolbar/toolbar.ts",
+      "find": "import { UiError } from '../ui-error/ui-error.js'\n",
+      "replace": "import { UiError } from '../ui-error/ui-error.js'\nconsole.log('toolbar')\n",
+      "test": "node-import-handler"
+    }
+  ]
+}

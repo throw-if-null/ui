@@ -1,0 +1,156 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import * as ToolbarStories from '../src/toolbar/Toolbar.stories'
+
+<Meta of={ToolbarStories} />
+
+# Toolbar
+
+A framed row or column of controls, such as map tools or zoom buttons. The toolbar has a
+controller, `createToolbar`, which owns the roving tab stop over its items. Toggles, tooltips and
+buttons keep their own state and behavior; the toolbar only moves focus.
+
+## Markup
+
+```html
+<div role="toolbar" class="ui-chrome ui-toolbar" aria-label="Map tools" aria-orientation="horizontal">
+  <button type="button" class="ui-button ui-toggle" data-variant="ghost" data-size="icon" aria-label="Place pin" aria-pressed="false" aria-describedby="place-pin-tip">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">…</svg>
+  </button>
+  <button type="button" class="ui-button ui-toggle" data-variant="ghost" data-size="icon" aria-label="Draw area" aria-pressed="false" aria-describedby="draw-area-tip">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">…</svg>
+  </button>
+</div>
+
+<div id="place-pin-tip" popover="manual" class="ui-tooltip" role="tooltip">Place pin (P)</div>
+<div id="draw-area-tip" popover="manual" class="ui-tooltip" role="tooltip">Draw area (D)</div>
+```
+
+```js
+for (const button of toolbar.querySelectorAll('button.ui-toggle')) createToggle(button)
+const group = createTooltipGroup({ delay: 0 })
+for (const button of toolbar.querySelectorAll('button[aria-describedby]')) createTooltip(button, { group })
+createToolbar(toolbar)
+```
+
+- The items are the `<button>` elements inside the toolbar. Every one of them joins the roving focus,
+  including a disabled one.
+- `aria-orientation` is `horizontal` or `vertical`; the default is `horizontal`. It decides which
+  arrow keys move focus and drives the flex direction through the stylesheet.
+- A disabled item carries `aria-disabled="true"` (and no `disabled` attribute), so it stays
+  focusable, takes the roving focus and does not activate (D-01, D-13).
+- The tooltip popovers are siblings of the toolbar, or anywhere in the document; the trigger's
+  `aria-describedby` names them.
+
+## Classes and attributes
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`ui-chrome ui-toolbar`</td><td>the toolbar `<div>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`role`</td><td>the toolbar `<div>`</td><td>`toolbar`</td><td></td><td>consumer</td></tr>
+    <tr><td>`aria-label`</td><td>the toolbar `<div>`</td><td>the toolbar's name</td><td></td><td>consumer; the toolbar must be named</td></tr>
+    <tr><td>`aria-orientation`</td><td>the toolbar `<div>`</td><td>`horizontal` or `vertical`</td><td>`horizontal`</td><td>consumer</td></tr>
+    <tr><td>`aria-disabled`</td><td>an item `<button>`</td><td>`true`</td><td></td><td>consumer; keeps the item focusable and prevents activation</td></tr>
+    <tr><td>`tabindex`</td><td>every item `<button>`</td><td>`0` or `-1`</td><td>written by the controller</td><td>controller</td></tr>
+  </tbody>
+</table>
+
+## Accessible name and keyboard
+
+The toolbar is named by its `aria-label`. Each item is named by its own content or `aria-label`.
+
+<table>
+  <thead>
+    <tr><th>Key</th><th>What it does</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Tab</td><td>enters the toolbar at its one tab stop and leaves it in one step; the browser handles it</td></tr>
+    <tr><td>ArrowRight / ArrowLeft (horizontal)</td><td>move focus to the next or previous item and wrap around; the controller handles it</td></tr>
+    <tr><td>ArrowDown / ArrowUp (vertical)</td><td>move focus to the next or previous item and wrap around; the controller handles it</td></tr>
+    <tr><td>Home / End</td><td>move focus to the first or last item; the controller handles it</td></tr>
+    <tr><td>Enter / Space on a disabled item</td><td>does nothing; the controller cancels it</td></tr>
+  </tbody>
+</table>
+
+## Without JavaScript
+
+The stylesheet renders the toolbar's look and the vertical flex direction. The roving tab stop, the
+arrow keys and the disabled activation guard are the controller's; without it the items keep their
+own `tabindex` and every one is tabbable.
+
+## Controller
+
+- Import: `import { createToolbar } from '<entry>'`, where the entry is the native entry
+  `src/native.ts`, which `npm run build` writes to `dist/native/native.js`. It is published with the
+  1.0.0 release (D-03).
+- `createToolbar(root, options?)` takes the toolbar root and returns a handle.
+  - `options` must be an object when it is given; it carries no option today. The orientation comes
+    from the root's `aria-orientation`.
+- The handle has one method:
+  - `handle.destroy()`: removes the controller's listeners and the `tabindex` attributes it added,
+    and lets the root be enhanced again. A second call does nothing.
+- The controller dispatches no `ui:` event (D-24): the toolbar owns no state of its own, and every
+  state change belongs to the composed control.
+- The controller adds `tabindex` to each item and nothing else. It never writes `aria-pressed`,
+  `aria-describedby` or any other attribute a composed controller owns.
+- Composition rules (COMPOSE-1):
+  - The toolbar composes published capabilities only: `createToggle` owns `aria-pressed` and its
+    change event, `createTooltip` owns the description and its show and hide, a button needs no
+    controller. Each controller is created on the same `<button>`; their attributes are disjoint, so
+    the three behaviors share one element.
+  - At-most-one toggle selection is not the toolbar's concern. A group of toggles that must release
+    each other uses `createToggleGroup` on a `role="group"` inside or instead of the toolbar; the
+    toolbar only moves focus among whatever controls it contains.
+  - The caller creates the tooltip group with `createTooltipGroup` and passes it to every
+    `createTooltip` of the toolbar. There is no module-level or global group; two toolbars can carry
+    independent groups or share one by passing the same object.
+  - A disabled item uses `aria-disabled="true"` so that it stays focusable (D-01, D-13). The
+    controller cancels its activation; the consumer does not add a `disabled` attribute to it.
+- The controller installs no listener outside the toolbar and its items, no global handler and no
+  timer, and nothing runs when the module is imported.
+
+<table>
+  <thead>
+    <tr><th>Code</th><th>Category</th><th>Mistake</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`toolbar/not-a-toolbar`</td><td>`invalid-markup`</td><td>The root has no `role="toolbar"`.</td></tr>
+    <tr><td>`toolbar/without-item`</td><td>`invalid-markup`</td><td>The toolbar holds no `<button>`.</td></tr>
+    <tr><td>`toolbar/invalid-option`</td><td>`invalid-argument`</td><td>`options` is not an object.</td></tr>
+    <tr><td>`toolbar/already-enhanced`</td><td>`invalid-state`</td><td>The root already has a toolbar controller.</td></tr>
+  </tbody>
+</table>
+
+The controller follows the native controller lifecycle (`docs/controller-lifecycle.md`).
+
+## Browser caveats
+
+- The roving focus moves DOM focus with `focus()`, which every supported browser honors. The tab stop
+  follows through the items' `focus` events.
+- A disabled item is activated neither by a click nor by Enter or Space; the controller cancels
+  those in the capture phase, so a listener the consumer added on the item does not run.
+
+## Migrating from 0.7
+
+```tsx
+<Toolbar aria-label="Map tools">
+  <Tooltip>
+    <TooltipTrigger render={<ToolbarButton render={<Toggle size="icon" aria-label="Place pin" />} />}>
+      <svg … />
+    </TooltipTrigger>
+    <TooltipContent>Place pin (P)</TooltipContent>
+  </Tooltip>
+</Toolbar>
+```
+
+The markup at the top of this page, with `createToolbar`, `createToggle` and `createTooltip` (and
+`createTooltipGroup` for the provider's delay), replaces it.
+
+- `ToolbarButton` with `render`: the item `<button>` itself; the toolbar collects its buttons.
+- `Toolbar`'s roving tabindex: `createToolbar`, which owns the items' `tabindex`.
+- `TooltipProvider` with its `delay`: `createTooltipGroup`, whose result every tooltip takes as its
+  `group`.
+- A disabled zoom item's `disabled` prop: `aria-disabled="true"` on the item, which keeps it
+  focusable.
