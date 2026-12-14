@@ -1,6 +1,6 @@
 {
   "name": "@throw-if-null/ui",
-  "version": "0.7.9",
+  "version": "1.0.0",
   "description": "Design system: design tokens, themes and framework-free HTML components.",
   "license": "UNLICENSED",
   "type": "module",
