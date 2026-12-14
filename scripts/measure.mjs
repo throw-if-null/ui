@@ -2,13 +2,14 @@
 //
 //   npm run build
 //   npm run measure
+//   npm run measure -- --check
 //
 // It reports the raw and the `gzip -9` size (D-04: no new dependency, so zlib at level 9) of
 // dist/styles.css, of the selective module graph of each implemented controller in dist/native
 // (its entry module plus every module its relative imports reach), of the two graphs combined
-// with their shared modules counted once, and of the shipped fonts. The budgets are D-10,
-// confirmed from the vertical slice by D-26; a budget that the slice cannot measure yet stays
-// provisional there. The command is repeatable, not a CI gate: UI-050 decides about a size gate.
+// with their shared modules counted once, and of the shipped fonts. The budgets are D-34 and D-35,
+// which revise D-10 and D-26; `--check` exits non-zero when a scenario is over its budget, and CI
+// runs it. The command is repeatable without `--check`.
 import { gzipSync } from 'node:zlib'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
@@ -43,8 +44,21 @@ export function moduleGraph(entry) {
 }
 
 /**
+ * The gzip budget of each kind of scenario, in bytes: D-34 for the controllers (a simple one
+ * 1.5 KB, a composite or popup one 4.5 KB, the combined set 16 KB) and D-35 for the stylesheet
+ * (6.5 KB).
+ */
+export const BUDGETS = {
+  stylesheet: 6.5 * 1024,
+  simple: 1.5 * 1024,
+  composite: 4.5 * 1024,
+  combined: 16 * 1024,
+}
+
+/**
  * The payload report of a built package: one row per scenario, and the font payload. Each row
- * carries the raw and the gzip size of the scenario's files, minified builds, in bytes.
+ * carries the raw and the gzip size of the scenario's files, minified builds, in bytes, and its
+ * gzip budget.
  */
 export function measure(dist) {
   const stylesheetSize = sizes([join(dist, 'styles.css')])
@@ -72,24 +86,32 @@ export function measure(dist) {
   const dockedPanel = sizes(dockedPanelGraph)
   const combined = sizes([...new Set([...toggleGraph, ...dialogGraph, ...alertDialogGraph, ...toggleGroupGraph, ...toastGraph, ...menuGraph, ...selectGraph, ...sheetGraph, ...tooltipGraph, ...toolbarGraph, ...dockedPanelGraph])])
   const fonts = fontSizes(join(dist, 'fonts'))
+  const row = (kind, scenario, size) => ({ scenario, ...size, budget: BUDGETS[kind] })
   return {
     rows: [
-      { scenario: 'dist/styles.css (tokens, both themes, all components)', ...stylesheetSize },
-      { scenario: 'Toggle graph (toggle.js, controller-lifecycle.js, ui-error.js)', ...toggle },
-      { scenario: 'Dialog graph (dialog.js, controller-lifecycle.js, ui-error.js)', ...dialog },
-      { scenario: 'Alert dialog graph (alert-dialog.js, controller-lifecycle.js, ui-error.js)', ...alertDialog },
-      { scenario: 'ToggleGroup graph (toggle-group.js, controller-lifecycle.js, ui-error.js)', ...toggleGroup },
-      { scenario: 'Toast graph (toast.js, controller-lifecycle.js, ui-error.js)', ...toast },
-      { scenario: 'DropdownMenu graph (dropdown-menu.js, positioning.js, controller-lifecycle.js, ui-error.js)', ...menu },
-      { scenario: 'Select graph (select.js, positioning.js, controller-lifecycle.js, ui-error.js)', ...select },
-      { scenario: 'Sheet graph (sheet.js, controller-lifecycle.js, ui-error.js)', ...sheet },
-      { scenario: 'Tooltip graph (tooltip.js, positioning.js, controller-lifecycle.js, ui-error.js)', ...tooltip },
-      { scenario: 'Toolbar graph (toolbar.js, controller-lifecycle.js, ui-error.js)', ...toolbar },
-      { scenario: 'DockedPanel graph (docked-panel.js, controller-lifecycle.js, ui-error.js)', ...dockedPanel },
-      { scenario: 'All eleven controllers, shared modules once', ...combined },
+      row('stylesheet', 'dist/styles.css (tokens, both themes, all components)', stylesheetSize),
+      row('simple', 'Toggle graph (toggle.js, controller-lifecycle.js, ui-error.js)', toggle),
+      row('simple', 'Dialog graph (dialog.js, controller-lifecycle.js, ui-error.js)', dialog),
+      row('simple', 'Alert dialog graph (alert-dialog.js, controller-lifecycle.js, ui-error.js)', alertDialog),
+      row('composite', 'ToggleGroup graph (toggle-group.js, controller-lifecycle.js, ui-error.js)', toggleGroup),
+      row('composite', 'Toast graph (toast.js, controller-lifecycle.js, ui-error.js)', toast),
+      row('composite', 'DropdownMenu graph (dropdown-menu.js, positioning.js, controller-lifecycle.js, ui-error.js)', menu),
+      row('composite', 'Select graph (select.js, positioning.js, controller-lifecycle.js, ui-error.js)', select),
+      row('simple', 'Sheet graph (sheet.js, controller-lifecycle.js, ui-error.js)', sheet),
+      row('composite', 'Tooltip graph (tooltip.js, positioning.js, controller-lifecycle.js, ui-error.js)', tooltip),
+      row('composite', 'Toolbar graph (toolbar.js, controller-lifecycle.js, ui-error.js)', toolbar),
+      row('simple', 'DockedPanel graph (docked-panel.js, controller-lifecycle.js, ui-error.js)', dockedPanel),
+      row('combined', 'All eleven controllers, shared modules once', combined),
     ],
     fonts,
   }
+}
+
+/** The rows of `report` whose gzip size is over their budget, with both numbers. */
+export function overBudget(report) {
+  return report.rows
+    .filter(row => row.gzip > row.budget)
+    .map(({ scenario, gzip, budget }) => ({ scenario, gzip, budget }))
 }
 
 function sizes(files) {
@@ -121,10 +143,20 @@ function main() {
   const width = Math.max(...report.rows.map(row => row.scenario.length))
   console.log('Payload of the built package, minified, gzip -9:\n')
   for (const row of report.rows) {
-    console.log(`${row.scenario.padEnd(width)}  raw ${formatKib(row.raw).padStart(8)}  gzip ${formatKib(row.gzip).padStart(8)}`)
+    const over = row.gzip > row.budget ? '  OVER BUDGET' : ''
+    console.log(`${row.scenario.padEnd(width)}  raw ${formatKib(row.raw).padStart(8)}  gzip ${formatKib(row.gzip).padStart(8)}  budget ${formatKib(row.budget).padStart(8)}${over}`)
   }
   console.log(`\nFonts, shipped woff2: ${formatKib(report.fonts.all.raw)} in ${report.fonts.all.files.length} files.`)
   console.log(`Fonts a Latin retro page downloads: ${formatKib(report.fonts.latin.raw)} in ${report.fonts.latin.files.length} files.`)
+  if (!process.argv.includes('--check')) return
+  const over = overBudget(report)
+  if (over.length === 0) {
+    console.log('\nEvery scenario is within its budget.')
+    return
+  }
+  console.error('\nOver budget:')
+  for (const row of over) console.error(`  ${row.scenario}: ${row.gzip} B > ${row.budget} B`)
+  process.exitCode = 1
 }
 
 // Not run on import, so the exported functions stay testable without dist/.
