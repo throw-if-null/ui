@@ -321,7 +321,8 @@ must be unique in the vault: with two matching titles, Proton Pass uses one of t
 On every push to `main`, after the checks pass, the CI workflow's `deploy` job:
 
 1. Writes the commit hash to `storybook-static/version.txt` and builds the image
-   `ghcr.io/throw-if-null/ui-storybook` from `deploy/Dockerfile`.
+   `ghcr.io/throw-if-null/ui-storybook` from `deploy/Dockerfile`. The image serves the native
+   Storybook: the job downloads the `storybook-native-static` artifact into `storybook-static`.
 2. Runs `deploy/image.test.mjs` against the image.
 3. Logs in to Proton Pass and checks that the secrets resolve, before anything is pushed.
 4. Pushes the image as `sha-<commit hash>`. Image tags are never moved.
