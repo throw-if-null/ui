@@ -43,7 +43,7 @@ D-01 to D-10 decide the native migration planned in
 | D-23 | [Local verification and mutation runner](docs/decisions/D-23-local-verification-and-mutation-runner.md) | 2026-12-06 | D-29 |
 | D-24 | [Native custom event naming](docs/decisions/D-24-native-custom-event-naming.md) | 2026-12-06 |  |
 | D-25 | [Native staging build in the packed tarball](docs/decisions/D-25-native-staging-build-in-the-packed-tarball.md) | 2026-12-06 |  |
-| D-26 | [Payload budgets from the vertical slice](docs/decisions/D-26-payload-budgets-from-the-vertical-slice.md) | 2026-12-07 | D-31 |
+| D-26 | [Payload budgets from the vertical slice](docs/decisions/D-26-payload-budgets-from-the-vertical-slice.md) | 2026-12-07 | D-31, D-35 |
 | D-27 | [No lifecycle crosscut for the vertical slice](docs/decisions/D-27-no-lifecycle-crosscut-for-the-vertical-slice.md) | 2026-12-07 |  |
 | D-28 | [Popup positioning: a local module for the menu, select and tooltip](docs/decisions/D-28-popup-positioning-local-module.md) | 2026-12-09 |  |
 | D-29 | [Mutation lists cover the consumer fixtures](docs/decisions/D-29-mutation-lists-cover-the-consumer-fixtures.md) | 2026-12-10 |  |
@@ -52,3 +52,4 @@ D-01 to D-10 decide the native migration planned in
 | D-32 | [Popup budget at 4 KB, combined ceiling at 16 KB, peer-referenced](docs/decisions/D-32-popup-budget-at-4-kb-combined-ceiling-at-16-kb-peer-referenced.md) | 2026-12-12 | D-34 |
 | D-33 | [Visual comparison tolerates antialiasing jitter, capped at 64 pixels](docs/decisions/D-33-visual-comparison-tolerates-antialiasing-jitter.md) | 2026-12-12 |  |
 | D-34 | [Popup tier at 4.5 KB, and Toolbar is a composite controller](docs/decisions/D-34-popup-tier-at-4-5-kb-and-toolbar-composite.md) | 2026-12-13 |  |
+| D-35 | [Stylesheet budget at 6.5 KB](docs/decisions/D-35-stylesheet-budget-at-6-5-kb.md) | 2026-12-14 |  |

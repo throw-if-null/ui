@@ -9,7 +9,7 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { applyEdit, listFolder } from './test-mutations.mjs'
 import { assertStepsMatchCi, ciCheckCommands, STEPS } from './verify.mjs'
-import { formatKib, gzipSize, measure, moduleGraph } from './measure.mjs'
+import { BUDGETS, formatKib, gzipSize, measure, moduleGraph, overBudget } from './measure.mjs'
 
 test('verify-matches-ci: the steps of verify are the run commands of the check job, in order', () => {
   assertStepsMatchCi()
@@ -162,4 +162,15 @@ test('component-pages: every component page carries the documentation template s
     assert.ok(text.includes('<th>Owner</th>'), `${page} has no owner column`)
     assert.match(text, /```html\n/, `${page} has no copyable HTML`)
   }
+})
+
+test('measure-budget: the budgets are D-34 and D-35, and only a row over its budget is reported', () => {
+  assert.deepEqual(BUDGETS, { stylesheet: 6656, simple: 1536, composite: 4608, combined: 16384 })
+  const report = {
+    rows: [
+      { scenario: 'at the budget', gzip: 1536, budget: 1536 },
+      { scenario: 'over the budget', gzip: 1537, budget: 1536 },
+    ],
+  }
+  assert.deepEqual(overBudget(report), [{ scenario: 'over the budget', gzip: 1537, budget: 1536 }])
 })

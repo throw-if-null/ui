@@ -47,6 +47,7 @@ export const STEPS = [
   { name: 'typecheck', ci: 'npm run typecheck', run: () => command('npm run typecheck') },
   { name: 'script tests', ci: 'npm run test:scripts', run: () => command('npm run test:scripts') },
   { name: 'build', ci: 'npm run build', run: () => command('npm run build') },
+  { name: 'size budgets', ci: 'npm run measure -- --check', run: () => command('npm run measure -- --check') },
   { name: 'browsers installed', ci: 'npx playwright install --with-deps chromium firefox webkit', run: checkBrowsers },
   { name: 'native tests', ci: 'npm run test:native', run: nativeTests },
   { name: 'packed consumer tests', ci: 'npm run test:pack', run: () => command('npm run test:pack') },
