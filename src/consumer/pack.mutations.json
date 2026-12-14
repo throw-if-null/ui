@@ -22,6 +22,22 @@
       "find": "\"files\": [\n    \"dist\"\n  ],",
       "replace": "\"files\": [\n    \"dist\",\n    \"!dist/fonts\"\n  ],",
       "test": "packed-install"
+    },
+    {
+      "id": "packed-files-stylesheet",
+      "criterion": "packed-install",
+      "file": "package.json",
+      "find": "\"files\": [\n    \"dist\"\n  ],",
+      "replace": "\"files\": [\n    \"dist\",\n    \"!dist/styles.css\"\n  ],",
+      "test": "packed-install"
+    },
+    {
+      "id": "packed-files-source",
+      "criterion": "packed-install",
+      "file": "package.json",
+      "find": "\"files\": [\n    \"dist\"\n  ],",
+      "replace": "\"files\": [\n    \"dist\",\n    \"src\"\n  ],",
+      "test": "packed-install"
     }
   ]
 }
