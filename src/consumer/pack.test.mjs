@@ -1,13 +1,15 @@
 // Feature: the packed native consumer. Boundary: the package `npm pack` makes, installed into a
 // clean fixture; the outcome is the tarball's contents, the types of the native entry, the imports
-// the fixture resolves, and the legacy root export. Run `npm run build` first.
+// the fixture resolves, the stylesheet and its fonts, and the legacy root export. Run
+// `npm run build` first.
 //
 // `npm run test:native`, whose glob picks this file up, skips the tests; `npm run test:pack` sets
 // UI_PACK=1 and runs them, as CI does.
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { createRequire } from 'node:module'
+import { dirname, join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { after, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
@@ -86,6 +88,32 @@ test('packed-install: the packed native entry types check, its imports resolve, 
     { cwd: fixture, encoding: 'utf8' },
   )
   assert.equal(install.status, 0, install.stderr)
+
+  // Nothing in the tarball is a secret or a build configuration, and only declarations carry the
+  // .ts suffix.
+  assert.deepEqual(
+    packed.filter(path => /(^|\/)(\.env[^/]*|\.npmrc|\.netrc|wrangler\.[^/]+|tsconfig[^/]*)$/.test(path) || /\.(pem|key|p12|crt)$/.test(path)),
+    [],
+    'the tarball holds a secret or a configuration file',
+  )
+  assert.deepEqual(packed.filter(path => path.endsWith('.ts') && !path.endsWith('.d.ts')), [], 'the tarball holds TypeScript source')
+  assert.deepEqual(packed.filter(path => path.includes('node_modules/')), [], 'the tarball holds node_modules')
+
+  // The exports map resolves the stylesheet in the installed package, every font it references is
+  // packed beside it, and the font licenses are installed.
+  const fixtureRequire = createRequire(join(fixture, 'package.json'))
+  const stylesheet = fixtureRequire.resolve('@throw-if-null/ui/styles.css')
+  const css = readFileSync(stylesheet, 'utf8')
+  const fontUrls = [...css.matchAll(/url\(['"]?([^'")]+)['"]?\)/g)]
+    .map(match => match[1])
+    .filter(url => !url.startsWith('data:'))
+  assert.ok(fontUrls.length > 0, 'the stylesheet references no font')
+  for (const url of fontUrls) {
+    assert.ok(existsSync(resolve(dirname(stylesheet), url)), `${url} does not resolve beside the stylesheet`)
+  }
+  const installedFonts = join(dirname(stylesheet), 'fonts')
+  const installedLicenses = readdirSync(installedFonts).filter(name => name.endsWith('LICENSE.txt'))
+  assert.ok(installedLicenses.length > 0, 'no font license is installed')
 
   // The native entry, imported by direct path into the installed package (D-25: outside exports
   // until cutover), type checks against its NodeNext declarations. The legacy root export is part
