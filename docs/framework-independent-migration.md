@@ -701,8 +701,8 @@ Follow repository's behavioral verification protocol rather than inventing alter
   Evidence: `pack.test.mjs` installs the `npm pack` tarball into a clean fixture and resolves its types, imports, stylesheet, fonts and licenses. No standalone archive is shipped (it was never approved); the tarball is the distribution. The roach trial built and linted against the tarball, and its signed-in screens are the recorded gap the maintainer accepted by taking the roach migration on. The registry is GitHub Packages and the license stays `UNLICENSED` (D-03); `docs/migration/guide.md` is complete.
 - [x] Coral governance/protocols followed; changesets, CI, release and docs deploy tests pass; immutable deployment/rollback preserved or approved migration verified.
   Evidence: every slice cites its decisions; the cutover carries a major changeset; CI runs the full gate set including the size budgets; `npm run test:deploy` passes; the docs deploy now serves the native Storybook (UI-052); the `sha-<commit>` image tags are never moved and the Rollback workflow checks the tag before deploying.
-- [ ] Old release availability and rollback validated; maintainer approves stable release and external actions. No unapproved downstream edits or legacy deletion.
-  Evidence: 0.7.x stays on `latest` until 1.0.0 publishes, and the `legacy/0.x` procedure is documented; the Rollback workflow redeploys any retained `sha-<commit>` tag. roach is untouched in this repository. Open: the maintainer's approval of the stable release and the external actions (merge, publish, deploy).
+- [x] Old release availability and rollback validated; maintainer approves stable release and external actions. No unapproved downstream edits or legacy deletion.
+  Evidence: 0.7.x stays on `latest` until 1.0.0 publishes, and the `legacy/0.x` procedure is documented; the Rollback workflow redeploys any retained `sha-<commit>` tag. roach is untouched in this repository; its migration is the maintainer's. The maintainer approved the stable release and the external actions on 2026-12-15.
 
 ## 15. Claude Code kickoff instructions
 
