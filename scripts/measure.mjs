@@ -5,7 +5,7 @@
 //   npm run measure -- --check
 //
 // It reports the raw and the `gzip -9` size (D-04: no new dependency, so zlib at level 9) of
-// dist/styles.css, of the selective module graph of each implemented controller in dist/native
+// dist/styles.css, of the selective module graph of each implemented controller in dist
 // (its entry module plus every module its relative imports reach), of the two graphs combined
 // with their shared modules counted once, and of the shipped fonts. The budgets are D-34 and D-35,
 // which revise D-10 and D-26; `--check` exits non-zero when a scenario is over its budget, and CI
@@ -28,7 +28,7 @@ export function formatKib(bytes) {
 }
 
 /**
- * The module graph of one built module in dist/native: the module itself and, breadth first,
+ * The module graph of one built module in dist: the module itself and, breadth first,
  * every module its relative `.js` imports reach. Returns absolute paths, sorted.
  */
 export function moduleGraph(entry) {
@@ -62,17 +62,17 @@ export const BUDGETS = {
  */
 export function measure(dist) {
   const stylesheetSize = sizes([join(dist, 'styles.css')])
-  const toggleGraph = moduleGraph(join(dist, 'native', 'toggle', 'toggle.js'))
-  const dialogGraph = moduleGraph(join(dist, 'native', 'dialog', 'dialog.js'))
-  const alertDialogGraph = moduleGraph(join(dist, 'native', 'alert-dialog', 'alert-dialog.js'))
-  const toggleGroupGraph = moduleGraph(join(dist, 'native', 'toggle-group', 'toggle-group.js'))
-  const toastGraph = moduleGraph(join(dist, 'native', 'toast', 'toast.js'))
-  const menuGraph = moduleGraph(join(dist, 'native', 'dropdown-menu', 'dropdown-menu.js'))
-  const selectGraph = moduleGraph(join(dist, 'native', 'select', 'select.js'))
-  const sheetGraph = moduleGraph(join(dist, 'native', 'sheet', 'sheet.js'))
-  const tooltipGraph = moduleGraph(join(dist, 'native', 'tooltip', 'tooltip.js'))
-  const toolbarGraph = moduleGraph(join(dist, 'native', 'toolbar', 'toolbar.js'))
-  const dockedPanelGraph = moduleGraph(join(dist, 'native', 'docked-panel', 'docked-panel.js'))
+  const toggleGraph = moduleGraph(join(dist, 'toggle', 'toggle.js'))
+  const dialogGraph = moduleGraph(join(dist, 'dialog', 'dialog.js'))
+  const alertDialogGraph = moduleGraph(join(dist, 'alert-dialog', 'alert-dialog.js'))
+  const toggleGroupGraph = moduleGraph(join(dist, 'toggle-group', 'toggle-group.js'))
+  const toastGraph = moduleGraph(join(dist, 'toast', 'toast.js'))
+  const menuGraph = moduleGraph(join(dist, 'dropdown-menu', 'dropdown-menu.js'))
+  const selectGraph = moduleGraph(join(dist, 'select', 'select.js'))
+  const sheetGraph = moduleGraph(join(dist, 'sheet', 'sheet.js'))
+  const tooltipGraph = moduleGraph(join(dist, 'tooltip', 'tooltip.js'))
+  const toolbarGraph = moduleGraph(join(dist, 'toolbar', 'toolbar.js'))
+  const dockedPanelGraph = moduleGraph(join(dist, 'docked-panel', 'docked-panel.js'))
   const toggle = sizes(toggleGraph)
   const dialog = sizes(dialogGraph)
   const alertDialog = sizes(alertDialogGraph)
@@ -138,7 +138,7 @@ function missing(path, built) {
 
 function main() {
   missing(join(ROOT, 'dist', 'styles.css'), 'npm run build')
-  missing(join(ROOT, 'dist', 'native', 'native.js'), 'npm run build')
+  missing(join(ROOT, 'dist', 'index.js'), 'npm run build')
   const report = measure(join(ROOT, 'dist'))
   const width = Math.max(...report.rows.map(row => row.scenario.length))
   console.log('Payload of the built package, minified, gzip -9:\n')

@@ -41,13 +41,12 @@ jobs:
       - run: npm test
       - run: npm run test:deploy
       - run: npm run build-storybook
-      # The native Storybook is the documentation site (D-09); the deploy job consumes this
-      # artifact, and a reviewer can open it.
-      - run: npm run build-storybook:native
+      # The Storybook is the documentation site (D-09); the deploy job consumes this artifact, and
+      # a reviewer can open it.
       - uses: actions/upload-artifact@v7
         with:
-          name: storybook-native-static
-          path: storybook-native-static
+          name: storybook-static
+          path: storybook-static
           if-no-files-found: error
           retention-days: 7
 
@@ -74,8 +73,7 @@ jobs:
           node-version: 24
       - uses: actions/download-artifact@v8
         with:
-          # The native Storybook is the documentation site since UI-052 (D-09).
-          name: storybook-native-static
+          name: storybook-static
           path: storybook-static
       - name: Read the image name
         run: grep '^IMAGE=' deploy/.env.production >> "$GITHUB_ENV"

@@ -29,7 +29,7 @@
   background-color: var(--ui-color-surface-hover);
 }
 
-.ui-button:active:not(:disabled, [aria-disabled="true"], [data-disabled]) {
+.ui-button:active:not(:disabled, [aria-disabled="true"]) {
   translate: var(--ui-press-offset) var(--ui-press-offset);
   box-shadow: var(--ui-shadow-pressed);
 }
@@ -45,8 +45,7 @@
 /* :disabled on a <button>; aria-disabled="true" on a <label>, which has no disabled
    attribute. */
 .ui-button:disabled,
-.ui-button[aria-disabled="true"],
-.ui-button[data-disabled] {
+.ui-button[aria-disabled="true"] {
   cursor: not-allowed;
   opacity: 0.5;
 }
@@ -106,7 +105,7 @@
   background-color: var(--ui-color-surface-hover);
 }
 
-.ui-button[data-variant="ghost"]:active:not(:disabled, [aria-disabled="true"], [data-disabled]) {
+.ui-button[data-variant="ghost"]:active:not(:disabled, [aria-disabled="true"]) {
   translate: none;
   box-shadow: none;
 }

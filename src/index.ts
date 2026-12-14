@@ -1,99 +1,40 @@
-// The public API of @throw-if-null/ui. Every export here is part of the semver contract; nothing
-// else is. Styles are not imported here: consumers import '@throw-if-null/ui/styles.css'.
+// The framework-free entry, built to dist/. It stays out of package.json `exports` until the
+// 1.0.0 release replaces the React API with it (DECISIONS.md D-03).
 
-export {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
-  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
-} from './alert-dialog/AlertDialog'
-export type {
-  AlertDialogButtonProps, AlertDialogContentProps, AlertDialogDescriptionProps, AlertDialogFooterProps,
-  AlertDialogHeaderProps, AlertDialogProps, AlertDialogTitleProps, AlertDialogTriggerProps,
-} from './alert-dialog/AlertDialog'
+export { createAlertDialog } from './alert-dialog/alert-dialog.js'
+export type { AlertDialogHandle } from './alert-dialog/alert-dialog.js'
 
-export { Badge } from './badge/Badge'
-export type { BadgeProps, BadgeVariant } from './badge/Badge'
+export { createDialog } from './dialog/dialog.js'
+export type { DialogHandle, DialogOptions } from './dialog/dialog.js'
 
-export { Button } from './button/Button'
-export type { ButtonProps, ButtonSize, ButtonVariant } from './button/Button'
+export { createDockedPanel } from './docked-panel/docked-panel.js'
+export type { DockedPanelCloseRequestDetail, DockedPanelHandle, DockedPanelOptions } from './docked-panel/docked-panel.js'
+export { createDropdownMenu } from './dropdown-menu/dropdown-menu.js'
+export type { DropdownMenuChangeDetail, DropdownMenuHandle, DropdownMenuOptions, DropdownMenuPlacement } from './dropdown-menu/dropdown-menu.js'
 
-export {
-  Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
-} from './dialog/Dialog'
-export type {
-  DialogCloseProps, DialogContentProps, DialogDescriptionProps, DialogFooterProps, DialogHeaderProps,
-  DialogProps, DialogTitleProps, DialogTriggerProps,
-} from './dialog/Dialog'
+export { createSelect } from './select/select.js'
+export type { SelectChangeDetail, SelectHandle, SelectOptions, SelectPlacement } from './select/select.js'
 
-export { DockedPanel } from './docked-panel/DockedPanel'
-export type { DockedPanelProps, DockedPanelSide } from './docked-panel/DockedPanel'
+export { createSheet } from './sheet/sheet.js'
+export type { SheetHandle, SheetOptions } from './sheet/sheet.js'
 
-export {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuRadioGroup, DropdownMenuRadioItem,
-  DropdownMenuSeparator, DropdownMenuTrigger,
-} from './dropdown-menu/DropdownMenu'
-export type {
-  DropdownMenuContentProps, DropdownMenuItemProps, DropdownMenuProps, DropdownMenuRadioGroupProps,
-  DropdownMenuRadioItemProps, DropdownMenuSeparatorProps, DropdownMenuTriggerProps,
-} from './dropdown-menu/DropdownMenu'
+export { retroPalettes } from './themes/retro.js'
+export type { ColorMode, RetroPalette } from './themes/retro.js'
 
-export { Input } from './input/Input'
-export type { InputProps } from './input/Input'
-export { InputGroup } from './input/InputGroup'
-export type { InputGroupProps } from './input/InputGroup'
+export { createToastManager } from './toast/toast.js'
+export type { ToastManagerHandle, ToastManagerOptions, ToastOptions, ToastRef } from './toast/toast.js'
 
-export { Label } from './label/Label'
-export type { LabelProps } from './label/Label'
+export { createToggle } from './toggle/toggle.js'
+export type { ToggleChangeDetail, ToggleHandle } from './toggle/toggle.js'
 
-export { Overline } from './overline/Overline'
-export type { OverlineProps } from './overline/Overline'
+export { createToggleGroup } from './toggle-group/toggle-group.js'
+export type { ToggleGroupChangeDetail, ToggleGroupHandle, ToggleGroupOptions } from './toggle-group/toggle-group.js'
 
-export { ScrollArea } from './scroll-area/ScrollArea'
-export type { ScrollAreaProps } from './scroll-area/ScrollArea'
+export { createToolbar } from './toolbar/toolbar.js'
+export type { ToolbarHandle, ToolbarOptions } from './toolbar/toolbar.js'
 
-export {
-  Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue,
-} from './select/Select'
-export type {
-  SelectContentProps, SelectItemProps, SelectProps, SelectSeparatorProps, SelectTriggerProps, SelectValueProps,
-} from './select/Select'
+export { createTooltip, createTooltipGroup } from './tooltip/tooltip.js'
+export type { TooltipGroup, TooltipGroupOptions, TooltipHandle, TooltipOptions, TooltipPlacement } from './tooltip/tooltip.js'
 
-export { Separator } from './separator/Separator'
-export type { SeparatorProps } from './separator/Separator'
-
-export {
-  Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger,
-} from './sheet/Sheet'
-export type {
-  SheetCloseProps, SheetContentProps, SheetDescriptionProps, SheetFooterProps, SheetHeaderProps, SheetProps,
-  SheetSide, SheetTitleProps, SheetTriggerProps,
-} from './sheet/Sheet'
-
-export { Slider } from './slider/Slider'
-export type { SliderProps } from './slider/Slider'
-
-export { retroPalettes } from './themes/palettes'
-export type { ColorMode, RetroPalette } from './themes/palettes'
-
-export { Text } from './text/Text'
-export type { TextProps, TextSize, TextTone } from './text/Text'
-
-export { Textarea } from './textarea/Textarea'
-export type { TextareaProps } from './textarea/Textarea'
-
-export { Toggle } from './toggle/Toggle'
-export type { ToggleProps } from './toggle/Toggle'
-
-export { ToggleGroup } from './toggle-group/ToggleGroup'
-export type { ToggleGroupProps } from './toggle-group/ToggleGroup'
-
-export { ToastProvider, createToastManager } from './toast/Toast'
-export type { ToastManager, ToastProviderProps } from './toast/Toast'
-
-export { Toolbar, ToolbarButton } from './toolbar/Toolbar'
-export type { ToolbarButtonProps, ToolbarProps } from './toolbar/Toolbar'
-
-export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tooltip/Tooltip'
-export type { TooltipContentProps, TooltipProps, TooltipProviderProps, TooltipTriggerProps } from './tooltip/Tooltip'
-
-export { Window } from './window/Window'
-export type { WindowProps } from './window/Window'
+export { UiError } from './ui-error/ui-error.js'
+export type { UiErrorCategory, UiErrorCode } from './ui-error/ui-error.js'

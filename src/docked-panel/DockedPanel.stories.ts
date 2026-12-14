@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite'
 import { expect, fn, screen, userEvent, waitFor } from 'storybook/test'
-import { createDockedPanel, createSelect } from '../native.js'
+import { createDockedPanel, createSelect } from '../index.js'
 
 // The close button of the title bar. Its SVG is the close glyph that every window-like surface
 // shares, documented in .storybook-native/Window.mdx.

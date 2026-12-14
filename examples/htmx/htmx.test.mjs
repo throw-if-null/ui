@@ -16,7 +16,7 @@ import * as playwright from 'playwright'
 const DIST = fileURLToPath(new URL('../../dist/', import.meta.url))
 const HERE = fileURLToPath(new URL('.', import.meta.url))
 const ROOT = fileURLToPath(new URL('../..', import.meta.url))
-assert.ok(existsSync(join(DIST, 'native/native.js')), 'dist/native/native.js is missing: run `npm run build` first')
+assert.ok(existsSync(join(DIST, 'index.js')), 'dist/index.js is missing: run `npm run build` first')
 
 const HTMX = 'node_modules/htmx.org/dist/htmx.min.js'
 assert.ok(existsSync(join(ROOT, HTMX)), 'htmx.org is missing: run `npm ci` first')

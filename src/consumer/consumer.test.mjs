@@ -15,7 +15,7 @@ import * as playwright from 'playwright'
 
 const DIST = fileURLToPath(new URL('../../dist/', import.meta.url))
 const HERE = fileURLToPath(new URL('.', import.meta.url))
-assert.ok(existsSync(join(DIST, 'native/native.js')), 'dist/native/native.js is missing: run `npm run build` first')
+assert.ok(existsSync(join(DIST, 'index.js')), 'dist/index.js is missing: run `npm run build` first')
 
 const ENGINES = (process.env.UI_ENGINES ?? 'chromium').split(',').map(name => name.trim())
 const MOUNT = '/ui/'
@@ -82,7 +82,7 @@ const servedModules = harness => harness.requests
   .map(request => request.path)
 
 // The native module folder of each served JS path: the controller family, or a shared crosscut.
-const moduleFamilies = paths => [...new Set(paths.map(path => path.slice(`${MOUNT}native/`.length).split('/')[0]))]
+const moduleFamilies = paths => [...new Set(paths.map(path => path.slice(MOUNT.length).split('/')[0]))]
 
 const SHARED_MODULES = new Set(['controller-lifecycle', 'ui-error', 'positioning', 'themes'])
 
@@ -462,7 +462,7 @@ for (const engine of ENGINES) {
           for (const url of urls) assert.ok(url.startsWith(harness.origin), `${url} left the local origin`)
           const modules = servedModules(harness)
           for (const path of modules) {
-            assert.match(path, new RegExp(`^${MOUNT}native/[^/]+/[^/]+\\.js$`), `${path} is not a native module`)
+            assert.match(path, new RegExp(`^${MOUNT}[^/]+/[^/]+\\.js$`), `${path} is not a native module`)
           }
           const families = moduleFamilies(modules)
           const expected = entry.families ?? [entry.family]

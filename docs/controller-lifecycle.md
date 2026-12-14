@@ -4,7 +4,7 @@ A controller adds a component's behavior to markup that is already on the page. 
 follows the lifecycle on this page, and each controller's tests check it. A component's documentation links
 here and adds what is specific to it, in the sections of the
 [component page template](native-contract.md#component-page-template). [`native-contract.md`](native-contract.md)
-also says what the native API keeps from 0.7 and when it is published.
+also says what the native API keeps from 0.7.
 
 ## Importing
 

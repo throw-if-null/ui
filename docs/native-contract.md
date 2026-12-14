@@ -4,8 +4,8 @@ The native API is HTML that the consumer writes and the package stylesheet style
 HTML does not provide also has a controller, which follows [`controller-lifecycle.md`](controller-lifecycle.md).
 [`DECISIONS.md`](../DECISIONS.md) D-01 defines the public contract: which classes, configuration attributes, state
 and events it includes. [`component-inventory.md`](migration/component-inventory.md) section 3 maps each state hook
-of the Base UI markup to its native replacement. The native API is not published yet. It replaces the React API in
-1.0.0 (D-03).
+of the Base UI markup to its native replacement. The native API is the package's API since 1.0.0 (D-03); the 0.7
+React line stays available from the `legacy` dist-tag.
 
 ## Unchanged from 0.7
 

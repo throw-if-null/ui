@@ -9,8 +9,8 @@
     "node-duplicate": { "runner": "node", "file": "src/toolbar/toolbar.test.mjs", "name": "^controller: a second createToolbar" },
     "node-invalid": { "runner": "node", "file": "src/toolbar/toolbar.test.mjs", "name": "^controller: wrong markup" },
     "node-destroy": { "runner": "node", "file": "src/toolbar/toolbar.test.mjs", "name": "^controller: destroy" },
-    "node-import-handler": { "runner": "node", "file": "src/native.test.mjs", "name": "^no-logging: importing the entry" },
-    "node-import-global": { "runner": "node", "file": "src/native.test.mjs", "name": "^native-import-without-dom" }
+    "node-import-handler": { "runner": "node", "file": "src/index.test.mjs", "name": "^no-logging: importing the entry" },
+    "node-import-global": { "runner": "node", "file": "src/index.test.mjs", "name": "^native-import-without-dom" }
   },
   "mutations": [
     {

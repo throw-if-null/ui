@@ -11,7 +11,7 @@
     <p>The manager creates the viewport and the toast.</p>
   </main>
   <script type="module">
-    import { createToastManager } from './native/toast/toast.js'
+    import { createToastManager } from './toast/toast.js'
     const manager = createToastManager({ timeout: 0 })
     manager.add({ title: 'House saved', description: 'Tyla Glas is now a top pick.' })
     window.toastManager = manager

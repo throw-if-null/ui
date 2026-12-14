@@ -2,30 +2,20 @@ import { storybookTest } from '@storybook/addon-vitest/vitest-plugin'
 import { playwright } from '@vitest/browser-playwright'
 import { defineConfig } from 'vitest/config'
 
-// Both Storybooks run their stories in the same browser (D-09).
-const browser = () => ({
-  enabled: true,
-  headless: true,
-  provider: playwright(),
-  instances: [{ browser: 'chromium' as const }],
-})
-
 // Every story is a test: Storybook renders it in a real browser, runs its play function, and
-// checks it with the accessibility addon. `storybook` runs the React stories of .storybook/,
-// `storybook-native` the framework-free stories of .storybook-native/.
+// checks it with the accessibility addon (D-09).
 export default defineConfig({
+  plugins: [storybookTest({ configDir: '.storybook-native', storybookUrl: 'http://localhost:6007' })],
   test: {
-    projects: [
-      {
-        extends: true,
-        plugins: [storybookTest({ configDir: '.storybook' })],
-        test: { name: 'storybook', browser: browser() },
-      },
-      {
-        extends: true,
-        plugins: [storybookTest({ configDir: '.storybook-native', storybookUrl: 'http://localhost:6007' })],
-        test: { name: 'storybook-native', browser: browser() },
-      },
-    ],
+    name: 'storybook',
+    // The stories emulate media and drive the browser through CDP (DockedPanel's reduced motion,
+    // for example), which Vitest allows only with both API permissions.
+    api: { allowWrite: true, allowExec: true },
+    browser: {
+      enabled: true,
+      headless: true,
+      provider: playwright(),
+      instances: [{ browser: 'chromium' as const }],
+    },
   },
 })

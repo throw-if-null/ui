@@ -4,7 +4,6 @@
   padding: var(--ui-space-1);
 }
 
-.ui-toolbar[aria-orientation="vertical"],
-.ui-toolbar[data-orientation="vertical"] {
+.ui-toolbar[aria-orientation="vertical"] {
   flex-direction: column;
 }

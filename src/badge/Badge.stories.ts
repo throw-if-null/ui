@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite'
 import { expect } from 'storybook/test'
-import { retroPalettes } from '../native.js'
+import { retroPalettes } from '../index.js'
 
 // The theme attributes of the default theme and of the ten retro combinations.
 const themes = [

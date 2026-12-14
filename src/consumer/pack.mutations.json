@@ -12,7 +12,7 @@
       "criterion": "packed-install",
       "file": "package.json",
       "find": "\"files\": [\n    \"dist\"\n  ],",
-      "replace": "\"files\": [\n    \"dist\",\n    \"!dist/native\"\n  ],",
+      "replace": "\"files\": [\n    \"dist\",\n    \"!dist/index.js\"\n  ],",
       "test": "packed-install"
     },
     {

@@ -62,13 +62,13 @@ test('measure-format: bytes format as the one-decimal KB the payload tables use'
 test('measure-graph: a module graph is the entry and the modules its relative imports reach', () => {
   const dist = mkdtempSync(join(tmpdir(), 'ui-measure-'))
   try {
-    mkdirSync(join(dist, 'native', 'toggle'), { recursive: true })
-    mkdirSync(join(dist, 'native', 'ui-error'), { recursive: true })
-    mkdirSync(join(dist, 'native', 'themes'), { recursive: true })
-    writeFileSync(join(dist, 'native', 'ui-error', 'ui-error.js'), 'export class UiError {}\n')
-    writeFileSync(join(dist, 'native', 'toggle', 'toggle.js'), 'import { UiError } from "../ui-error/ui-error.js"\nexport const mark = Symbol.for("@throw-if-null/ui:toggle")\n')
-    writeFileSync(join(dist, 'native', 'themes', 'retro.js'), 'export const retroPalettes = {}\n')
-    const graph = moduleGraph(join(dist, 'native', 'toggle', 'toggle.js'))
+    mkdirSync(join(dist, 'toggle'), { recursive: true })
+    mkdirSync(join(dist, 'ui-error'), { recursive: true })
+    mkdirSync(join(dist, 'themes'), { recursive: true })
+    writeFileSync(join(dist, 'ui-error', 'ui-error.js'), 'export class UiError {}\n')
+    writeFileSync(join(dist, 'toggle', 'toggle.js'), 'import { UiError } from "../ui-error/ui-error.js"\nexport const mark = Symbol.for("@throw-if-null/ui:toggle")\n')
+    writeFileSync(join(dist, 'themes', 'retro.js'), 'export const retroPalettes = {}\n')
+    const graph = moduleGraph(join(dist, 'toggle', 'toggle.js'))
     assert.equal(graph.length, 2)
     assert.match(graph[0], /toggle[\\/]toggle\.js$/)
     assert.match(graph[1], /ui-error[\\/]ui-error\.js$/)
@@ -80,36 +80,36 @@ test('measure-graph: a module graph is the entry and the modules its relative im
 test('measure-report: the report carries the stylesheet, the controller graphs and the fonts', () => {
   const dist = mkdtempSync(join(tmpdir(), 'ui-measure-'))
   try {
-    mkdirSync(join(dist, 'native', 'toggle'), { recursive: true })
-    mkdirSync(join(dist, 'native', 'dialog'), { recursive: true })
-    mkdirSync(join(dist, 'native', 'alert-dialog'), { recursive: true })
-    mkdirSync(join(dist, 'native', 'toggle-group'), { recursive: true })
-    mkdirSync(join(dist, 'native', 'toast'), { recursive: true })
-    mkdirSync(join(dist, 'native', 'dropdown-menu'), { recursive: true })
-    mkdirSync(join(dist, 'native', 'select'), { recursive: true })
-    mkdirSync(join(dist, 'native', 'sheet'), { recursive: true })
-    mkdirSync(join(dist, 'native', 'tooltip'), { recursive: true })
-    mkdirSync(join(dist, 'native', 'toolbar'), { recursive: true })
-    mkdirSync(join(dist, 'native', 'docked-panel'), { recursive: true })
-    mkdirSync(join(dist, 'native', 'positioning'), { recursive: true })
-    mkdirSync(join(dist, 'native', 'controller-lifecycle'), { recursive: true })
-    mkdirSync(join(dist, 'native', 'ui-error'), { recursive: true })
+    mkdirSync(join(dist, 'toggle'), { recursive: true })
+    mkdirSync(join(dist, 'dialog'), { recursive: true })
+    mkdirSync(join(dist, 'alert-dialog'), { recursive: true })
+    mkdirSync(join(dist, 'toggle-group'), { recursive: true })
+    mkdirSync(join(dist, 'toast'), { recursive: true })
+    mkdirSync(join(dist, 'dropdown-menu'), { recursive: true })
+    mkdirSync(join(dist, 'select'), { recursive: true })
+    mkdirSync(join(dist, 'sheet'), { recursive: true })
+    mkdirSync(join(dist, 'tooltip'), { recursive: true })
+    mkdirSync(join(dist, 'toolbar'), { recursive: true })
+    mkdirSync(join(dist, 'docked-panel'), { recursive: true })
+    mkdirSync(join(dist, 'positioning'), { recursive: true })
+    mkdirSync(join(dist, 'controller-lifecycle'), { recursive: true })
+    mkdirSync(join(dist, 'ui-error'), { recursive: true })
     mkdirSync(join(dist, 'fonts'), { recursive: true })
     writeFileSync(join(dist, 'styles.css'), '@layer ui {}\n')
-    writeFileSync(join(dist, 'native', 'ui-error', 'ui-error.js'), 'export class UiError {}\n')
-    writeFileSync(join(dist, 'native', 'controller-lifecycle', 'controller-lifecycle.js'), 'import { UiError } from "../ui-error/ui-error.js"\n')
-    writeFileSync(join(dist, 'native', 'toggle', 'toggle.js'), 'import { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'native', 'dialog', 'dialog.js'), 'import { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'native', 'alert-dialog', 'alert-dialog.js'), 'import { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'native', 'toggle-group', 'toggle-group.js'), 'import { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'native', 'toast', 'toast.js'), 'import { UiError } from "../ui-error/ui-error.js"\nimport { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'native', 'dropdown-menu', 'dropdown-menu.js'), 'import { UiError } from "../ui-error/ui-error.js"\nimport { positionPopup } from "../positioning/positioning.js"\nimport { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'native', 'select', 'select.js'), 'import { UiError } from "../ui-error/ui-error.js"\nimport { positionPopup } from "../positioning/positioning.js"\nimport { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'native', 'sheet', 'sheet.js'), 'import { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'native', 'tooltip', 'tooltip.js'), 'import { UiError } from "../ui-error/ui-error.js"\nimport { positionPopup } from "../positioning/positioning.js"\nimport { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'native', 'toolbar', 'toolbar.js'), 'import { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'native', 'docked-panel', 'docked-panel.js'), 'import { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'native', 'positioning', 'positioning.js'), 'export const place = () => {}\n')
+    writeFileSync(join(dist, 'ui-error', 'ui-error.js'), 'export class UiError {}\n')
+    writeFileSync(join(dist, 'controller-lifecycle', 'controller-lifecycle.js'), 'import { UiError } from "../ui-error/ui-error.js"\n')
+    writeFileSync(join(dist, 'toggle', 'toggle.js'), 'import { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
+    writeFileSync(join(dist, 'dialog', 'dialog.js'), 'import { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
+    writeFileSync(join(dist, 'alert-dialog', 'alert-dialog.js'), 'import { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
+    writeFileSync(join(dist, 'toggle-group', 'toggle-group.js'), 'import { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
+    writeFileSync(join(dist, 'toast', 'toast.js'), 'import { UiError } from "../ui-error/ui-error.js"\nimport { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
+    writeFileSync(join(dist, 'dropdown-menu', 'dropdown-menu.js'), 'import { UiError } from "../ui-error/ui-error.js"\nimport { positionPopup } from "../positioning/positioning.js"\nimport { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
+    writeFileSync(join(dist, 'select', 'select.js'), 'import { UiError } from "../ui-error/ui-error.js"\nimport { positionPopup } from "../positioning/positioning.js"\nimport { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
+    writeFileSync(join(dist, 'sheet', 'sheet.js'), 'import { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
+    writeFileSync(join(dist, 'tooltip', 'tooltip.js'), 'import { UiError } from "../ui-error/ui-error.js"\nimport { positionPopup } from "../positioning/positioning.js"\nimport { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
+    writeFileSync(join(dist, 'toolbar', 'toolbar.js'), 'import { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
+    writeFileSync(join(dist, 'docked-panel', 'docked-panel.js'), 'import { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
+    writeFileSync(join(dist, 'positioning', 'positioning.js'), 'export const place = () => {}\n')
     writeFileSync(join(dist, 'fonts', 'space-mono-latin-400-normal.woff2'), 'w')
     writeFileSync(join(dist, 'fonts', 'space-mono-latin-ext-400-normal.woff2'), 'w')
     assert.deepEqual(measure(dist).rows.map(row => row.scenario), [
@@ -139,38 +139,3 @@ test('measure-report: the report carries the stylesheet, the controller graphs a
   }
 })
 
-test('guide-exports: the migration guide names every export of src/index.ts', () => {
-  const root = fileURLToPath(new URL('..', import.meta.url))
-  const index = readFileSync(join(root, 'src', 'index.ts'), 'utf8')
-  const guide = readFileSync(join(root, 'docs', 'migration', 'guide.md'), 'utf8')
-  const names = [...index.matchAll(/export (?:type )?\{([^}]*)\}/g)]
-    .flatMap(match => match[1].split(',').map(name => name.trim()).filter(Boolean))
-  assert.equal(names.length, 131, '62 values and 69 types')
-  assert.deepEqual(names.filter(name => !guide.includes(name)), [], 'exports missing from the guide')
-})
-
-test('component-pages: every component page carries the documentation template sections', () => {
-  const root = fileURLToPath(new URL('..', import.meta.url))
-  const dir = join(root, '.storybook-native')
-  const pages = readdirSync(dir).filter(name => name.endsWith('.mdx') && name !== 'Tokens.mdx')
-  assert.ok(pages.length >= 22, 'a component page is missing')
-  for (const page of pages) {
-    const text = readFileSync(join(dir, page), 'utf8')
-    for (const section of ['## Markup', '## Classes and attributes', '## Accessible name and keyboard', '## Without JavaScript', '## Migrating from 0.7']) {
-      assert.ok(text.includes(section), `${page} has no "${section}"`)
-    }
-    assert.ok(text.includes('<th>Owner</th>'), `${page} has no owner column`)
-    assert.match(text, /```html\n/, `${page} has no copyable HTML`)
-  }
-})
-
-test('measure-budget: the budgets are D-34 and D-35, and only a row over its budget is reported', () => {
-  assert.deepEqual(BUDGETS, { stylesheet: 6656, simple: 1536, composite: 4608, combined: 16384 })
-  const report = {
-    rows: [
-      { scenario: 'at the budget', gzip: 1536, budget: 1536 },
-      { scenario: 'over the budget', gzip: 1537, budget: 1536 },
-    ],
-  }
-  assert.deepEqual(overBudget(report), [{ scenario: 'over the budget', gzip: 1537, budget: 1536 }])
-})

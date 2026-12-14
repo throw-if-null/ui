@@ -10,7 +10,6 @@
 //   {
 //     "tests": {
 //       "<key>": { "runner": "story-native", "file": "src/x/X.stories.ts", "name": "Ghost" },
-//       "<key>": { "runner": "story-legacy", "file": "src/x/X.stories.tsx", "name": "Default" },
 //       "<key>": { "runner": "node", "file": "src/x/x.test.mjs", "name": "regular expression" }
 //     },
 //     "mutations": [
@@ -21,12 +20,12 @@
 //
 // - `find` must occur exactly once in `file`, as written, spaces and line breaks included. An entry
 //   with `edits` makes several changes to the one file, in order, each with its own `find`.
-// - `story-native` and `story-legacy` run the story `name` (its Vitest test name, such as
-//   "Secondary Pressed") of `file` in the Vitest project `storybook-native` or `storybook`. Vite reads
+// - `story-native` runs the story `name` (its Vitest test name, such as
+//   "Secondary Pressed") of `file` in the Vitest project `storybook`. Vite reads
 //   the source, so nothing is rebuilt.
 // - `node` runs the tests of `file` whose name matches the regular expression `name`. They read
 //   `dist/`, so the runner rebuilds what the change touches first: dist/styles.css for a `.css`
-//   file, dist/native/ for any other file.
+//   file, dist/ for any other file.
 //
 // Every entry runs in a temporary copy of the working tree (tracked and untracked files that git
 // does not ignore, with `node_modules` linked), so the working tree itself is never written, and an
@@ -45,7 +44,7 @@ const VITEST_CONFIG = 'vitest.mutation.config.ts'
 
 const BUILDS = {
   css: ['npx vite build --config vite.styles.config.ts'],
-  native: ['npx vite build --config vite.native.config.ts', 'npx tsc -p tsconfig.native.build.json'],
+  core: ['npx vite build', 'npx tsc -p tsconfig.build.json'],
 }
 
 /** Returns `text` with the one occurrence of `find` replaced, or throws if there is not exactly one. */
@@ -62,7 +61,7 @@ export function parseList(path) {
   const list = JSON.parse(readFileSync(path, 'utf8'))
   const tests = list.tests ?? {}
   for (const [key, test] of Object.entries(tests)) {
-    if (!['story-native', 'story-legacy', 'node'].includes(test.runner)) throw new Error(`${path}: tests.${key}: unknown runner "${test.runner}"`)
+    if (!['story-native', 'node'].includes(test.runner)) throw new Error(`${path}: tests.${key}: unknown runner "${test.runner}"`)
     if (!test.file || !test.name) throw new Error(`${path}: tests.${key}: "file" and "name" are required`)
   }
   const ids = new Set()
@@ -150,7 +149,7 @@ async function runTest(test, cwd) {
     const count = label => Number(output.match(new RegExp(`^# ${label} (\\d+)`, 'm'))?.[1] ?? 0)
     return { failed: count('fail'), passed: count('pass'), output }
   }
-  const project = test.runner === 'story-native' ? 'storybook-native' : 'storybook'
+  const project = 'storybook'
   const report = join(cwd, '.mutation-report.json')
   rmSync(report, { force: true })
   const { output } = await run(
@@ -165,7 +164,7 @@ async function runTest(test, cwd) {
 
 async function build(file, test, cwd) {
   if (test.runner !== 'node') return null
-  for (const command of BUILDS[file.endsWith('.css') ? 'css' : 'native']) {
+  for (const command of BUILDS[file.endsWith('.css') ? 'css' : 'core']) {
     const result = await run(command, cwd)
     if (result.code !== 0) return result.output
   }

@@ -1,8 +1,8 @@
 # @throw-if-null/ui
 
-Design tokens, themes and React components for throw-if-null projects. Components are built on
-[Base UI](https://base-ui.com), which provides behavior and accessibility. This package provides the
-look.
+Design tokens, themes and framework-free HTML components for throw-if-null projects. The markup is
+plain HTML, the stylesheet styles it, and small controllers add the few interaction patterns HTML
+does not provide. No framework is needed to render it.
 
 The first theme is `retro`: windows with colored title bars, outlines, hard offset shadows and
 accent colors. It uses Space Mono for titles, labels and buttons, and IBM Plex Sans for body text.
@@ -28,7 +28,7 @@ The package is private and published to GitHub Packages.
    - In a CI or build service: a classic personal access token with only `read:packages`. GitHub
      Packages does not accept fine-grained tokens for npm.
 
-3. Install the package. It needs `react` and `react-dom` 19 as peer dependencies.
+3. Install the package.
 
    ```bash
    npm install @throw-if-null/ui
@@ -36,19 +36,25 @@ The package is private and published to GitHub Packages.
 
 ## Use
 
-Import the stylesheet once, and set the theme on `<html>`:
+Write the markup, link the stylesheet once, and import only the controllers the page needs:
 
-```tsx
-import '@throw-if-null/ui/styles.css'
-import { Button } from '@throw-if-null/ui'
+```html
+<button type="button" class="ui-button">Save</button>
+<button type="button" class="ui-button ui-toggle" aria-pressed="false">Hide sold</button>
+<script type="module">
+  import { createToggle } from '@throw-if-null/ui/components/toggle'
+  createToggle(document.querySelector('.ui-toggle'))
+</script>
 ```
 
 ```html
 <html data-theme="retro">
 ```
 
-- The theme goes on `<html>` because dialogs, menus, sheets and tooltips render in a portal under
-  `<body>`. On an inner element, those overlays would not get the theme.
+- Put the theme on `<html>`, or on any subtree. Overlays stay in the DOM where they are written, so a
+  dialog inside a themed subtree takes that theme.
+- The package root exports every controller; `./components/<family>` loads one family's module graph only.
+  `retroPalettes` comes from the root.
 - Without `data-theme`, the default theme applies. `data-theme="default"` restores the default
   theme inside a subtree.
 - The retro theme reads two more attributes. Put them on the same element as `data-theme`:
@@ -100,59 +106,52 @@ lists the tokens, and "Foundations/Palettes" shows every palette in both modes.
 
 ## Components
 
-| Component | Notes |
-|---|---|
-| `Button` | Variants `primary`, `secondary` (default), `ghost`, `danger`. `ghost` takes the text color of what it sits on. Sizes `sm`, `md` (default), `icon`, `icon-sm`. |
-| `Input`, `InputGroup` | `Input`'s `ref` reaches the native `<input>`. `InputGroup` adds a decorative leading icon. |
-| `Textarea`, `Label`, `Separator`, `Badge` | |
-| `Text` | Body text without margins. `size` `xs` / `sm` (default) / `md`; `tone` `default` / `muted`; `as` `p` (default) / `span` / `div`. |
-| `Overline` | Small uppercase label above a section or a value, in the heading font. `as` can be a heading level when it titles a section. |
-| `Window` | A panel with a title bar, in the page flow. `onClose` adds a close button. |
-| `Dialog*` | Modal window. `DialogHeader` is the title bar and holds `DialogTitle`. Put `DialogDescription` in the body. |
-| `AlertDialog*` | Modal confirmation without a close button. `AlertDialogAction` and `AlertDialogCancel` close it. |
-| `Sheet*` | Modal panel on the `left` or `right` edge. `SheetHeader` is the title bar. |
-| `DockedPanel` | Non-modal panel attached to the `left` or `right` edge of its parent, in the page flow. It takes the parent's height, and its body scrolls. Its header has the page's colors, and its background is the raised surface. `onClose` adds a close button, and Escape inside the panel calls it. |
-| `DropdownMenu*` | `DropdownMenuRadioItem` closes the menu when selected. |
-| `Toolbar`, `ToolbarButton` | Framed row of controls. Arrow keys move focus between them. Pass each control to `ToolbarButton` as `render`, and give the toolbar an `aria-label`. |
-| `ToastProvider`, `createToastManager` | Toasts in the bottom-right corner. Create a manager, pass it to `ToastProvider`, and call `manager.add({ title, description })` from anywhere. `type: 'error'` colors the title bar; give errors `priority: 'high'`. `timeout: 0` keeps a toast until it is closed. |
-| `Tooltip*` | `TooltipTrigger` requires a `render` element, so it never nests a button in a button. |
-| `ScrollArea`, `Slider` | `Slider`'s `thumbLabel` names its thumbs for assistive technology. |
-| `Select*` | Single-choice select. Pass `items` (value → label) so `SelectValue` shows the label. The list opens below the trigger. `showIcon={false}` on `SelectTrigger` hides the chevron. |
-| `Toggle`, `ToggleGroup` | `Toggle` is a button with a pressed state (`aria-pressed`). In a `ToggleGroup`, at most one toggle is pressed unless `multiple` is set. |
+The markup-only families need no JavaScript: `Button`, `Input`, `InputGroup`, `Label`, `Textarea`,
+`Badge`, `Separator`, `Text`, `Overline`, `Window`, `ScrollArea` and `Slider`. The others have a
+controller: `Dialog`, `AlertDialog`, `Sheet`, `DockedPanel`, `DropdownMenu`, `Select`, `Toast`,
+`Toggle`, `ToggleGroup`, `Toolbar` and `Tooltip`.
 
-Every component accepts `className`. Base UI components also accept a function of their state.
-Storybook shows each component and its states.
+- Dialogs and sheets are `<dialog>` elements with the window chrome; `createDialog`, `createAlertDialog`
+  and `createSheet` open them from their `commandfor` trigger and close them on a backdrop click.
+- Menus and selects are popovers; `createDropdownMenu` and `createSelect` add the keyboard navigation,
+  focus management, positioning and state that the browser does not.
+- `createToastManager` creates the viewport and toasts; `createToggle`, `createToggleGroup`,
+  `createToolbar` and `createTooltip` own one interaction each.
+- DockedPanel's `createDockedPanel` turns Escape inside the panel into a `ui:docked-panel-close-request`.
+
+Each family's page in the Storybook documents its markup, attributes, keyboard, no-JS behavior,
+controller and browser caveats. [`docs/migration/guide.md`](docs/migration/guide.md) maps the 0.7 React
+exports to this markup.
 
 ## Contract
 
-- The public API is the exports of `src/index.ts`, `@throw-if-null/ui/styles.css`, the semantic token
-  names, and the `data-theme`, `data-palette` and `data-mode` values. Palette token names and `ui-*` class names are internal and
-  may change in any release.
+- The public API is the exports of `src/index.ts`, the `./components/*` subpaths, `@throw-if-null/ui/styles.css`,
+  the semantic token names, and the `data-theme`, `data-palette` and `data-mode` values. Palette token
+  names and `ui-*` class names are internal and may change in any release.
 - Versions follow semver.
-- The package raises no errors of its own and does not declare an error model. Base UI's behavior,
-  including its errors, passes through unchanged.
-- Trust: the package trusts its caller's props. It renders React nodes, never strings as HTML. It
-  makes no network requests, reads no environment or storage, and keeps no module-level state.
+- A controller validates its element, markup and options and raises a `UiError` with a `category` and a
+  `code` ([D-07](docs/decisions/D-07-error-model.md)). The consumer renders the error; the library
+  never does.
+- Trust: the consumer supplies the markup, and the controllers validate what they are given. The
+  library renders nothing, makes no network requests, reads no environment or storage, and keeps no
+  module-level state.
 
 ## Development
 
 ```bash
 npm ci
 npx playwright install chromium   # browser for the story tests and the native tests
-npm run storybook                 # the React Storybook, http://localhost:6006
-npm run storybook:native          # the native Storybook, http://localhost:6007
-npm test                          # every story of both Storybooks as a browser test, with accessibility checks
+npm run storybook                 # the Storybook, http://localhost:6007
+npm test                          # every story as a browser test, with accessibility checks
 npm run lint
 npm run typecheck
-npm run build                     # dist/index.js, dist/index.d.ts, dist/styles.css, dist/fonts/, dist/native/
-npm run test:native               # the unpublished native build in dist/native/; run the build first
-npm run test:pack                 # the packed native build: a clean fixture installs the npm pack tarball; run the build first
+npm run build                     # dist/index.js, dist/index.d.ts, dist/styles.css, dist/fonts/, dist/
+npm run test:native               # the native tests of the built package; run the build first
+npm run test:pack                 # the packed package: a clean fixture installs the npm pack tarball; run the build first
 UI_ENGINES=chromium,firefox,webkit npm run test:native   # the browser tests in three engines, as CI runs them;
                                   # needs npx playwright install firefox webkit
 npm run test:deploy               # the deploy script against an HTTP stub
-npm run capture:dom               # rewrites the legacy DOM capture in docs/migration/dom-baseline/
-npm run test:visual               # legacy screenshot comparison; skipped unless CI or UI_VISUAL=1 is set
-npm run test:visual:native        # native screenshot comparison; skipped unless CI or UI_VISUAL=1 is set
+npm run test:visual               # screenshot comparison; skipped unless CI or UI_VISUAL=1 is set
 npm run verify                    # the steps of CI's check job, in this checkout (see "Verify locally")
 npm run test:mutations -- <component|fixture-folder>   # shows that each test fails when the behavior it checks breaks
 npm run test:scripts              # the tests of scripts/
@@ -163,8 +162,9 @@ npm run measure -- --check        # the same, failing when a scenario is over it
 ### Verify locally
 
 `npm run verify` runs the steps of the `check` job in `.github/workflows/ci.yml`, in the same order, in
-your checkout: lint, typecheck, the tests of `scripts/`, build, the Playwright browser check, the
-native tests, the packed consumer tests, the story tests, the deploy tests and both Storybook builds. It does not run `npm ci`, so
+your checkout: lint, typecheck, the tests of `scripts/`, build, the size budgets, the Playwright
+browser check, the native tests, the packed consumer tests, the story tests, the deploy tests and
+the Storybook build. It does not run `npm ci`, so
 install first. It stops at the first failing step and ends with one line per step: passed, failed or
 not run. Run it before you merge a branch. CI stays the gate on GitHub
 ([D-16](docs/decisions/D-16-visual-comparison-required-on-main.md),
@@ -220,12 +220,12 @@ once, its build failed or its test did not run. `--only <id>` runs one entry.
 }
 ```
 
-- `runner` is `story-native` (a native story, project `storybook-native`), `story-legacy` (a React
-  story, project `storybook`) or `node` (a `*.test.mjs` file). `name` is the story's Vitest test name,
-  such as `Secondary Pressed`, or for `node` a regular expression that matches the test name.
+- `runner` is `story-native` (a story, project `storybook`) or `node` (a `*.test.mjs` file). `name`
+  is the story's Vitest test name, such as `Secondary Pressed`, or for `node` a regular expression
+  that matches the test name.
 - An entry with `edits` (a list of `find` and `replace`) makes several changes to the one file.
 - A `node` test reads `dist/`, so the runner rebuilds `dist/styles.css` for a `.css` change and
-  `dist/native/` for any other change before it runs the test.
+  `dist/` for any other change before it runs the test.
 - The runner runs every entry in a temporary copy of your working tree: the files git tracks and the
   files it does not ignore, with uncommitted changes, and `node_modules` linked. Your working tree is
   never written, so `git status` is the same after a run that ends, fails or is interrupted with
@@ -237,42 +237,31 @@ once, its build failed or its test did not run. `--only <id>` runs one entry.
 - The pack list of `src/consumer/` runs behind `UI_PACK=1`, which `npm run test:pack` sets:
   `UI_PACK=1 npm run test:mutations -- consumer`.
 
-### Native stories
+### Stories and documentation
 
-`.storybook-native/` is the Storybook of the framework-free API (`src/native.ts`), built with
-`@storybook/html-vite` ([D-09](docs/decisions/D-09-documentation-and-test-harness.md)). It loads the
-`*.stories.ts` files in `src/` and in `.storybook-native/`, and the MDX pages in `.storybook-native/`.
-The React Storybook in `.storybook/` loads `*.stories.tsx` and every MDX file in `src/`, so neither
-Storybook renders the other's stories or pages. Both have the same theme toolbar, which sets
-`data-theme`, `data-palette` and `data-mode` on `<html>`, and both fail a story on an accessibility
-violation anywhere in `<body>`.
+`.storybook-native/` is the Storybook, built with `@storybook/html-vite`
+([D-09](docs/decisions/D-09-documentation-and-test-harness.md)). It loads the `*.stories.ts` files in
+`src/` and in `.storybook-native/`, and the MDX pages in `.storybook-native/`. It has a theme toolbar
+that sets `data-theme`, `data-palette` and `data-mode` on `<html>`, and it fails a story on an
+accessibility violation anywhere in `<body>`.
 
-- `npm test` runs the stories of both, in the Vitest projects `storybook` (React) and
-  `storybook-native`.
-- CI builds both Storybooks. Until cutover, the deploy serves the React Storybook only. Each CI run
-  uploads the native build as the artifact `storybook-native-static`, kept for 7 days. To view it,
-  serve the unzipped folder with a static file server.
+- `npm test` runs every story in the Vitest project `storybook`.
+- CI builds the Storybook, and the deploy serves it at <https://ui.appsandtools.work>.
 - `.storybook-native/ThemeToolbar.stories.ts` tests the theme toolbar.
-- `.storybook-native/<Component>.mdx` is the documentation page of a migrated component, from
-  the template in [`docs/native-contract.md`](docs/native-contract.md).
-- The "Foundations/Tokens" page of each Storybook, `src/tokens/Tokens.mdx` and
-  `.storybook-native/Tokens.mdx`, renders `src/tokens/TokensContent.mdx`, which holds the text of
-  both.
+- `.storybook-native/<Component>.mdx` is the documentation page of a family, from the template in
+  [`docs/native-contract.md`](docs/native-contract.md).
+- The "Foundations/Tokens" page, `.storybook-native/Tokens.mdx`, renders `src/tokens/TokensContent.mdx`.
 
 ### Visual regression
 
-The Visual workflow compares two sets of screenshots with their baselines:
+The Visual workflow compares the screenshots of every story state, rendered without its play function,
+with the baselines in `native-visual/__screenshots__/`, using `npm run test:visual`.
 
-| Set | Screenshots | Baselines | Command |
-|---|---|---|---|
-| Legacy | every legacy story state ([Legacy baseline](#legacy-baseline)) | `legacy-baseline/__screenshots__/` | `npm run test:visual` |
-| Native | every native story, rendered without its play function | `native-visual/__screenshots__/` | `npm run test:visual:native` |
-
-It compares both sets on every push to `main`, and on every pull request that changes a file the
-screenshots depend on: the package sources and stories, either Storybook configuration, the visual
-tests and baselines, a Vite, Vitest or TypeScript configuration, `package.json`, `package-lock.json`
-or the workflow itself (`RENDERING_INPUTS` in `.github/workflows/visual.yml`). Any other pull request
-passes "Visual / compare" without a comparison
+It compares on every push to `main`, and on every pull request that changes a file the screenshots
+depend on: the package sources and stories, the Storybook configuration, the visual tests and
+baselines, a Vite, Vitest or TypeScript configuration, `package.json`, `package-lock.json` or the
+workflow itself (`RENDERING_INPUTS` in `.github/workflows/visual.yml`). Any other pull request passes
+"Visual / compare" without a comparison
 ([D-15](docs/decisions/D-15-visual-comparison-only-for-pull-requests-that-change-a-rendering-input.md)).
 Branch protection on `main` requires "Visual / compare" to pass
 ([D-16](docs/decisions/D-16-visual-comparison-required-on-main.md)).
@@ -281,27 +270,15 @@ Each screenshot is taken in the default theme and the ten retro combinations, at
 rendering differs between machines, so baselines come only from CI. A screenshot with any mismatched
 pixel fails, and so does a screenshot without a baseline. A failed comparison uploads the
 `visual-diffs` artifact with the reference, actual and diff images, and the screenshots that have no
-baseline. Until the first baselines of a set are merged, the workflow skips that set with a notice.
-Locally, either command with `UI_VISUAL=1` compares against the CI baselines and writes none.
+baseline. Until the first baselines are merged, the workflow skips the set with a notice. Locally,
+`npm run test:visual` with `UI_VISUAL=1` compares against the CI baselines and writes none.
 
 To update the baselines, for a new story or state or an intended visual change, run the Visual
-workflow manually on the branch (Actions → Visual → Run workflow). It renders every screenshot of
-both sets in CI and opens a pull request with them against that branch. Review the images and merge
-it. GitHub runs no checks on that pull request, because `GITHUB_TOKEN` opened it. A baseline pull
-request against `main` therefore never gets the required check: a repository admin merges it with
-"Merge without waiting for requirements to be met".
-
-### Legacy baseline
-
-`legacy-baseline/` records how the React components render, as evidence for the native migration
-([`docs/migration/component-inventory.md`](docs/migration/component-inventory.md)). It renders every
-story without its play function, plus a few fixtures for usages no story shows, and drives each
-through the states listed in `legacy-baseline/states.ts`: open, highlighted, pressed and so on.
-
-- **DOM capture**: `npm run capture:dom` rewrites one file per component family in
-  `docs/migration/dom-baseline/`. Review the diff before committing it.
-- **Screenshots**: every story state, compared with `legacy-baseline/__screenshots__/` as
-  [Visual regression](#visual-regression) describes.
+workflow manually on the branch (Actions → Visual → Run workflow). It renders every screenshot in CI
+and opens a pull request with them against that branch. Review the images and merge it. GitHub runs no
+checks on that pull request, because `GITHUB_TOKEN` opened it. A baseline pull request against `main`
+therefore never gets the required check: a repository admin merges it with "Merge without waiting for
+requirements to be met".
 
 ### Deployment
 
@@ -321,8 +298,8 @@ must be unique in the vault: with two matching titles, Proton Pass uses one of t
 On every push to `main`, after the checks pass, the CI workflow's `deploy` job:
 
 1. Writes the commit hash to `storybook-static/version.txt` and builds the image
-   `ghcr.io/throw-if-null/ui-storybook` from `deploy/Dockerfile`. The image serves the native
-   Storybook: the job downloads the `storybook-native-static` artifact into `storybook-static`.
+   `ghcr.io/throw-if-null/ui-storybook` from `deploy/Dockerfile`, from the `storybook-static`
+   artifact.
 2. Runs `deploy/image.test.mjs` against the image.
 3. Logs in to Proton Pass and checks that the secrets resolve, before anything is pushed.
 4. Pushes the image as `sha-<commit hash>`. Image tags are never moved.

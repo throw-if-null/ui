@@ -22,16 +22,6 @@
   border-width: 0 var(--ui-border-width) 0 0;
 }
 
-.ui-sheet[data-side="right"][data-starting-style],
-.ui-sheet[data-side="right"][data-ending-style] {
-  translate: 100% 0;
-}
-
-.ui-sheet[data-side="left"][data-starting-style],
-.ui-sheet[data-side="left"][data-ending-style] {
-  translate: -100% 0;
-}
-
 .ui-sheet-header {
   padding-right: calc(var(--ui-control-height-sm) + 2 * var(--ui-space-2));
 }

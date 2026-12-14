@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite'
 import { expect, userEvent, waitFor } from 'storybook/test'
-import { createTooltip, createTooltipGroup, type TooltipHandle } from '../native.js'
+import { createTooltip, createTooltipGroup, type TooltipHandle } from '../index.js'
 
 // The legacy story's trigger: the pin icon button of the DOM capture in
 // docs/migration/dom-baseline/components-tooltip.html. Native markup leaves out the

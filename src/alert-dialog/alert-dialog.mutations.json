@@ -16,8 +16,8 @@
     "node-trigger-scope": { "runner": "node", "file": "src/alert-dialog/alert-dialog.test.mjs", "name": "^controller: only a show-modal" },
     "node-invoker": { "runner": "node", "file": "src/alert-dialog/alert-dialog.test.mjs", "name": "^invoker commands" },
     "node-import": { "runner": "node", "file": "src/alert-dialog/alert-dialog.test.mjs", "name": "^controller: importing the entry" },
-    "import-no-global-change": { "runner": "node", "file": "src/native.test.mjs", "name": "^native-import-without-dom" },
-    "import-no-handler": { "runner": "node", "file": "src/native.test.mjs", "name": "^no-logging: importing the entry" },
+    "import-no-global-change": { "runner": "node", "file": "src/index.test.mjs", "name": "^native-import-without-dom" },
+    "import-no-handler": { "runner": "node", "file": "src/index.test.mjs", "name": "^no-logging: importing the entry" },
     "no-timer": { "runner": "node", "file": "src/alert-dialog/alert-dialog.test.mjs", "name": "^controller: the controller module sets no timer" }
   },
   "mutations": [

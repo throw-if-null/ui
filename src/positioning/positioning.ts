@@ -18,7 +18,7 @@
  *   reads (component-inventory.md section 3). Select and Tooltip consume this module unchanged;
  *   a change here is a change to all three controllers at once.
  *
- * It is an internal crosscut: it is not exported from `src/native.ts`, and publishing it would be
+ * It is an internal crosscut: it is not exported from `src/index.ts`, and publishing it would be
  * a contract change.
  */
 

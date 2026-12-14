@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite'
 import { expect, fn, userEvent } from 'storybook/test'
-import { createToggleGroup, type ToggleGroupChangeDetail, type ToggleGroupHandle } from '../native.js'
+import { createToggleGroup, type ToggleGroupChangeDetail, type ToggleGroupHandle } from '../index.js'
 
 // The controllers that play functions create. The cleanup that beforeEach returns destroys them
 // when Storybook leaves or re-renders the story.

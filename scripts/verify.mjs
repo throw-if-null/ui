@@ -54,7 +54,6 @@ export const STEPS = [
   { name: 'story tests', ci: 'npm test', run: () => command('npm test') },
   { name: 'deploy tests', ci: 'npm run test:deploy', run: () => command('npm run test:deploy') },
   { name: 'build storybook', ci: 'npm run build-storybook', run: () => command('npm run build-storybook') },
-  { name: 'build storybook native', ci: 'npm run build-storybook:native', run: () => command('npm run build-storybook:native') },
 ]
 
 /** Throws if STEPS differ from the commands of the check job in ci.yml. */

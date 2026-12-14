@@ -16,12 +16,6 @@
     scale var(--ui-duration);
 }
 
-.ui-dialog[data-starting-style],
-.ui-dialog[data-ending-style] {
-  opacity: 0;
-  scale: 0.96;
-}
-
 /* The native <dialog>. The browser's stylesheet centers a modal dialog with `inset: 0` and
    `margin: auto` and limits its width, which the position and size above replace. `display: flex`
    above would show a closed dialog, so a closed one is hidden again. */

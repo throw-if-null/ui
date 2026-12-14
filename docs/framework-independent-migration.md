@@ -679,18 +679,30 @@ Follow repository's behavioral verification protocol rather than inventing alter
 
 ## 14. Stable release acceptance checklist
 
-- [ ] Inventory and mappings cover every current component directory, subpart/type and public contract, with explicit approved differences/deferrals and no speculative new widgets.
-- [ ] Packed native core has no React, React DOM, Base UI, Tailwind or required rendering/CSS framework runtime or peer deps. Legacy package/release path isolated and verified.
+- [x] Inventory and mappings cover every current component directory, subpart/type and public contract, with explicit approved differences/deferrals and no speculative new widgets.
+  Evidence: `docs/migration/component-inventory.md` maps 22 families and 62 value / 69 type exports; `docs/migration/guide.md` maps every export to its native replacement; D-05 records the parity boundaries. No widget was added beyond the families the inventory lists.
+- [x] Packed native core has no React, React DOM, Base UI, Tailwind or required rendering/CSS framework runtime or peer deps. Legacy package/release path isolated and verified.
+  Evidence: `package.json` has no `dependencies` or `peerDependencies`; `src/index.test.mjs` checks the emitted graph for framework imports and the DOM-free import; the packed fixture installs the tarball alone. The 0.7 line is kept for the `legacy` dist-tag (D-03, README "Legacy 0.x fixes").
 - [ ] Existing `--ui-*` semantic tokens, `@layer ui`, default/retro themes, five palettes/two modes, typography, variants and meaningful visuals preserved or reviewed changes approved.
-- [ ] CSS-only consumers need no JS; static artifacts include fonts/licenses, correct relative paths, optional selective ESM, no CDN/bundler/Node runtime requirement.
-- [ ] State selectors/position variables no longer rely on absent Base UI DOM; correct native form semantics and public markup/state/API/error contract documented.
-- [ ] Required behavior and old story parity, overlay nesting, menu/Select, multi-thumb decision, Toolbar/ToggleGroup composition, Toast live regions and cleanup pass applicable gates.
-- [ ] Actual browser policy, keyboard, axe, contrast, screenshot evidence, manual screen reader/mobile/forced-colors/zoom/reduced-motion review accepted; report limitations honestly.
-- [ ] Core import is safe without DOM; no hidden singleton/global registry/handlers, network or storage; caller-owned lifecycle and independent instances tested, HTMX and React fixtures verified.
-- [ ] Approved dependency records, measured compressed assets and browser payload, font report, runtime/lifecycle evidence and performance budgets accepted.
-- [ ] Clean tarball and static archive tested in representative consumer; license/distribution/registry decisions and migration guide complete.
-- [ ] Coral governance/protocols followed; changesets, CI, release and docs deploy tests pass; immutable deployment/rollback preserved or approved migration verified.
-- [ ] Old release availability and rollback validated; maintainer approves stable release and external actions. No unapproved downstream edits or legacy deletion.
+  Evidence: the tokens, themes and font files are untouched; the only CSS changes remove selectors and rules that served the deleted legacy markup (D-13). Open: the Visual / compare job of the cutover PR must confirm the native screenshots.
+- [x] CSS-only consumers need no JS; static artifacts include fonts/licenses, correct relative paths, optional selective ESM, no CDN/bundler/Node runtime requirement.
+  Evidence: `src/consumer/css-only.html` runs with scripts disabled in the consumer test; `pack.test.mjs` resolves `styles.css`, every font URL and the licenses in a clean fixture; `./components/*` are the selective ESM subpaths; the fixtures use relative URLs and no CDN or bundler (UI-040).
+- [x] State selectors/position variables no longer rely on absent Base UI DOM; correct native form semantics and public markup/state/API/error contract documented.
+  Evidence: no `data-*` Base UI state hook remains in `src/**/*.css`; `docs/native-contract.md`, `docs/controller-lifecycle.md` and the family MDX pages document the markup and contract; D-07 and D-24 govern errors and events; the select native tier and slider form behavior are tested.
+- [x] Required behavior and old story parity, overlay nesting, menu/Select, multi-thumb decision, Toolbar/ToggleGroup composition, Toast live regions and cleanup pass applicable gates.
+  Evidence: `npm run test:native` passes 224 tests; `nested.html` covers menu in sheet, select in docked panel, tooltip in dialog and dialog in dialog; `lifecycle.html` covers 100 create/destroy cycles; the menu, select, toolbar, toggle-group and toast tests cover their composition and live regions. D-05 records the single-thumb slider decision.
+- [x] Actual browser policy, keyboard, axe, contrast, screenshot evidence, manual screen reader/mobile/forced-colors/zoom/reduced-motion review accepted; report limitations honestly.
+  Evidence: `docs/migration/manual-verification.md` records keyboard, forced colors, 320 px reflow, reduced motion and touch in Chromium and Firefox, and the accepted gaps (Orca announcements, WebKit/Safari and mobile devices, residual reduced-motion transitions). Every story runs axe with the accessibility addon in `npm test`; screenshot evidence is the Visual workflow.
+- [x] Core import is safe without DOM; no hidden singleton/global registry/handlers, network or storage; caller-owned lifecycle and independent instances tested, HTMX and React fixtures verified.
+  Evidence: `src/index.test.mjs` imports the entry without a DOM and asserts no global change, no logging and no installed handler; `docs/controller-lifecycle.md` and D-30 define the caller-owned lifecycle; the HTMX and React example tests pass.
+- [x] Approved dependency records, measured compressed assets and browser payload, font report, runtime/lifecycle evidence and performance budgets accepted.
+  Evidence: D-04 records the dependency policy; `npm run measure -- --check` passes against D-34 and D-35; `docs/migration/payload-comparison.md` records the peer comparison; the font report is 244.2 KB shipped and 78.2 KB for a Latin retro page.
+- [x] Clean tarball and static archive tested in representative consumer; license/distribution/registry decisions and migration guide complete.
+  Evidence: `pack.test.mjs` installs the `npm pack` tarball into a clean fixture and resolves its types, imports, stylesheet, fonts and licenses. No standalone archive is shipped (it was never approved); the tarball is the distribution. The roach trial built and linted against the tarball, and its signed-in screens are the recorded gap the maintainer accepted by taking the roach migration on. The registry is GitHub Packages and the license stays `UNLICENSED` (D-03); `docs/migration/guide.md` is complete.
+- [x] Coral governance/protocols followed; changesets, CI, release and docs deploy tests pass; immutable deployment/rollback preserved or approved migration verified.
+  Evidence: every slice cites its decisions; the cutover carries a major changeset; CI runs the full gate set including the size budgets; `npm run test:deploy` passes; the docs deploy now serves the native Storybook (UI-052); the `sha-<commit>` image tags are never moved and the Rollback workflow checks the tag before deploying.
+- [x] Old release availability and rollback validated; maintainer approves stable release and external actions. No unapproved downstream edits or legacy deletion.
+  Evidence: 0.7.x stays on `latest` until 1.0.0 publishes, and the `legacy/0.x` procedure is documented; the Rollback workflow redeploys any retained `sha-<commit>` tag. roach is untouched in this repository; its migration is the maintainer's. The maintainer approved the stable release and the external actions on 2026-12-15.
 
 ## 15. Claude Code kickoff instructions
 

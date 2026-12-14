@@ -2,7 +2,7 @@
 
 A fixture that proves the native controllers live through HTMX fragment swaps
 (`docs/framework-independent-migration.md` section 5.4, issue UI-041). It covers each controller
-family as it lands; today that is Toggle and Dialog, the two controllers in `src/native.ts`.
+family as it lands; today that is Toggle and Dialog, the two controllers in `src/index.ts`.
 
 ## What it proves
 
@@ -39,7 +39,7 @@ re-executing anything.
 ## Run it
 
 ```bash
-npm run build          # the fixture imports dist/native/
+npm run build          # the fixture imports dist/
 npx playwright install chromium
 node --test examples/htmx/htmx.test.mjs
 ```

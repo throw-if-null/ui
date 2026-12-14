@@ -1,7 +1,4 @@
-.ui-menu-positioner {
-  z-index: var(--ui-z-popover);
-  outline: none;
-}
+
 
 .ui-menu {
   min-width: 10rem;
@@ -13,12 +10,6 @@
   transition:
     opacity var(--ui-duration),
     scale var(--ui-duration);
-}
-
-.ui-menu[data-starting-style],
-.ui-menu[data-ending-style] {
-  opacity: 0;
-  scale: 0.96;
 }
 
 .ui-menu-item {
@@ -64,16 +55,14 @@
   background-color: var(--ui-color-text);
 }
 
-/* The native radio item carries the dot in both states; the stylesheet shows it only inside an
-   item with aria-checked="true". The legacy item mounts the dot only when it is checked, so this
-   rule reaches only the native markup. */
+/* The radio item carries the dot in both states; the stylesheet shows it only inside an item
+   with aria-checked="true". */
 .ui-menu-item[aria-checked="false"] .ui-menu-radio-dot {
   display: none;
 }
 
-/* The native menu is the popover itself; the browser's stylesheet gives a popover `inset: 0` and
-   `margin: auto`, which the positioning module's coordinates replace. The legacy markup has no
-   `popover` attribute, so none of these rules reaches it. */
+/* The menu is the popover itself; the browser's stylesheet gives a popover `inset: 0` and
+   `margin: auto`, which the positioning module's coordinates replace. */
 .ui-menu[popover] {
   position: fixed;
   inset: auto;
@@ -111,8 +100,7 @@
   }
 }
 
-/* A menu item is a real button; the browser's button styles would draw over the item. The legacy
-   item is a `<div>`, so this reset reaches only the native markup. */
+/* A menu item is a real button; the browser's button styles would draw over the item. */
 button.ui-menu-item {
   appearance: none;
   border: none;
@@ -122,17 +110,13 @@ button.ui-menu-item {
   text-align: start;
 }
 
-/* The highlighted item is the one that has DOM focus (D-13). The legacy markup pairs
-   `data-highlighted` with DOM focus exactly. */
-.ui-menu-item:focus,
-.ui-menu-item[data-highlighted] {
+/* The highlighted item is the one that has DOM focus (D-13). */
+.ui-menu-item:focus {
   background-color: var(--ui-color-highlight);
   color: var(--ui-color-highlight-text);
 }
 
-/* The legacy item is a `<div aria-disabled="true" data-disabled>`; the native item is a `<button
-   disabled>`, which receives no focus and no click. */
-.ui-menu-item:disabled,
-.ui-menu-item[data-disabled] {
+/* A disabled item is a `<button disabled>`, which receives no focus and no click. */
+.ui-menu-item:disabled {
   opacity: 0.5;
 }

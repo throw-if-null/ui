@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite'
 import { expect, screen, userEvent, waitFor } from 'storybook/test'
-import { createAlertDialog } from '../native.js'
+import { createAlertDialog } from '../index.js'
 
 // The legacy story's DeleteDialog as native markup: the DOM capture in
 // docs/migration/dom-baseline/components-alertdialog.html without what Base UI adds. The trigger

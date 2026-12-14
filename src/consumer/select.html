@@ -32,7 +32,7 @@
     </div>
   </main>
   <script type="module">
-    import { createSelect } from './native/select/select.js'
+    import { createSelect } from './select/select.js'
     const trigger = document.getElementById('country-trigger')
     const select = createSelect(trigger)
     trigger.addEventListener('ui:select-change', event => { window.lastCountry = event.detail.value })

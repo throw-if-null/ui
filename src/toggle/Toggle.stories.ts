@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite'
 import { expect, fn, userEvent } from 'storybook/test'
-import { createToggle, retroPalettes, UiError, type ToggleChangeDetail, type ToggleHandle } from '../native.js'
+import { createToggle, retroPalettes, UiError, type ToggleChangeDetail, type ToggleHandle } from '../index.js'
 
 const starGlyph = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
   <path d="M8 1.5l1.9 4 4.3.5-3.2 3 .9 4.3L8 11.1l-3.9 2.2.9-4.3-3.2-3 4.3-.5z"></path>

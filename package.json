@@ -1,7 +1,7 @@
 {
   "name": "@throw-if-null/ui",
   "version": "0.7.9",
-  "description": "Design system: design tokens, themes and React components.",
+  "description": "Design system: design tokens, themes and framework-free HTML components.",
   "license": "UNLICENSED",
   "type": "module",
   "repository": {
@@ -16,6 +16,50 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./components/alert-dialog": {
+      "types": "./dist/alert-dialog/alert-dialog.d.ts",
+      "import": "./dist/alert-dialog/alert-dialog.js"
+    },
+    "./components/dialog": {
+      "types": "./dist/dialog/dialog.d.ts",
+      "import": "./dist/dialog/dialog.js"
+    },
+    "./components/docked-panel": {
+      "types": "./dist/docked-panel/docked-panel.d.ts",
+      "import": "./dist/docked-panel/docked-panel.js"
+    },
+    "./components/dropdown-menu": {
+      "types": "./dist/dropdown-menu/dropdown-menu.d.ts",
+      "import": "./dist/dropdown-menu/dropdown-menu.js"
+    },
+    "./components/select": {
+      "types": "./dist/select/select.d.ts",
+      "import": "./dist/select/select.js"
+    },
+    "./components/sheet": {
+      "types": "./dist/sheet/sheet.d.ts",
+      "import": "./dist/sheet/sheet.js"
+    },
+    "./components/toast": {
+      "types": "./dist/toast/toast.d.ts",
+      "import": "./dist/toast/toast.js"
+    },
+    "./components/toggle": {
+      "types": "./dist/toggle/toggle.d.ts",
+      "import": "./dist/toggle/toggle.js"
+    },
+    "./components/toggle-group": {
+      "types": "./dist/toggle-group/toggle-group.d.ts",
+      "import": "./dist/toggle-group/toggle-group.js"
+    },
+    "./components/toolbar": {
+      "types": "./dist/toolbar/toolbar.d.ts",
+      "import": "./dist/toolbar/toolbar.js"
+    },
+    "./components/tooltip": {
+      "types": "./dist/tooltip/tooltip.d.ts",
+      "import": "./dist/tooltip/tooltip.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./package.json": "./package.json"
   },
@@ -29,14 +73,12 @@
     "node": "^20.19.0 || >=22.12.0"
   },
   "scripts": {
-    "build": "vite build && vite build --config vite.styles.config.ts && tsc -p tsconfig.build.json && vite build --config vite.native.config.ts && tsc -p tsconfig.native.build.json",
+    "build": "vite build && vite build --config vite.styles.config.ts && tsc -p tsconfig.build.json",
     "typecheck": "tsc -b",
     "lint": "eslint .",
     "test": "vitest run",
-    "storybook": "storybook dev -p 6006",
-    "storybook:native": "storybook dev -p 6007 -c .storybook-native",
-    "build-storybook": "storybook build",
-    "build-storybook:native": "storybook build -c .storybook-native -o storybook-native-static",
+    "storybook": "storybook dev -p 6007 -c .storybook-native",
+    "build-storybook": "storybook build -c .storybook-native -o storybook-static",
     "changeset": "changeset",
     "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts",
     "release": "npm run build && changeset publish",
@@ -47,16 +89,7 @@
     "verify": "node scripts/verify.mjs",
     "test:native": "node --test \"src/**/*.test.mjs\" \"examples/**/*.test.mjs\"",
     "test:pack": "UI_PACK=1 node --test src/consumer/pack.test.mjs",
-    "test:visual": "vitest run --config vitest.legacy-baseline.config.ts --project legacy-visual",
-    "test:visual:native": "vitest run --config vitest.native-visual.config.ts",
-    "capture:dom": "vitest run --config vitest.legacy-baseline.config.ts --project legacy-dom --update"
-  },
-  "peerDependencies": {
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
-  },
-  "dependencies": {
-    "@base-ui/react": "^1.9.0"
+    "test:visual": "vitest run --config vitest.native-visual.config.ts"
   },
   "devDependencies": {
     "@changesets/cli": "^3.1.0",
@@ -68,15 +101,12 @@
     "@storybook/addon-docs": "^10.6.9",
     "@storybook/addon-vitest": "^10.6.9",
     "@storybook/html-vite": "^10.6.9",
-    "@storybook/react-vite": "^10.6.9",
     "@types/node": "^24.19.4",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.0",
     "@vitest/browser": "^5.1.2",
     "@vitest/browser-playwright": "^5.1.2",
     "eslint": "^10.16.0",
-    "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.14.0",
     "htmx.org": "2.0.11",
     "playwright": "^1.65.1",

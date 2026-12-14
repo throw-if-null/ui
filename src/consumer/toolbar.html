@@ -26,9 +26,9 @@
     <div id="draw-area-tip" popover="manual" class="ui-tooltip" role="tooltip">Draw area (D)</div>
   </main>
   <script type="module">
-    import { createToolbar } from './native/toolbar/toolbar.js'
-    import { createToggle } from './native/toggle/toggle.js'
-    import { createTooltip, createTooltipGroup } from './native/tooltip/tooltip.js'
+    import { createToolbar } from './toolbar/toolbar.js'
+    import { createToggle } from './toggle/toggle.js'
+    import { createTooltip, createTooltipGroup } from './tooltip/tooltip.js'
 
     const toolbar = document.getElementById('map-tools')
     for (const button of toolbar.querySelectorAll('button.ui-toggle')) createToggle(button)

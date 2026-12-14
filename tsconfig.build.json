@@ -1,15 +1,12 @@
 {
-  "extends": "./tsconfig.app.json",
+  "extends": "./tsconfig.native.json",
   "compilerOptions": {
     "noEmit": false,
     "emitDeclarationOnly": true,
     "declaration": true,
     "outDir": "dist",
-    "rootDir": "src",
-    "types": []
+    "rootDir": "src"
   },
-  /* The legacy entry and the modules it imports. The empty include replaces the one inherited from
-     tsconfig.app.json, which would also emit the stories and the native modules. */
   "files": ["src/index.ts"],
   "include": []
 }

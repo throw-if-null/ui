@@ -1,4 +1,4 @@
-// Feature: the native Toast manager. Boundary: createToastManager and UiError from dist/native/,
+// Feature: the native Toast manager. Boundary: createToastManager and UiError from dist/,
 // the toast markup they create and dist/styles.css, loaded into a page of a real browser as a
 // consumer loads them, and driven with trusted pointer and focus input through Playwright. Run
 // `npm run build` first; the browsers are Playwright's (`npx playwright install chromium`).
@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url'
 import * as playwright from 'playwright'
 
 const DIST = fileURLToPath(new URL('../../dist/', import.meta.url))
-assert.ok(existsSync(join(DIST, 'native/native.js')), 'dist/native/native.js is missing: run `npm run build` first')
+assert.ok(existsSync(join(DIST, 'index.js')), 'dist/index.js is missing: run `npm run build` first')
 
 const ORIGIN = 'http://ui.test'
 const ENGINES = (process.env.UI_ENGINES ?? 'chromium').split(',').map(name => name.trim())
@@ -55,7 +55,7 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 // Creates a manager in the page under `name`. A `viewport` option is a selector of the caller's
 // element; without one the manager creates its viewport. Returns the raised error, as plain data.
 const createManager = (page, name, options = {}) => page.evaluate(async ([name, options]) => {
-  const { createToastManager, UiError } = await import('/native/native.js')
+  const { createToastManager, UiError } = await import('/index.js')
   window.managers ??= {}
   const { viewport: viewportSelector, ...rest } = options
   const viewport = viewportSelector === undefined ? undefined : document.querySelector(viewportSelector)
@@ -69,7 +69,7 @@ const createManager = (page, name, options = {}) => page.evaluate(async ([name, 
 
 // Shows a toast and keeps its handle as window.toastRefs[name/id]. Returns { id } or { error }.
 const add = (page, name, options) => page.evaluate(async ([name, options]) => {
-  const { UiError } = await import('/native/native.js')
+  const { UiError } = await import('/index.js')
   try {
     const ref = window.managers[name].add(options)
     window.toastRefs ??= {}
@@ -189,7 +189,7 @@ for (const engine of ENGINES) {
       assert.equal(await closeRef(page, 'm', id), null, 'closing an already closed toast raised')
 
       const error = await page.evaluate(async id => {
-        const { UiError } = await import('/native/native.js')
+        const { UiError } = await import('/index.js')
         try {
           window.managers.m.close(id)
           return null
@@ -281,7 +281,7 @@ for (const engine of ENGINES) {
       const page = await openPage(browser)
       const before = await html(page)
       const createErrors = await page.evaluate(async () => {
-        const { createToastManager, UiError } = await import('/native/native.js')
+        const { createToastManager, UiError } = await import('/index.js')
         const cases = [
           [null, 'invalid-argument', 'toast/invalid-option'],
           ['yes', 'invalid-argument', 'toast/invalid-option'],
@@ -315,7 +315,7 @@ for (const engine of ENGINES) {
       assert.equal(await createManager(page, 'm'), null)
       const afterCreate = await html(page)
       const addErrors = await page.evaluate(async () => {
-        const { UiError } = await import('/native/native.js')
+        const { UiError } = await import('/index.js')
         const cases = [
           [{}, 'add needs a string title.'],
           [{ title: 42 }, 'add needs a string title.'],
@@ -386,7 +386,7 @@ for (const engine of ENGINES) {
 
       assert.equal(await destroy(page, 'made'), null, 'a second destroy() raised')
       const destroyed = await page.evaluate(async () => {
-        const { UiError } = await import('/native/native.js')
+        const { UiError } = await import('/index.js')
         const results = []
         for (const run of [
           () => window.managers.made.add({ title: 'Late' }),
@@ -555,7 +555,7 @@ for (const engine of ENGINES) {
       const initialListeners = await listeners(page, engine, ['window', 'document'])
       const pageErrors = []
       page.on('pageerror', error => pageErrors.push(error.message))
-      await page.evaluate(() => import('/native/native.js').then(() => undefined))
+      await page.evaluate(() => import('/index.js').then(() => undefined))
       assert.equal(await html(page), initial, 'importing the entry created a viewport')
       if (initialListeners !== null) assert.deepEqual(await listeners(page, engine, ['window', 'document']), initialListeners)
       assert.deepEqual(pageErrors, [])

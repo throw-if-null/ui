@@ -13,12 +13,11 @@
     "noEmit": true,
     "jsx": "react-jsx",
 
-    /* The fixture names the native entry the way a consumer does. The mapping resolves the
+    /* The fixture imports the package root, as a consumer does. The mapping resolves the
        specifier for typechecking against the source entry, so `tsc -b` needs no build output;
-       the fixture's vite alias resolves the same specifier to the build output at run time
-       (D-25: the entry is outside `exports` until the 1.0.0 cutover). */
+       the fixture's vite alias resolves the same specifier to the build output at run time. */
     "paths": {
-      "@throw-if-null/ui/native": ["./src/native.ts"]
+      "@throw-if-null/ui": ["./src/index.ts"]
     },
 
     /* Linting */
