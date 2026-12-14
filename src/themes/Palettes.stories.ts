@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite'
 import { expect } from 'storybook/test'
-import { retroPalettes, type ColorMode, type RetroPalette } from '../native.js'
+import { retroPalettes, type ColorMode, type RetroPalette } from '../index.js'
 
 const modes: ColorMode[] = ['light', 'dark']
 

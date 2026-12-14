@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/html-vite'
 import { expect, fn, screen, userEvent, waitFor } from 'storybook/test'
-import { createDropdownMenu } from '../native.js'
-import type { DropdownMenuChangeDetail } from '../native.js'
+import { createDropdownMenu } from '../index.js'
+import type { DropdownMenuChangeDetail } from '../index.js'
 
 // The legacy story's menu as native markup: the DOM capture in
 // docs/migration/dom-baseline/components-dropdownmenu.html without what Base UI adds. The items are

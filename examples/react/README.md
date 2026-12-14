@@ -20,7 +20,7 @@ DOM commits and destroy them on unmount, under `createRoot` and `StrictMode`:
   `setPressed`, which writes `aria-pressed` and dispatches no event. The controller owns the
   interaction state on the element, the app owns the data, and React never rewrites an attribute
   the controller owns.
-- **No React in the core.** `src/native.test.mjs` asserts that the `dist/native/` modules import
+- **No React in the core.** `src/native.test.mjs` asserts that the `dist/` modules import
   no React, React DOM or Base UI (`native-output-framework-free`), and `src/consumer/pack.test.mjs`
   asserts that the tarball packs exactly those modules. The manifest keeps the React peers of the
   legacy React API by design until cutover (D-03).
@@ -42,5 +42,5 @@ To open the app in a browser instead: `npm run build && npx vite` in this folder
 the package stylesheet from `/ui/styles.css`, which the test's server provides; an installed
 consumer serves the stylesheet it ships beside its app. Until cutover the native entry is outside
 the package's `exports` (D-25), so the fixture's [vite config](vite.config.ts) aliases
-`@throw-if-null/ui/native` to the repo's `dist/native/native.js`; an installed consumer maps the
+`@throw-if-null/ui` to the repo's `dist/index.js`; an installed consumer maps the
 same specifier to the package's file.

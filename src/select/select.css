@@ -31,7 +31,6 @@ select.ui-select:focus-visible {
 }
 
 .ui-select-trigger:disabled,
-.ui-select-trigger[data-disabled],
 select.ui-select:disabled {
   cursor: not-allowed;
   opacity: 0.5;
@@ -41,10 +40,6 @@ select.ui-select:disabled {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.ui-select-value[data-placeholder] {
-  color: var(--ui-color-text-muted);
 }
 
 .ui-select-icon {
@@ -57,11 +52,6 @@ select.ui-select:disabled {
   height: var(--ui-icon-size);
 }
 
-.ui-select-positioner {
-  z-index: var(--ui-z-popover);
-  outline: none;
-}
-
 .ui-select-popup {
   min-width: var(--anchor-width);
   max-height: var(--available-height);
@@ -72,12 +62,6 @@ select.ui-select:disabled {
   transition:
     opacity var(--ui-duration),
     scale var(--ui-duration);
-}
-
-.ui-select-popup[data-starting-style],
-.ui-select-popup[data-ending-style] {
-  opacity: 0;
-  scale: 0.96;
 }
 
 .ui-select-list {
@@ -96,20 +80,16 @@ select.ui-select:disabled {
   user-select: none;
 }
 
-.ui-select-item:focus,
-.ui-select-item[data-highlighted] {
+.ui-select-item:focus {
   background-color: var(--ui-color-highlight);
   color: var(--ui-color-highlight-text);
 }
 
-.ui-select-item[aria-disabled="true"],
-.ui-select-item[data-disabled] {
+.ui-select-item[aria-disabled="true"] {
   opacity: 0.5;
 }
 
-/* The indicator is always in the native markup and shows only inside the selected option. The
-   legacy markup mounts it only where it shows, and its option always has aria-selected="true"
-   there, so the show rule reaches it and the legacy rendering is unchanged. */
+/* The indicator is always in the markup and shows only inside the selected option. */
 .ui-select-indicator {
   grid-column: 1;
   display: none;
@@ -138,16 +118,14 @@ select.ui-select:disabled {
 }
 
 /* While no option is selected, the trigger shows the placeholder, and the value span takes the
-   muted text color. The native markup carries no data-placeholder: the state is the absence of a
-   selected option (D-13), matched on the element that contains the trigger and the popup. The
-   legacy rule on [data-placeholder] stays for the legacy markup. */
+   muted text color. The state is the absence of a selected option (D-13), matched on the element
+   that contains the trigger and the popup. */
 .ui-select-root:not(:has(.ui-select-item[aria-selected="true"])) .ui-select-value {
   color: var(--ui-color-text-muted);
 }
 
-/* The native popup is the popover itself; the browser's stylesheet gives a popover `inset: 0` and
-   `margin: auto`, which the positioning module's coordinates replace. The legacy markup has no
-   `popover` attribute, so none of these rules reaches it. */
+/* The popup is the popover itself; the browser's stylesheet gives a popover `inset: 0` and
+   `margin: auto`, which the positioning module's coordinates replace. */
 .ui-select-popup[popover] {
   position: fixed;
   inset: auto;

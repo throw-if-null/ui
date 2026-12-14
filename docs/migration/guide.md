@@ -6,8 +6,7 @@ the native Storybook (`.storybook-native/<Component>.mdx`) documents its markup,
 keyboard, no-JS behavior, controller and browser caveats in full.
 
 - The stylesheet is the same subpath: `@throw-if-null/ui/styles.css`.
-- At 1.0.0 the package root exports the native controllers. Until the release, the staging build is
-  `dist/native/native.js`, outside `exports` (D-25).
+- The package root exports every controller; `./components/<family>` loads one family's module graph.
 - The React line stays installable as 0.7.x from the `legacy` dist-tag. It gets no new features.
 
 ## What stays

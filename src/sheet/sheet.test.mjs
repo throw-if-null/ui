@@ -1,5 +1,5 @@
 // Feature: the native Sheet. Boundary: the sheet markup, dist/styles.css and createSheet from
-// dist/native/, loaded into a page of a real browser as a consumer loads them, and driven with
+// dist/, loaded into a page of a real browser as a consumer loads them, and driven with
 // trusted keyboard and pointer input through Playwright. Run `npm run build` first; the browsers
 // are Playwright's (`npx playwright install chromium`).
 //
@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url'
 import * as playwright from 'playwright'
 
 const DIST = fileURLToPath(new URL('../../dist/', import.meta.url))
-assert.ok(existsSync(join(DIST, 'native/native.js')), 'dist/native/native.js is missing: run `npm run build` first')
+assert.ok(existsSync(join(DIST, 'index.js')), 'dist/index.js is missing: run `npm run build` first')
 
 const ORIGIN = 'http://ui.test'
 const ENGINES = (process.env.UI_ENGINES ?? 'chromium').split(',').map(name => name.trim())
@@ -94,7 +94,7 @@ async function openPage(browser, body, { duration } = {}) {
 // it raises, as plain data, or null.
 function create(page, selector, options) {
   return page.evaluate(async ([selector, options]) => {
-    const { createSheet, UiError } = await import('/native/native.js')
+    const { createSheet, UiError } = await import('/index.js')
     const element = selector === null ? null : document.querySelector(selector)
     try {
       window.handles ??= {}
@@ -471,7 +471,7 @@ for (const engine of ENGINES) {
     test('controller: importing the entry enhances no sheet and adds no listener', async () => {
       const page = await openPage(browser, settingsSheet('sheet-import', 'right'))
       const initial = await listeners(page, engine, listenerTargets('sheet-import'))
-      await page.evaluate(() => import('/native/native.js').then(() => undefined))
+      await page.evaluate(() => import('/index.js').then(() => undefined))
       assert.deepEqual(await listeners(page, engine, listenerTargets('sheet-import')), initial)
 
       await page.getByRole('button', { name: 'Open sheet-import' }).click()
@@ -482,6 +482,6 @@ for (const engine of ENGINES) {
 }
 
 test('controller: the controller module sets no timer', () => {
-  const source = readFileSync(join(DIST, 'native/sheet/sheet.js'), 'utf8')
+  const source = readFileSync(join(DIST, 'sheet/sheet.js'), 'utf8')
   assert.doesNotMatch(source, /\b(setTimeout|setInterval|requestAnimationFrame|requestIdleCallback)\b/)
 })

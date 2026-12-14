@@ -4,7 +4,7 @@
 // htmx:beforeCleanupElement, which htmx triggers on every element it removes. It installs no
 // MutationObserver and no page-wide handler of its own. This file is consumer-owned example code,
 // not library API (docs/framework-independent-migration.md section 5.4).
-import { createDialog, createToggle, UiError } from './native/native.js'
+import { createDialog, createToggle, UiError } from './index.js'
 
 const controllers = [
   { kind: 'toggle', selector: 'button[aria-pressed]', create: element => createToggle(element) },

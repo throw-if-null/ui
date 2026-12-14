@@ -1,11 +1,11 @@
 // Feature: the native ToggleGroup controller. Boundary: createToggleGroup and UiError, imported
-// from the native entry in dist/native/ as a consumer imports them, controlling stand-ins for a
+// from the native entry in dist/ as a consumer imports them, controlling stand-ins for a
 // group and its toggles, because Node has no DOM. Run `npm run build` first.
 //
 // The criteria that need a browser — the disabled toggles receiving no click, the real focus of the
 // arrow keys and Tab, and the looks — are play functions in ToggleGroup.stories.ts:
 // single-selection, deselect-to-empty, multiple, group-disabled and arrow-focus. That importing the
-// entry runs nothing is tested in src/native.test.mjs.
+// entry runs nothing is tested in src/index.test.mjs.
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
@@ -13,11 +13,11 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 
-const NATIVE = fileURLToPath(new URL('../../dist/native/', import.meta.url))
+const NATIVE = fileURLToPath(new URL('../../dist/', import.meta.url))
 
-assert.ok(existsSync(join(NATIVE, 'native.js')), 'dist/native/native.js is missing: run `npm run build` first')
+assert.ok(existsSync(join(NATIVE, 'index.js')), 'dist/index.js is missing: run `npm run build` first')
 
-const { createToggleGroup, UiError } = await import(new URL('../../dist/native/native.js', import.meta.url).href)
+const { createToggleGroup, UiError } = await import(new URL('../../dist/index.js', import.meta.url).href)
 
 // The parts of an element that a controller can change: its attributes, its own properties and its
 // listeners. `listeners` lists the types of the listeners added and not removed yet, either by
@@ -502,7 +502,7 @@ test('lifecycle: after destroy(), createToggleGroup on the same group returns a 
 
 test('the declarations type the handle, the event and its detail for a consumer', () => {
   const errors = typeErrors(`
-    import { createToggleGroup, type ToggleGroupChangeDetail, type ToggleGroupHandle, type ToggleGroupOptions } from './native.js'
+    import { createToggleGroup, type ToggleGroupChangeDetail, type ToggleGroupHandle, type ToggleGroupOptions } from './index.js'
 
     declare const group: HTMLElement
     const options: ToggleGroupOptions = { multiple: true }

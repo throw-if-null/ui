@@ -1,5 +1,5 @@
 // Feature: the native Toolbar. Boundary: the toolbar markup, dist/styles.css and createToolbar from
-// dist/native/, loaded into a page of a real browser as a consumer loads them, and driven with
+// dist/, loaded into a page of a real browser as a consumer loads them, and driven with
 // trusted keyboard and pointer input through Playwright. Run `npm run build` first.
 //
 // The story play functions in Toolbar.stories.ts emulate input with Testing Library. The controller
@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url'
 import * as playwright from 'playwright'
 
 const DIST = fileURLToPath(new URL('../../dist/', import.meta.url))
-assert.ok(existsSync(join(DIST, 'native/native.js')), 'dist/native/native.js is missing: run `npm run build` first')
+assert.ok(existsSync(join(DIST, 'index.js')), 'dist/index.js is missing: run `npm run build` first')
 
 const ORIGIN = 'http://ui.test'
 const ENGINES = (process.env.UI_ENGINES ?? 'chromium').split(',').map(name => name.trim())
@@ -90,7 +90,7 @@ async function openPage(browser, body) {
 
 async function enhanceMap(page) {
   await page.evaluate(async () => {
-    const native = await import('/native/native.js')
+    const native = await import('/index.js')
     window.handles = window.handles || {}
     for (const button of document.querySelectorAll('#toolbar button.ui-toggle')) native.createToggle(button)
     const group = native.createTooltipGroup({ delay: 0 })
@@ -102,7 +102,7 @@ async function enhanceMap(page) {
 
 async function enhanceZoom(page) {
   await page.evaluate(async () => {
-    const native = await import('/native/native.js')
+    const native = await import('/index.js')
     window.handles = window.handles || {}
     window.handles.toolbar = native.createToolbar(document.getElementById('toolbar'))
     window.handles['#toolbar'] = window.handles.toolbar
@@ -111,7 +111,7 @@ async function enhanceZoom(page) {
 
 function create(page, selector, options) {
   return page.evaluate(async ([selector, options]) => {
-    const native = await import('/native/native.js')
+    const native = await import('/index.js')
     const root = selector === null ? null : document.querySelector(selector)
     try {
       window.handles = window.handles || {}
@@ -293,7 +293,7 @@ for (const engine of ENGINES) {
       const page = await openPage(browser, mapTools('horizontal'))
       const initial = await page.evaluate(() => document.documentElement.outerHTML)
       await page.evaluate(async () => {
-        const native = await import('/native/native.js')
+        const native = await import('/index.js')
         window.handles = window.handles || {}
         window.handles.toolbar = native.createToolbar(document.getElementById('toolbar'))
         window.handles['#toolbar'] = window.handles.toolbar
@@ -318,7 +318,7 @@ for (const engine of ENGINES) {
     test('controller: importing the entry enhances nothing and adds no listener', async () => {
       const page = await openPage(browser, mapTools('horizontal'))
       const initial = await listeners(page, engine, listenerTargets())
-      await page.evaluate(() => import('/native/native.js').then(() => undefined))
+      await page.evaluate(() => import('/index.js').then(() => undefined))
       assert.deepEqual(await listeners(page, engine, listenerTargets()), initial)
       await page.context().close()
     })
@@ -336,7 +336,7 @@ for (const engine of ENGINES) {
           </div>
         </div>`)
       await page.evaluate(async () => {
-        const native = await import('/native/native.js')
+        const native = await import('/index.js')
         native.createToolbar(document.getElementById('toolbar-a'))
         native.createToolbar(document.getElementById('toolbar-b'))
       })

@@ -108,8 +108,8 @@ support them.
 
 ## Controller
 
-- Import: `import { createAlertDialog } from '<entry>'`, where the entry is the native entry `src/native.ts`,
-  which `npm run build` writes to `dist/native/native.js`. It is published with the 1.0.0 release ([D-03](../DECISIONS.md)).
+- Import: `import { createAlertDialog } from '<entry>'`, where the entry is the native entry `src/index.ts`,
+  which `npm run build` writes to `dist/index.js`. It is published with the 1.0.0 release ([D-03](../DECISIONS.md)).
 - `createAlertDialog(dialog)` takes the `<dialog>` element and returns a handle. It takes no options: an alert
   dialog has no configuration, because none of its behavior may be turned off.
 - When it is created, the controller finds each `<button>` whose `commandfor` is the dialog's `id` and whose

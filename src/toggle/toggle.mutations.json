@@ -72,12 +72,12 @@
     },
     "import-no-global-change": {
       "runner": "node",
-      "file": "src/native.test.mjs",
+      "file": "src/index.test.mjs",
       "name": "^native-import-without-dom"
     },
     "import-no-handler": {
       "runner": "node",
-      "file": "src/native.test.mjs",
+      "file": "src/index.test.mjs",
       "name": "^no-logging: importing the entry"
     }
   },

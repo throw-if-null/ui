@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { createToggle } from '@throw-if-null/ui/native'
-import type { ToggleHandle } from '@throw-if-null/ui/native'
+import { createToggle } from '@throw-if-null/ui'
+import type { ToggleHandle } from '@throw-if-null/ui'
 
 interface Props {
   label: string

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite'
 import { expect, userEvent, waitFor } from 'storybook/test'
-import { createToastManager, type ToastManagerHandle } from '../native.js'
+import { createToastManager, type ToastManagerHandle } from '../index.js'
 
 // The managers that the play functions create. The cleanup that beforeEach returns destroys them
 // when Storybook leaves or re-renders the story.

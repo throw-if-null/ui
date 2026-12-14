@@ -1,5 +1,5 @@
 // Feature: the native error model. Boundary: UiError and its types, imported from the native entry
-// in dist/native/ as a consumer imports them. Run `npm run build` first.
+// in dist/ as a consumer imports them. Run `npm run build` first.
 //
 // Criterion error-shape is about the errors native APIs raise. Each controller's tests assert it for
 // the errors that controller raises; these tests assert the class those errors are made of.
@@ -10,11 +10,11 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 
-const NATIVE = fileURLToPath(new URL('../../dist/native/', import.meta.url))
+const NATIVE = fileURLToPath(new URL('../../dist/', import.meta.url))
 
-assert.ok(existsSync(join(NATIVE, 'native.js')), 'dist/native/native.js is missing: run `npm run build` first')
+assert.ok(existsSync(join(NATIVE, 'index.js')), 'dist/index.js is missing: run `npm run build` first')
 
-const { UiError } = await import(new URL('../../dist/native/native.js', import.meta.url).href)
+const { UiError } = await import(new URL('../../dist/index.js', import.meta.url).href)
 
 // The type errors TypeScript reports for `source`, compiled as a consumer's module beside the native
 // entry, with the strictest module resolution.
@@ -53,7 +53,7 @@ test('error-shape: a UiError is an Error with a category, a code and a message',
 })
 
 test('error-shape: the native modules share one UiError class', async () => {
-  const crosscut = await import(new URL('../../dist/native/ui-error/ui-error.js', import.meta.url).href)
+  const crosscut = await import(new URL('../../dist/ui-error/ui-error.js', import.meta.url).href)
   assert.equal(crosscut.UiError, UiError)
 
   // `class UiError` or `var UiError = class`, also under a name the bundler renamed, such as UiError$1.
@@ -75,7 +75,7 @@ test('error-shape: the native modules share one UiError class', async () => {
 
 test('error-shape: the declarations give a consumer the categories and component-prefixed codes', () => {
   const errors = typeErrors(`
-    import { UiError, type UiErrorCategory, type UiErrorCode } from './native.js'
+    import { UiError, type UiErrorCategory, type UiErrorCode } from './index.js'
 
     declare const caught: unknown
     if (caught instanceof UiError) {

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite'
 import { expect, screen, userEvent, waitFor } from 'storybook/test'
-import { createDialog } from '../native.js'
+import { createDialog } from '../index.js'
 
 const closeGlyph = `<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
   <path d="M4 4l8 8M12 4l-8 8"></path>

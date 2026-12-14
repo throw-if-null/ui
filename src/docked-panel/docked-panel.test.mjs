@@ -1,5 +1,5 @@
 // Feature: the native DockedPanel close request. Boundary: the panel markup, dist/styles.css and
-// createDockedPanel from dist/native/, loaded into a page of a real browser as a consumer loads
+// createDockedPanel from dist/, loaded into a page of a real browser as a consumer loads
 // them, and driven with trusted keyboard input through Playwright. Run `npm run build` first.
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 import * as playwright from 'playwright'
 
 const DIST = fileURLToPath(new URL('../../dist/', import.meta.url))
-assert.ok(existsSync(join(DIST, 'native/native.js')), 'dist/native/native.js is missing: run `npm run build` first')
+assert.ok(existsSync(join(DIST, 'index.js')), 'dist/index.js is missing: run `npm run build` first')
 
 const ORIGIN = 'http://ui.test'
 const ENGINES = (process.env.UI_ENGINES ?? 'chromium').split(',').map(name => name.trim())
@@ -81,7 +81,7 @@ async function openPage(browser, body) {
 
 function createDocked(page, selector, options) {
   return page.evaluate(async ([selector, options]) => {
-    const { createDockedPanel, UiError } = await import('/native/native.js')
+    const { createDockedPanel, UiError } = await import('/index.js')
     const element = selector === null ? null : document.querySelector(selector)
     try {
       window.handles ??= {}
@@ -95,7 +95,7 @@ function createDocked(page, selector, options) {
 
 function createSelect(page, selector, options) {
   return page.evaluate(async ([selector, options]) => {
-    const { createSelect, UiError } = await import('/native/native.js')
+    const { createSelect, UiError } = await import('/index.js')
     const element = selector === null ? null : document.querySelector(selector)
     try {
       window.handles ??= {}
@@ -217,7 +217,7 @@ for (const engine of ENGINES) {
 
     test('lifecycle: importing the entry enhances nothing', async () => {
       const page = await openPage(browser, panelMarkup())
-      await page.evaluate(() => import('/native/native.js'))
+      await page.evaluate(() => import('/index.js'))
       await page.locator('#inside').focus()
       await page.keyboard.press('Escape')
       assert.equal((await closeRequests(page)).length, 0)

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite'
 import { expect, fn, screen, userEvent, waitFor } from 'storybook/test'
-import { createSelect } from '../native.js'
+import { createSelect } from '../index.js'
 
 // The legacy story's select as native markup: the DOM capture in
 // docs/migration/dom-baseline/components-select.html without what Base UI adds. The value span

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite'
 import { expect, userEvent } from 'storybook/test'
-import { createToolbar, createToggle, createTooltip, createTooltipGroup, type ToolbarHandle, type ToggleHandle, type TooltipHandle } from '../native.js'
+import { createToolbar, createToggle, createTooltip, createTooltipGroup, type ToolbarHandle, type ToggleHandle, type TooltipHandle } from '../index.js'
 
 const PIN = `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
   <path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" />

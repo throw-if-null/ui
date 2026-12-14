@@ -1,5 +1,5 @@
 // Feature: the native DropdownMenu. Boundary: the trigger and menu markup, dist/styles.css and
-// createDropdownMenu from dist/native/, loaded into a page of a real browser as a consumer loads
+// createDropdownMenu from dist/, loaded into a page of a real browser as a consumer loads
 // them, and driven with trusted keyboard and pointer input through Playwright. Run `npm run build`
 // first; the browsers are Playwright's (`npx playwright install chromium`).
 //
@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url'
 import * as playwright from 'playwright'
 
 const DIST = fileURLToPath(new URL('../../dist/', import.meta.url))
-assert.ok(existsSync(join(DIST, 'native/native.js')), 'dist/native/native.js is missing: run `npm run build` first')
+assert.ok(existsSync(join(DIST, 'index.js')), 'dist/index.js is missing: run `npm run build` first')
 
 const ORIGIN = 'http://ui.test'
 const ENGINES = (process.env.UI_ENGINES ?? 'chromium').split(',').map(name => name.trim())
@@ -185,7 +185,7 @@ async function openPage(browser, body, { viewport = { width: 800, height: 600 } 
 // it raises, as plain data, or null.
 function create(page, selector, options) {
   return page.evaluate(async ([selector, options]) => {
-    const { createDropdownMenu, UiError } = await import('/native/native.js')
+    const { createDropdownMenu, UiError } = await import('/index.js')
     const element = selector === null ? null : document.querySelector(selector)
     try {
       window.handles ??= {}
@@ -680,7 +680,7 @@ for (const engine of ENGINES) {
     test('controller: importing the entry enhances nothing and adds no listener', async () => {
       const page = await openPage(browser, `<div style="padding: 24px 0 0 24px">${menuMarkup('menu')}</div>`)
       const initial = await listeners(page, engine, listenerTargets('menu-trigger', 'menu'))
-      await page.evaluate(() => import('/native/native.js').then(() => undefined))
+      await page.evaluate(() => import('/index.js').then(() => undefined))
       assert.deepEqual(await listeners(page, engine, listenerTargets('menu-trigger', 'menu')), initial)
       await page.context().close()
     })
@@ -782,7 +782,7 @@ for (const engine of ENGINES) {
           void window.handles['#menu-trigger'].value
           return null
         } catch (error) {
-          const { UiError } = await import('/native/native.js')
+          const { UiError } = await import('/index.js')
           return { isUiError: error instanceof UiError, name: error.name, category: error.category, code: error.code }
         }
       })
@@ -807,7 +807,7 @@ for (const engine of ENGINES) {
 }
 
 test('controller: the controller and positioning modules set no timer', () => {
-  for (const file of ['native/dropdown-menu/dropdown-menu.js', 'native/positioning/positioning.js']) {
+  for (const file of ['dropdown-menu/dropdown-menu.js', 'positioning/positioning.js']) {
     const source = readFileSync(join(DIST, file), 'utf8')
     assert.doesNotMatch(source, /\b(setTimeout|setInterval|requestAnimationFrame|requestIdleCallback)\b/)
   }

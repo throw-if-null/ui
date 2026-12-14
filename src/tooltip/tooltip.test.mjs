@@ -1,5 +1,5 @@
 // Feature: the native Tooltip. Boundary: the trigger and tooltip markup, dist/styles.css and
-// createTooltip from dist/native/, loaded into a page of a real browser as a consumer loads them,
+// createTooltip from dist/, loaded into a page of a real browser as a consumer loads them,
 // and driven with trusted keyboard and pointer input through Playwright. Run `npm run build`
 // first; the browsers are Playwright's (`npx playwright install chromium`).
 //
@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url'
 import * as playwright from 'playwright'
 
 const DIST = fileURLToPath(new URL('../../dist/', import.meta.url))
-assert.ok(existsSync(join(DIST, 'native/native.js')), 'dist/native/native.js is missing: run `npm run build` first')
+assert.ok(existsSync(join(DIST, 'index.js')), 'dist/index.js is missing: run `npm run build` first')
 
 const ORIGIN = 'http://ui.test'
 const ENGINES = (process.env.UI_ENGINES ?? 'chromium').split(',').map(name => name.trim())
@@ -99,7 +99,7 @@ async function openPage(browser, body) {
 // realm: a group that crossed to Node and back would lose its mark.
 function create(page, selector, options) {
   return page.evaluate(async ([selector, options]) => {
-    const { createTooltip, createTooltipGroup, UiError } = await import('/native/native.js')
+    const { createTooltip, createTooltipGroup, UiError } = await import('/index.js')
     const element = selector === null ? null : document.querySelector(selector)
     try {
       window.handles ??= {}
@@ -539,7 +539,7 @@ for (const engine of ENGINES) {
     test('controller: importing the entry enhances nothing and adds no listener', async () => {
       const page = await openPage(browser, `<div style="padding: 300px 0 0 24px">${pinTooltip('tooltip')}</div>`)
       const initial = await listeners(page, engine, listenerTargets('tooltip-trigger', 'tooltip'))
-      await page.evaluate(() => import('/native/native.js').then(() => undefined))
+      await page.evaluate(() => import('/index.js').then(() => undefined))
       assert.deepEqual(await listeners(page, engine, listenerTargets('tooltip-trigger', 'tooltip')), initial)
       await page.context().close()
     })

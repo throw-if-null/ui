@@ -112,8 +112,8 @@ manager.add({ title: 'Could not save the house', type: 'error', priority: 'high'
 manager.destroy()
 ```
 
-- Import: `createToastManager` is exported by the native entry, `src/native.ts`, which
-  `npm run build` writes to `dist/native/native.js`. The entry is not published before 1.0.0
+- Import: `createToastManager` is exported by the native entry, `src/index.ts`, which
+  `npm run build` writes to `dist/index.js`. The entry is not published before 1.0.0
   (D-03).
 - `createToastManager(options)`:
   - `viewport`: the element that holds the toasts. Default: the manager creates a region named

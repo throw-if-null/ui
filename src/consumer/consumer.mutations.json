@@ -57,16 +57,16 @@
       "id": "controller-relative-url",
       "criterion": "controller-page",
       "file": "src/consumer/toggle.html",
-      "find": "from './native/toggle/toggle.js'",
-      "replace": "from '/native/toggle/toggle.js'",
+      "find": "from './toggle/toggle.js'",
+      "replace": "from '/toggle/toggle.js'",
       "test": "controller-page"
     },
     {
       "id": "toolbar-relative-url",
       "criterion": "controller-page",
       "file": "src/consumer/toolbar.html",
-      "find": "from './native/toolbar/toolbar.js'",
-      "replace": "from '/native/toolbar/toolbar.js'",
+      "find": "from './toolbar/toolbar.js'",
+      "replace": "from '/toolbar/toolbar.js'",
       "test": "controller-page"
     },
     {

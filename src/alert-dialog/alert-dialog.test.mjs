@@ -1,5 +1,5 @@
 // Feature: the native AlertDialog. Boundary: the dialog markup, dist/styles.css and
-// createAlertDialog from dist/native/, loaded into a page of a real browser as a consumer loads
+// createAlertDialog from dist/, loaded into a page of a real browser as a consumer loads
 // them, and driven with trusted keyboard and pointer input through Playwright. Run
 // `npm run build` first; the browsers are Playwright's (`npx playwright install chromium`).
 //
@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url'
 import * as playwright from 'playwright'
 
 const DIST = fileURLToPath(new URL('../../dist/', import.meta.url))
-assert.ok(existsSync(join(DIST, 'native/native.js')), 'dist/native/native.js is missing: run `npm run build` first')
+assert.ok(existsSync(join(DIST, 'index.js')), 'dist/index.js is missing: run `npm run build` first')
 
 const ORIGIN = 'http://ui.test'
 const ENGINES = (process.env.UI_ENGINES ?? 'chromium').split(',').map(name => name.trim())
@@ -91,7 +91,7 @@ async function openPage(browser, body, { invokerCommands = false } = {}) {
 // UiError it raises, as plain data, or null.
 function create(page, selector) {
   return page.evaluate(async selector => {
-    const { createAlertDialog, UiError } = await import('/native/native.js')
+    const { createAlertDialog, UiError } = await import('/index.js')
     const element = selector === null ? null : document.querySelector(selector)
     try {
       window.handles ??= {}
@@ -295,7 +295,7 @@ for (const engine of ENGINES) {
     test('controller: importing the entry enhances no dialog and adds no listener', async () => {
       const page = await openPage(browser, deleteDialog('house'))
       const initial = await listeners(page, engine, listenerTargets('house'))
-      await page.evaluate(() => import('/native/native.js').then(() => undefined))
+      await page.evaluate(() => import('/index.js').then(() => undefined))
       assert.deepEqual(await listeners(page, engine, listenerTargets('house')), initial)
 
       await page.getByRole('button', { name: 'Open house' }).click()
@@ -445,7 +445,7 @@ for (const engine of ENGINES) {
       assert.equal(await isOpenInRoot(), false)
 
       const error = await page.evaluate(async () => {
-        const { createAlertDialog } = await import('/native/native.js')
+        const { createAlertDialog } = await import('/index.js')
         try {
           createAlertDialog(document.getElementById('host').shadowRoot.getElementById('house'))
           return null
@@ -506,6 +506,6 @@ for (const engine of ENGINES) {
 }
 
 test('controller: the controller module sets no timer', () => {
-  const source = readFileSync(join(DIST, 'native/alert-dialog/alert-dialog.js'), 'utf8')
+  const source = readFileSync(join(DIST, 'alert-dialog/alert-dialog.js'), 'utf8')
   assert.doesNotMatch(source, /\b(setTimeout|setInterval|requestAnimationFrame|requestIdleCallback)\b/)
 })

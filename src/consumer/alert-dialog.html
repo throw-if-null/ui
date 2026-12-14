@@ -24,7 +24,7 @@
     </dialog>
   </main>
   <script type="module">
-    import { createAlertDialog } from './native/alert-dialog/alert-dialog.js'
+    import { createAlertDialog } from './alert-dialog/alert-dialog.js'
     const dialog = document.getElementById('delete-house')
     createAlertDialog(dialog)
     dialog.addEventListener('close', () => { window.lastReturnValue = dialog.returnValue })

@@ -1,6 +1,5 @@
 import js from '@eslint/js'
 import globals from 'globals'
-import reactHooks from 'eslint-plugin-react-hooks'
 import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
@@ -15,10 +14,5 @@ export default defineConfig([
     languageOptions: {
       globals: globals.browser,
     },
-  },
-  // React code is .tsx. The native modules are .ts and use no React.
-  {
-    files: ['**/*.tsx'],
-    extends: [reactHooks.configs.flat.recommended],
   },
 ])

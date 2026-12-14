@@ -46,19 +46,6 @@
   color: inherit;
 }
 
-.ui-chrome-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: var(--ui-z-overlay);
-  background-color: var(--ui-color-overlay);
-  transition: opacity var(--ui-duration);
-}
-
-.ui-chrome-backdrop[data-starting-style],
-.ui-chrome-backdrop[data-ending-style] {
-  opacity: 0;
-}
-
 /* The backdrop of a modal <dialog>. It takes the tokens of the dialog's ancestors. A closing
    dialog keeps it until the dialog's exit transition ends, where the browser supports `overlay`.
    Firefox 132 animates no `::backdrop`, so there it appears and goes at once. */

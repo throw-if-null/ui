@@ -29,8 +29,8 @@
     "node-radio-destroyed": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^lifecycle: the value of a destroyed handle" },
     "node-invalid-close-on-click": { "runner": "node", "file": "src/dropdown-menu/dropdown-menu.test.mjs", "name": "^controller: a non-boolean closeOnClick" },
     "radio": { "runner": "story-native", "file": "src/dropdown-menu/DropdownMenu.stories.ts", "name": "Radio Item Selects And Closes" },
-    "import-no-global-change": { "runner": "node", "file": "src/native.test.mjs", "name": "^native-import-without-dom" },
-    "import-no-handler": { "runner": "node", "file": "src/native.test.mjs", "name": "^no-logging: importing the entry" }
+    "import-no-global-change": { "runner": "node", "file": "src/index.test.mjs", "name": "^native-import-without-dom" },
+    "import-no-handler": { "runner": "node", "file": "src/index.test.mjs", "name": "^no-logging: importing the entry" }
   },
   "mutations": [
     {

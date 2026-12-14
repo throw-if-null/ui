@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { ComponentPropsWithoutRef } from 'react'
-import { createDialog } from '@throw-if-null/ui/native'
+import { createDialog } from '@throw-if-null/ui'
 
 interface Props {
   id: string

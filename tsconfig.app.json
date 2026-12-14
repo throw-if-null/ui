@@ -12,7 +12,6 @@
     "verbatimModuleSyntax": true,
     "moduleDetection": "force",
     "noEmit": true,
-    "jsx": "react-jsx",
 
     /* Linting */
     "strict": true,
@@ -21,5 +20,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", ".storybook/*", ".storybook-native/*.ts", "legacy-baseline", "native-visual"]
+  "include": ["src", ".storybook-native/*.ts", "native-visual"]
 }

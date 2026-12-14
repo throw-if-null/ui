@@ -1,10 +1,10 @@
 // Feature: the Toggle controller's lifecycle, event and errors. Boundary: createToggle and UiError,
-// imported from the native entry in dist/native/ as a consumer imports them, controlling a stand-in
+// imported from the native entry in dist/ as a consumer imports them, controlling a stand-in
 // for a <button>, because Node has no DOM. Run `npm run build` first.
 //
 // The criteria that need a browser are play functions in Toggle.stories.ts: toggle-press,
 // toggle-keyboard, toggle-programmatic, toggle-disabled, toggle-pressed-look and
-// toggle-not-a-button. That importing the entry runs nothing is tested in src/native.test.mjs.
+// toggle-not-a-button. That importing the entry runs nothing is tested in src/index.test.mjs.
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
@@ -12,11 +12,11 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 
-const NATIVE = fileURLToPath(new URL('../../dist/native/', import.meta.url))
+const NATIVE = fileURLToPath(new URL('../../dist/', import.meta.url))
 
-assert.ok(existsSync(join(NATIVE, 'native.js')), 'dist/native/native.js is missing: run `npm run build` first')
+assert.ok(existsSync(join(NATIVE, 'index.js')), 'dist/index.js is missing: run `npm run build` first')
 
-const { createToggle, UiError } = await import(new URL('../../dist/native/native.js', import.meta.url).href)
+const { createToggle, UiError } = await import(new URL('../../dist/index.js', import.meta.url).href)
 
 // The parts of an element that a controller can change: its attributes, its own properties and its
 // listeners. `listeners` lists the types of the listeners added and not removed yet, either by
@@ -311,7 +311,7 @@ test('setPressed raises invalid-argument for a value that is not a boolean, and 
 
 test('the declarations type the handle, the event and its detail for a consumer', () => {
   const errors = typeErrors(`
-    import { createToggle, type ToggleChangeDetail, type ToggleHandle } from './native.js'
+    import { createToggle, type ToggleChangeDetail, type ToggleHandle } from './index.js'
 
     declare const button: HTMLButtonElement
     const toggle: ToggleHandle = createToggle(button)

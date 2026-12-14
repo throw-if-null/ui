@@ -34,7 +34,7 @@
     </div>
   </main>
   <script type="module">
-    import { createDockedPanel } from './native/docked-panel/docked-panel.js'
+    import { createDockedPanel } from './docked-panel/docked-panel.js'
     const panel = document.getElementById('house-panel')
     createDockedPanel(panel)
     panel.addEventListener('ui:docked-panel-close-request', event => {

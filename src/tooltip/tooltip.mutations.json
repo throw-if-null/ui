@@ -23,8 +23,8 @@
     "node-duplicate": { "runner": "node", "file": "src/tooltip/tooltip.test.mjs", "name": "^controller: a second createTooltip" },
     "node-invalid-markup": { "runner": "node", "file": "src/tooltip/tooltip.test.mjs", "name": "^controller: wrong markup" },
     "node-destroy": { "runner": "node", "file": "src/tooltip/tooltip.test.mjs", "name": "^controller: destroy\\(\\) removes" },
-    "import-no-global-change": { "runner": "node", "file": "src/native.test.mjs", "name": "^native-import-without-dom" },
-    "import-no-handler": { "runner": "node", "file": "src/native.test.mjs", "name": "^no-logging: importing the entry" }
+    "import-no-global-change": { "runner": "node", "file": "src/index.test.mjs", "name": "^native-import-without-dom" },
+    "import-no-handler": { "runner": "node", "file": "src/index.test.mjs", "name": "^no-logging: importing the entry" }
   },
   "mutations": [
     {
