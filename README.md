@@ -68,6 +68,8 @@ import { Button } from '@throw-if-null/ui'
 - Two runnable consumer fixtures live under `examples/`: the HTMX fragment lifecycle
   (`examples/htmx/`) and a React Strict Mode integration (`examples/react/`), each with its own
   adapter and README. `npm run build`, then `npm run test:native`, runs their tests.
+- [`docs/migration/guide.md`](docs/migration/guide.md) maps every 0.7 export to its native
+  replacement, and shows the patterns roach uses before and after.
 
 ### Cascade layers and Tailwind
 

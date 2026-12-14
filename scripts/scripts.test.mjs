@@ -2,7 +2,7 @@
 // scripts/measure.mjs and scripts/test-mutations.mjs export. `npm run test:scripts` runs it, and
 // `npm run verify` checks the first test before it runs a step.
 import assert from 'node:assert/strict'
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -136,5 +136,30 @@ test('measure-report: the report carries the stylesheet, the controller graphs a
     assert.equal(measure(dist).rows[12].files.length, 14)
   } finally {
     rmSync(dist, { recursive: true, force: true })
+  }
+})
+
+test('guide-exports: the migration guide names every export of src/index.ts', () => {
+  const root = fileURLToPath(new URL('..', import.meta.url))
+  const index = readFileSync(join(root, 'src', 'index.ts'), 'utf8')
+  const guide = readFileSync(join(root, 'docs', 'migration', 'guide.md'), 'utf8')
+  const names = [...index.matchAll(/export (?:type )?\{([^}]*)\}/g)]
+    .flatMap(match => match[1].split(',').map(name => name.trim()).filter(Boolean))
+  assert.equal(names.length, 131, '62 values and 69 types')
+  assert.deepEqual(names.filter(name => !guide.includes(name)), [], 'exports missing from the guide')
+})
+
+test('component-pages: every component page carries the documentation template sections', () => {
+  const root = fileURLToPath(new URL('..', import.meta.url))
+  const dir = join(root, '.storybook-native')
+  const pages = readdirSync(dir).filter(name => name.endsWith('.mdx') && name !== 'Tokens.mdx')
+  assert.ok(pages.length >= 22, 'a component page is missing')
+  for (const page of pages) {
+    const text = readFileSync(join(dir, page), 'utf8')
+    for (const section of ['## Markup', '## Classes and attributes', '## Accessible name and keyboard', '## Without JavaScript', '## Migrating from 0.7']) {
+      assert.ok(text.includes(section), `${page} has no "${section}"`)
+    }
+    assert.ok(text.includes('<th>Owner</th>'), `${page} has no owner column`)
+    assert.match(text, /```html\n/, `${page} has no copyable HTML`)
   }
 })
