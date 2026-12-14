@@ -449,7 +449,8 @@ Each family's native page follows the component page template of
 accessible name and keyboard, no-JS behavior, controller (where one exists), browser caveats and the
 0.7 migration. The audit at UI-044 found every component page with a copyable markup block, an
 ownership table, a keyboard section, a no-JS section and a migration example. The Tokens page covers
-the token tables instead of markup.
+the token tables instead of markup. The browser and accessibility checks are recorded in
+[`manual-verification.md`](manual-verification.md).
 
 ## Legacy line
 
