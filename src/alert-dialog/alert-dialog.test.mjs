@@ -26,7 +26,7 @@ const ENGINES = (process.env.UI_ENGINES ?? 'chromium').split(',').map(name => na
 
 // The markup of the AlertDialog stories. The footer's submit buttons carry `value="cancel"` and
 // `value="confirm"`, so the dialog's `returnValue` reports which one the user activated.
-const deleteDialog = (id, { title = 'Delete this house?', description = 'Red house and its log are deleted for all users.' } = {}) => `
+const deleteDialog = (id, { title = 'Delete this item?', description = 'The item and its log are deleted for all users.' } = {}) => `
   <button type="button" class="ui-button" data-variant="danger" commandfor="${id}" command="show-modal">Open ${id}</button>
   <dialog role="alertdialog" class="ui-chrome ui-alert-dialog" id="${id}" aria-labelledby="${id}-title" aria-describedby="${id}-description">
     <div class="ui-chrome-titlebar ui-alert-dialog-header">
@@ -156,216 +156,216 @@ for (const engine of ENGINES) {
       await browser?.close()
     })
 
-    test('alertdialog-named: the trigger opens an alert dialog named "Delete this house?" with its description', async () => {
-      const page = await openPage(browser, deleteDialog('house'))
-      assert.equal(await create(page, '#house'), null)
-      await page.getByRole('button', { name: 'Open house' }).click()
-      assert.equal(await isOpen(page, 'house', true), true)
+    test('alertdialog-named: the trigger opens an alert dialog named "Delete this item?" with its description', async () => {
+      const page = await openPage(browser, deleteDialog('item'))
+      assert.equal(await create(page, '#item'), null)
+      await page.getByRole('button', { name: 'Open item' }).click()
+      assert.equal(await isOpen(page, 'item', true), true)
 
       // The accessible name comes from the title, the accessible description from the description.
-      await page.getByRole('alertdialog', { name: 'Delete this house?' }).waitFor({ timeout: 1000 })
+      await page.getByRole('alertdialog', { name: 'Delete this item?' }).waitFor({ timeout: 1000 })
       const named = await page.evaluate(() => {
-        const dialog = document.getElementById('house')
+        const dialog = document.getElementById('item')
         return {
           role: dialog.getAttribute('role'),
           describedBy: dialog.getAttribute('aria-describedby'),
-          description: document.getElementById('house-description')?.textContent?.trim(),
+          description: document.getElementById('item-description')?.textContent?.trim(),
         }
       })
       assert.equal(named.role, 'alertdialog')
-      assert.equal(named.describedBy, 'house-description')
-      assert.equal(named.description, 'Red house and its log are deleted for all users.')
+      assert.equal(named.describedBy, 'item-description')
+      assert.equal(named.description, 'The item and its log are deleted for all users.')
       await page.context().close()
     })
 
     test('safe-initial-focus: focus is on Cancel, with a click and with the keyboard', async () => {
-      const page = await openPage(browser, deleteDialog('house'))
-      await create(page, '#house')
+      const page = await openPage(browser, deleteDialog('item'))
+      await create(page, '#item')
 
-      await page.getByRole('button', { name: 'Open house' }).click()
-      assert.equal(await isOpen(page, 'house', true), true)
+      await page.getByRole('button', { name: 'Open item' }).click()
+      assert.equal(await isOpen(page, 'item', true), true)
       assert.equal(await focused(page), 'Cancel')
       await page.keyboard.press('Escape')
-      assert.equal(await isOpen(page, 'house', false), false)
-      assert.equal(await focused(page), 'Open house')
+      assert.equal(await isOpen(page, 'item', false), false)
+      assert.equal(await focused(page), 'Open item')
 
       // With the keyboard: Enter on the focused trigger opens it, and the focus lands on Cancel again.
-      await page.getByRole('button', { name: 'Open house' }).focus()
+      await page.getByRole('button', { name: 'Open item' }).focus()
       await page.keyboard.press('Enter')
-      assert.equal(await isOpen(page, 'house', true), true)
+      assert.equal(await isOpen(page, 'item', true), true)
       assert.equal(await focused(page), 'Cancel')
       await page.context().close()
     })
 
     test('cancel-no-action: activating Cancel closes it with returnValue "cancel" and runs no deletion', async () => {
-      const page = await openPage(browser, deleteDialog('house'))
-      await create(page, '#house')
+      const page = await openPage(browser, deleteDialog('item'))
+      await create(page, '#item')
 
-      await page.getByRole('button', { name: 'Open house' }).click()
+      await page.getByRole('button', { name: 'Open item' }).click()
       await page.getByRole('button', { name: 'Cancel' }).click()
-      assert.equal(await isOpen(page, 'house', false), false)
-      assert.equal(await page.evaluate(() => document.getElementById('house').returnValue), 'cancel')
+      assert.equal(await isOpen(page, 'item', false), false)
+      assert.equal(await page.evaluate(() => document.getElementById('item').returnValue), 'cancel')
       assert.equal(await closeSettled(page, 1), 1)
       assert.equal(await page.evaluate(() => window.confirms), 0)
-      assert.equal(await focused(page), 'Open house')
+      assert.equal(await focused(page), 'Open item')
 
-      await page.getByRole('button', { name: 'Open house' }).click()
+      await page.getByRole('button', { name: 'Open item' }).click()
       assert.equal(await focused(page), 'Cancel')
       await page.keyboard.press('Enter')
-      assert.equal(await isOpen(page, 'house', false), false)
-      assert.equal(await page.evaluate(() => document.getElementById('house').returnValue), 'cancel')
+      assert.equal(await isOpen(page, 'item', false), false)
+      assert.equal(await page.evaluate(() => document.getElementById('item').returnValue), 'cancel')
       assert.equal(await page.evaluate(() => window.confirms), 0)
       await page.context().close()
     })
 
     test('confirm-once: activating Delete closes it with returnValue "confirm", and a close listener acting on confirm runs once', async () => {
-      const page = await openPage(browser, deleteDialog('house'))
-      await create(page, '#house')
+      const page = await openPage(browser, deleteDialog('item'))
+      await create(page, '#item')
 
-      await page.getByRole('button', { name: 'Open house' }).click()
+      await page.getByRole('button', { name: 'Open item' }).click()
       await page.getByRole('button', { name: 'Delete' }).click()
-      assert.equal(await isOpen(page, 'house', false), false)
-      assert.equal(await page.evaluate(() => document.getElementById('house').returnValue), 'confirm')
+      assert.equal(await isOpen(page, 'item', false), false)
+      assert.equal(await page.evaluate(() => document.getElementById('item').returnValue), 'confirm')
       assert.equal(await closeSettled(page, 1), 1)
       assert.equal(await page.evaluate(() => window.confirms), 1)
       assert.equal(await page.evaluate(() => window.cancelEvents), 0)
 
       // The keyboard reaches the confirm button too: Tab moves from Cancel to Delete, and Space
       // activates it. Each activation closes the dialog once.
-      await page.getByRole('button', { name: 'Open house' }).click()
+      await page.getByRole('button', { name: 'Open item' }).click()
       assert.equal(await focused(page), 'Cancel')
       await page.keyboard.press('Tab')
       assert.equal(await focused(page), 'Delete')
       await page.keyboard.press('Space')
-      assert.equal(await isOpen(page, 'house', false), false)
-      assert.equal(await page.evaluate(() => document.getElementById('house').returnValue), 'confirm')
+      assert.equal(await isOpen(page, 'item', false), false)
+      assert.equal(await page.evaluate(() => document.getElementById('item').returnValue), 'confirm')
       assert.equal(await closeSettled(page, 2), 2)
       assert.equal(await page.evaluate(() => window.confirms), 2)
       await page.context().close()
     })
 
     test('escape-closes-no-action: Escape closes it without the confirm action', async () => {
-      const page = await openPage(browser, deleteDialog('house'))
-      await create(page, '#house')
-      await page.getByRole('button', { name: 'Open house' }).click()
-      assert.equal(await isOpen(page, 'house', true), true)
+      const page = await openPage(browser, deleteDialog('item'))
+      await create(page, '#item')
+      await page.getByRole('button', { name: 'Open item' }).click()
+      assert.equal(await isOpen(page, 'item', true), true)
 
       await page.keyboard.press('Escape')
-      assert.equal(await isOpen(page, 'house', false), false)
-      assert.notEqual(await page.evaluate(() => document.getElementById('house').returnValue), 'confirm')
+      assert.equal(await isOpen(page, 'item', false), false)
+      assert.notEqual(await page.evaluate(() => document.getElementById('item').returnValue), 'confirm')
       assert.equal(await closeSettled(page, 1), 1)
       assert.equal(await page.evaluate(() => window.confirms), 0)
-      assert.equal(await focused(page), 'Open house')
+      assert.equal(await focused(page), 'Open item')
       await page.context().close()
     })
 
     test('no-backdrop-dismiss: a click on the backdrop, a click on the padding and a press that straddles the edge leave it open', async () => {
-      const page = await openPage(browser, deleteDialog('house'))
-      await create(page, '#house')
-      await page.getByRole('button', { name: 'Open house' }).click()
-      assert.equal(await isOpen(page, 'house', true), true)
+      const page = await openPage(browser, deleteDialog('item'))
+      await create(page, '#item')
+      await page.getByRole('button', { name: 'Open item' }).click()
+      assert.equal(await isOpen(page, 'item', true), true)
 
       await clickBackdrop(page)
-      assert.equal(await isOpen(page, 'house', false), true, 'a click on the backdrop closed it')
+      assert.equal(await isOpen(page, 'item', false), true, 'a click on the backdrop closed it')
 
-      const dialog = await box(page, '#house')
+      const dialog = await box(page, '#item')
       await page.mouse.click(dialog.left + 4, dialog.bottom - 4)
-      assert.equal(await isOpen(page, 'house', false), true, "a click on the dialog's padding closed it")
+      assert.equal(await isOpen(page, 'item', false), true, "a click on the dialog's padding closed it")
 
-      const cancel = await box(page, `#house [value="cancel"]`)
+      const cancel = await box(page, `#item [value="cancel"]`)
       await page.mouse.move(cancel.x + cancel.width / 2, cancel.y + cancel.height / 2)
       await page.mouse.down()
       await page.mouse.move(10, 590)
       await page.mouse.up()
-      assert.equal(await isOpen(page, 'house', false), true, 'a press inside released on the backdrop closed it')
+      assert.equal(await isOpen(page, 'item', false), true, 'a press inside released on the backdrop closed it')
 
       await page.mouse.move(10, 590)
       await page.mouse.down()
       await page.mouse.move(dialog.left + 4, dialog.bottom - 4)
       await page.mouse.up()
-      assert.equal(await isOpen(page, 'house', false), true, 'a press on the backdrop released inside closed it')
+      assert.equal(await isOpen(page, 'item', false), true, 'a press on the backdrop released inside closed it')
 
       await page.keyboard.press('Escape')
-      assert.equal(await isOpen(page, 'house', false), false)
+      assert.equal(await isOpen(page, 'item', false), false)
       assert.equal(await closeSettled(page, 1), 1, 'only the Escape closed it')
       assert.equal(await page.evaluate(() => window.cancelEvents), 1, 'the Escape asked to close; the backdrop clicks did not')
       await page.context().close()
     })
 
     test('controller: importing the entry enhances no dialog and adds no listener', async () => {
-      const page = await openPage(browser, deleteDialog('house'))
-      const initial = await listeners(page, engine, listenerTargets('house'))
+      const page = await openPage(browser, deleteDialog('item'))
+      const initial = await listeners(page, engine, listenerTargets('item'))
       await page.evaluate(() => import('/index.js').then(() => undefined))
-      assert.deepEqual(await listeners(page, engine, listenerTargets('house')), initial)
+      assert.deepEqual(await listeners(page, engine, listenerTargets('item')), initial)
 
-      await page.getByRole('button', { name: 'Open house' }).click()
-      assert.equal(await isOpen(page, 'house', true), false)
+      await page.getByRole('button', { name: 'Open item' }).click()
+      assert.equal(await isOpen(page, 'item', true), false)
       await page.context().close()
     })
 
     test('controller: two alert dialogs on one page keep their own state [LIB-13]', async () => {
-      const page = await openPage(browser, deleteDialog('house') + deleteDialog('boat', { title: 'Delete this boat?' }))
-      assert.equal(await create(page, '#house'), null)
+      const page = await openPage(browser, deleteDialog('item') + deleteDialog('boat', { title: 'Delete this boat?' }))
+      assert.equal(await create(page, '#item'), null)
       assert.equal(await create(page, '#boat'), null)
 
-      await page.getByRole('button', { name: 'Open house' }).click()
-      assert.equal(await isOpen(page, 'house', true), true)
+      await page.getByRole('button', { name: 'Open item' }).click()
+      assert.equal(await isOpen(page, 'item', true), true)
       assert.equal(await isOpen(page, 'boat', false), false)
-      await page.locator('#house').getByRole('button', { name: 'Delete' }).click()
-      assert.equal(await isOpen(page, 'house', false), false)
-      assert.equal(await page.evaluate(() => document.getElementById('house').returnValue), 'confirm')
+      await page.locator('#item').getByRole('button', { name: 'Delete' }).click()
+      assert.equal(await isOpen(page, 'item', false), false)
+      assert.equal(await page.evaluate(() => document.getElementById('item').returnValue), 'confirm')
       assert.equal(await closeSettled(page, 1), 1)
       assert.equal(await page.evaluate(() => window.confirms), 1)
 
       await page.getByRole('button', { name: 'Open boat' }).click()
       assert.equal(await isOpen(page, 'boat', true), true)
-      assert.equal(await isOpen(page, 'house', false), false)
+      assert.equal(await isOpen(page, 'item', false), false)
       await page.locator('#boat').getByRole('button', { name: 'Cancel' }).click()
       assert.equal(await isOpen(page, 'boat', false), false)
       assert.equal(await page.evaluate(() => document.getElementById('boat').returnValue), 'cancel')
       assert.equal(await closeSettled(page, 2), 2)
-      assert.equal(await page.evaluate(() => window.confirms), 1, "the boat dialog ran the house dialog's listener")
+      assert.equal(await page.evaluate(() => window.confirms), 1, "the boat dialog ran the item dialog's listener")
 
       // Destroying one handle leaves the other controller working, and each dialog can be
       // enhanced again. Two instances, no shared state between them.
-      await destroy(page, '#house')
-      await page.getByRole('button', { name: 'Open house' }).click()
-      assert.equal(await isOpen(page, 'house', true), false, 'the destroyed house controller opened its dialog')
+      await destroy(page, '#item')
+      await page.getByRole('button', { name: 'Open item' }).click()
+      assert.equal(await isOpen(page, 'item', true), false, 'the destroyed item controller opened its dialog')
       await page.getByRole('button', { name: 'Open boat' }).click()
       assert.equal(await isOpen(page, 'boat', true), true)
       await page.keyboard.press('Escape')
       assert.equal(await isOpen(page, 'boat', false), false)
       await destroy(page, '#boat')
-      assert.equal(await create(page, '#house'), null)
+      assert.equal(await create(page, '#item'), null)
       assert.equal(await create(page, '#boat'), null)
       await page.context().close()
     })
 
     test('controller: a second createAlertDialog on the same dialog raises invalid-state', async () => {
-      const page = await openPage(browser, deleteDialog('house'))
-      await create(page, '#house')
-      const once = await listeners(page, engine, listenerTargets('house'))
+      const page = await openPage(browser, deleteDialog('item'))
+      await create(page, '#item')
+      const once = await listeners(page, engine, listenerTargets('item'))
 
-      const error = await create(page, '#house')
+      const error = await create(page, '#item')
       assert.deepEqual(
         { ...error, message: undefined },
         { isUiError: true, name: 'UiError', category: 'invalid-state', code: 'alert-dialog/already-enhanced', message: undefined },
       )
       assert.ok(error.message.length > 0)
-      assert.deepEqual(await listeners(page, engine, listenerTargets('house')), once)
+      assert.deepEqual(await listeners(page, engine, listenerTargets('item')), once)
 
       // The first controller keeps working.
-      await page.getByRole('button', { name: 'Open house' }).click()
-      assert.equal(await isOpen(page, 'house', true), true)
+      await page.getByRole('button', { name: 'Open item' }).click()
+      assert.equal(await isOpen(page, 'item', true), true)
       await page.keyboard.press('Escape')
-      assert.equal(await isOpen(page, 'house', false), false)
+      assert.equal(await isOpen(page, 'item', false), false)
       await page.context().close()
     })
 
     test('controller: wrong markup raises an error and changes nothing', async () => {
-      const page = await openPage(browser, deleteDialog('house') + plainDialog)
+      const page = await openPage(browser, deleteDialog('item') + plainDialog)
       const initial = await html(page)
-      const initialListeners = await listeners(page, engine, listenerTargets('house'))
+      const initialListeners = await listeners(page, engine, listenerTargets('item'))
 
       for (const selector of [null, '.ui-alert-dialog-description']) {
         const error = await create(page, selector)
@@ -384,51 +384,51 @@ for (const engine of ENGINES) {
       assert.ok(error.message.length > 0)
 
       assert.equal(await html(page), initial)
-      assert.deepEqual(await listeners(page, engine, listenerTargets('house')), initialListeners)
+      assert.deepEqual(await listeners(page, engine, listenerTargets('item')), initialListeners)
 
       // None of the failed calls marked the dialog as enhanced.
-      assert.equal(await create(page, '#house'), null)
+      assert.equal(await create(page, '#item'), null)
       await page.context().close()
     })
 
     test('controller: destroy() removes what the controller added, and the dialog can be enhanced again', async () => {
-      const page = await openPage(browser, deleteDialog('house'))
+      const page = await openPage(browser, deleteDialog('item'))
       const initial = await html(page)
-      const initialListeners = await listeners(page, engine, listenerTargets('house'))
+      const initialListeners = await listeners(page, engine, listenerTargets('item'))
 
-      await create(page, '#house')
+      await create(page, '#item')
       assert.equal(await html(page), initial, 'the controller added an attribute or an element')
-      await destroy(page, '#house')
-      assert.deepEqual(await listeners(page, engine, listenerTargets('house')), initialListeners)
+      await destroy(page, '#item')
+      assert.deepEqual(await listeners(page, engine, listenerTargets('item')), initialListeners)
       assert.equal(await html(page), initial)
-      assert.equal(await page.evaluate(() => Object.getOwnPropertySymbols(document.getElementById('house')).length), 0)
+      assert.equal(await page.evaluate(() => Object.getOwnPropertySymbols(document.getElementById('item')).length), 0)
 
-      await page.getByRole('button', { name: 'Open house' }).click()
-      assert.equal(await isOpen(page, 'house', true), false, 'the trigger opened the dialog after destroy()')
-      await page.evaluate(() => document.getElementById('house').showModal())
+      await page.getByRole('button', { name: 'Open item' }).click()
+      assert.equal(await isOpen(page, 'item', true), false, 'the trigger opened the dialog after destroy()')
+      await page.evaluate(() => document.getElementById('item').showModal())
       await page.keyboard.press('Escape')
-      assert.equal(await isOpen(page, 'house', false), false, "Escape closed the dialog after destroy()")
+      assert.equal(await isOpen(page, 'item', false), false, "Escape closed the dialog after destroy()")
 
       // A second destroy() does nothing, and destroy() leaves an open dialog open.
-      await destroy(page, '#house')
-      await page.evaluate(() => document.getElementById('house').showModal())
-      await destroy(page, '#house')
-      assert.equal(await isOpen(page, 'house', true), true)
+      await destroy(page, '#item')
+      await page.evaluate(() => document.getElementById('item').showModal())
+      await destroy(page, '#item')
+      assert.equal(await isOpen(page, 'item', true), true)
       await page.keyboard.press('Escape')
-      assert.equal(await isOpen(page, 'house', false), false)
+      assert.equal(await isOpen(page, 'item', false), false)
 
-      await page.evaluate(() => { window.destroyed = window.handles['#house'] })
-      assert.equal(await create(page, '#house'), null)
-      await page.getByRole('button', { name: 'Open house' }).click()
-      assert.equal(await isOpen(page, 'house', true), true)
+      await page.evaluate(() => { window.destroyed = window.handles['#item'] })
+      assert.equal(await create(page, '#item'), null)
+      await page.getByRole('button', { name: 'Open item' }).click()
+      assert.equal(await isOpen(page, 'item', true), true)
       await page.keyboard.press('Escape')
-      assert.equal(await isOpen(page, 'house', false), false)
+      assert.equal(await isOpen(page, 'item', false), false)
 
       // The handle of the destroyed controller leaves the new controller as it is.
       await page.evaluate(() => window.destroyed.destroy())
-      assert.equal((await create(page, '#house'))?.code, 'alert-dialog/already-enhanced')
-      await page.getByRole('button', { name: 'Open house' }).click()
-      assert.equal(await isOpen(page, 'house', true), true)
+      assert.equal((await create(page, '#item'))?.code, 'alert-dialog/already-enhanced')
+      await page.getByRole('button', { name: 'Open item' }).click()
+      assert.equal(await isOpen(page, 'item', true), true)
       await page.context().close()
     })
 
@@ -439,15 +439,15 @@ for (const engine of ENGINES) {
         const root = document.getElementById('host').attachShadow({ mode: 'open' })
         root.addEventListener('command', event => event.preventDefault(), { capture: true })
         root.innerHTML = markup
-      }, deleteDialog('house'))
-      const isOpenInRoot = () => page.evaluate(() => document.getElementById('host').shadowRoot.getElementById('house').open)
-      await page.getByRole('button', { name: 'Open house' }).click()
+      }, deleteDialog('item'))
+      const isOpenInRoot = () => page.evaluate(() => document.getElementById('host').shadowRoot.getElementById('item').open)
+      await page.getByRole('button', { name: 'Open item' }).click()
       assert.equal(await isOpenInRoot(), false)
 
       const error = await page.evaluate(async () => {
         const { createAlertDialog } = await import('/index.js')
         try {
-          createAlertDialog(document.getElementById('host').shadowRoot.getElementById('house'))
+          createAlertDialog(document.getElementById('host').shadowRoot.getElementById('item'))
           return null
         } catch (error) {
           return error.message
@@ -455,43 +455,43 @@ for (const engine of ENGINES) {
       })
       assert.equal(error, null)
 
-      await page.getByRole('button', { name: 'Open house' }).click()
+      await page.getByRole('button', { name: 'Open item' }).click()
       assert.equal(await isOpenInRoot(), true)
       await page.context().close()
     })
 
     test('controller: only a show-modal button for the dialog opens it', async () => {
       const page = await openPage(browser, `
-        <button type="button" class="ui-button" commandfor="house" command="close">Close command</button>
+        <button type="button" class="ui-button" commandfor="item" command="close">Close command</button>
         <button type="button" class="ui-button" commandfor="other" command="show-modal">Other dialog</button>
-        <button type="button" class="ui-button" commandfor="house">No command</button>
-        ${deleteDialog('house')}`)
-      await create(page, '#house')
+        <button type="button" class="ui-button" commandfor="item">No command</button>
+        ${deleteDialog('item')}`)
+      await create(page, '#item')
       for (const name of ['Close command', 'Other dialog', 'No command']) {
         await page.getByRole('button', { name }).click()
-        assert.equal(await isOpen(page, 'house', false), false, name)
+        assert.equal(await isOpen(page, 'item', false), false, name)
       }
       // The command keyword is matched without regard to case, as the browser matches it.
-      await page.evaluate(() => document.querySelector('[commandfor="house"][command="show-modal"]').setAttribute('command', 'Show-Modal'))
-      await destroy(page, '#house')
-      await create(page, '#house')
-      await page.getByRole('button', { name: 'Open house' }).click()
-      assert.equal(await isOpen(page, 'house', true), true)
+      await page.evaluate(() => document.querySelector('[commandfor="item"][command="show-modal"]').setAttribute('command', 'Show-Modal'))
+      await destroy(page, '#item')
+      await create(page, '#item')
+      await page.getByRole('button', { name: 'Open item' }).click()
+      assert.equal(await isOpen(page, 'item', true), true)
       await page.context().close()
     })
 
     test('invoker commands open the dialog without the controller, and with it nothing fails', async t => {
-      const page = await openPage(browser, deleteDialog('house') + deleteDialog('enhanced'), { invokerCommands: true })
+      const page = await openPage(browser, deleteDialog('item') + deleteDialog('enhanced'), { invokerCommands: true })
       const errors = []
       page.on('pageerror', error => errors.push(error.message))
       if (!await page.evaluate(() => 'commandForElement' in HTMLButtonElement.prototype)) {
         t.skip(`${engine} ${browser.version()} has no invoker commands`)
       } else {
-        await page.getByRole('button', { name: 'Open house' }).click()
-        assert.equal(await isOpen(page, 'house', true), true)
-        assert.equal(await page.evaluate(() => document.getElementById('house').matches(':modal')), true)
+        await page.getByRole('button', { name: 'Open item' }).click()
+        assert.equal(await isOpen(page, 'item', true), true)
+        assert.equal(await page.evaluate(() => document.getElementById('item').matches(':modal')), true)
         await page.keyboard.press('Escape')
-        assert.equal(await isOpen(page, 'house', false), false)
+        assert.equal(await isOpen(page, 'item', false), false)
 
         // The controller opens the dialog first; the browser's showModal() then finds it open.
         await create(page, '#enhanced')

@@ -1,24 +1,100 @@
 {
   "tests": {
-    "open": { "runner": "story-native", "file": "src/alert-dialog/AlertDialog.stories.ts", "name": "Open" },
-    "cancel-and-confirm": { "runner": "story-native", "file": "src/alert-dialog/AlertDialog.stories.ts", "name": "Cancel And Confirm" },
-    "node-named": { "runner": "node", "file": "src/alert-dialog/alert-dialog.test.mjs", "name": "^alertdialog-named" },
-    "node-initial-focus": { "runner": "node", "file": "src/alert-dialog/alert-dialog.test.mjs", "name": "^safe-initial-focus" },
-    "node-cancel": { "runner": "node", "file": "src/alert-dialog/alert-dialog.test.mjs", "name": "^cancel-no-action" },
-    "node-confirm": { "runner": "node", "file": "src/alert-dialog/alert-dialog.test.mjs", "name": "^confirm-once" },
-    "node-escape": { "runner": "node", "file": "src/alert-dialog/alert-dialog.test.mjs", "name": "^escape-closes-no-action" },
-    "node-backdrop": { "runner": "node", "file": "src/alert-dialog/alert-dialog.test.mjs", "name": "^no-backdrop-dismiss" },
-    "node-two": { "runner": "node", "file": "src/alert-dialog/alert-dialog.test.mjs", "name": "^controller: two alert dialogs" },
-    "node-duplicate": { "runner": "node", "file": "src/alert-dialog/alert-dialog.test.mjs", "name": "^controller: a second createAlertDialog" },
-    "node-markup": { "runner": "node", "file": "src/alert-dialog/alert-dialog.test.mjs", "name": "^controller: wrong markup" },
-    "node-destroy": { "runner": "node", "file": "src/alert-dialog/alert-dialog.test.mjs", "name": "^controller: destroy\\(\\) removes" },
-    "node-shadow": { "runner": "node", "file": "src/alert-dialog/alert-dialog.test.mjs", "name": "^controller: it finds the triggers" },
-    "node-trigger-scope": { "runner": "node", "file": "src/alert-dialog/alert-dialog.test.mjs", "name": "^controller: only a show-modal" },
-    "node-invoker": { "runner": "node", "file": "src/alert-dialog/alert-dialog.test.mjs", "name": "^invoker commands" },
-    "node-import": { "runner": "node", "file": "src/alert-dialog/alert-dialog.test.mjs", "name": "^controller: importing the entry" },
-    "import-no-global-change": { "runner": "node", "file": "src/index.test.mjs", "name": "^native-import-without-dom" },
-    "import-no-handler": { "runner": "node", "file": "src/index.test.mjs", "name": "^no-logging: importing the entry" },
-    "no-timer": { "runner": "node", "file": "src/alert-dialog/alert-dialog.test.mjs", "name": "^controller: the controller module sets no timer" }
+    "open": {
+      "runner": "story-native",
+      "file": "src/alert-dialog/AlertDialog.stories.ts",
+      "name": "Open"
+    },
+    "cancel-and-confirm": {
+      "runner": "story-native",
+      "file": "src/alert-dialog/AlertDialog.stories.ts",
+      "name": "Cancel And Confirm"
+    },
+    "node-named": {
+      "runner": "node",
+      "file": "src/alert-dialog/alert-dialog.test.mjs",
+      "name": "^alertdialog-named"
+    },
+    "node-initial-focus": {
+      "runner": "node",
+      "file": "src/alert-dialog/alert-dialog.test.mjs",
+      "name": "^safe-initial-focus"
+    },
+    "node-cancel": {
+      "runner": "node",
+      "file": "src/alert-dialog/alert-dialog.test.mjs",
+      "name": "^cancel-no-action"
+    },
+    "node-confirm": {
+      "runner": "node",
+      "file": "src/alert-dialog/alert-dialog.test.mjs",
+      "name": "^confirm-once"
+    },
+    "node-escape": {
+      "runner": "node",
+      "file": "src/alert-dialog/alert-dialog.test.mjs",
+      "name": "^escape-closes-no-action"
+    },
+    "node-backdrop": {
+      "runner": "node",
+      "file": "src/alert-dialog/alert-dialog.test.mjs",
+      "name": "^no-backdrop-dismiss"
+    },
+    "node-two": {
+      "runner": "node",
+      "file": "src/alert-dialog/alert-dialog.test.mjs",
+      "name": "^controller: two alert dialogs"
+    },
+    "node-duplicate": {
+      "runner": "node",
+      "file": "src/alert-dialog/alert-dialog.test.mjs",
+      "name": "^controller: a second createAlertDialog"
+    },
+    "node-markup": {
+      "runner": "node",
+      "file": "src/alert-dialog/alert-dialog.test.mjs",
+      "name": "^controller: wrong markup"
+    },
+    "node-destroy": {
+      "runner": "node",
+      "file": "src/alert-dialog/alert-dialog.test.mjs",
+      "name": "^controller: destroy\\(\\) removes"
+    },
+    "node-shadow": {
+      "runner": "node",
+      "file": "src/alert-dialog/alert-dialog.test.mjs",
+      "name": "^controller: it finds the triggers"
+    },
+    "node-trigger-scope": {
+      "runner": "node",
+      "file": "src/alert-dialog/alert-dialog.test.mjs",
+      "name": "^controller: only a show-modal"
+    },
+    "node-invoker": {
+      "runner": "node",
+      "file": "src/alert-dialog/alert-dialog.test.mjs",
+      "name": "^invoker commands"
+    },
+    "node-import": {
+      "runner": "node",
+      "file": "src/alert-dialog/alert-dialog.test.mjs",
+      "name": "^controller: importing the entry"
+    },
+    "import-no-global-change": {
+      "runner": "node",
+      "file": "src/index.test.mjs",
+      "name": "^native-import-without-dom"
+    },
+    "import-no-handler": {
+      "runner": "node",
+      "file": "src/index.test.mjs",
+      "name": "^no-logging: importing the entry"
+    },
+    "no-timer": {
+      "runner": "node",
+      "file": "src/alert-dialog/alert-dialog.test.mjs",
+      "name": "^controller: the controller module sets no timer"
+    }
   },
   "mutations": [
     {
@@ -57,8 +133,8 @@
       "id": "story-autofocus-delete",
       "criterion": "safe-initial-focus",
       "file": "src/alert-dialog/AlertDialog.stories.ts",
-      "find": "<button class=\"ui-button\" data-variant=\"danger\" value=\"confirm\">Delete</button>",
-      "replace": "<button class=\"ui-button\" data-variant=\"danger\" value=\"confirm\" autofocus>Delete</button>",
+      "find": "<button class=\"ui-button\" data-variant=\"danger\" value=\"confirm\">Delete item</button>",
+      "replace": "<button class=\"ui-button\" data-variant=\"danger\" value=\"confirm\" autofocus>Delete item</button>",
       "test": "open"
     },
     {
@@ -89,8 +165,8 @@
       "id": "story-trigger-disabled",
       "criterion": "focus-returns",
       "file": "src/alert-dialog/AlertDialog.stories.ts",
-      "find": "<button type=\"button\" class=\"ui-button\" data-variant=\"danger\" commandfor=\"${id}\" command=\"show-modal\">Delete house</button>",
-      "replace": "<button type=\"button\" class=\"ui-button\" data-variant=\"danger\" commandfor=\"${id}\" command=\"show-modal\" disabled>Delete house</button>",
+      "find": "<button type=\"button\" class=\"ui-button\" data-variant=\"danger\" commandfor=\"${id}\" command=\"show-modal\">Open delete dialog</button>",
+      "replace": "<button type=\"button\" class=\"ui-button\" data-variant=\"danger\" commandfor=\"${id}\" command=\"show-modal\" disabled>Open delete dialog</button>",
       "test": "cancel-and-confirm"
     },
     {
@@ -105,8 +181,8 @@
       "id": "story-confirm-value-cancel",
       "criterion": "confirm-once",
       "file": "src/alert-dialog/AlertDialog.stories.ts",
-      "find": "<button class=\"ui-button\" data-variant=\"danger\" value=\"confirm\">Delete</button>",
-      "replace": "<button class=\"ui-button\" data-variant=\"danger\" value=\"cancel\">Delete</button>",
+      "find": "<button class=\"ui-button\" data-variant=\"danger\" value=\"confirm\">Delete item</button>",
+      "replace": "<button class=\"ui-button\" data-variant=\"danger\" value=\"cancel\">Delete item</button>",
       "test": "cancel-and-confirm"
     },
     {
@@ -121,8 +197,8 @@
       "id": "story-confirm-listener-removed",
       "criterion": "confirm-once: a close listener acting on confirm runs once",
       "file": "src/alert-dialog/AlertDialog.stories.ts",
-      "find": "    const counted = dialog as HTMLDialogElement\n    counted.addEventListener('close', () => {\n      if (counted.returnValue === 'confirm') confirmedDeletes += 1\n    })\n",
-      "replace": "    const counted = dialog as HTMLDialogElement\n    void counted\n",
+      "find": "    counted.addEventListener('close', () => {\n      if (counted.returnValue === 'confirm') confirmedDeletes += 1\n      const result = root.querySelector('[data-result]')\n      if (result) result.textContent = `Last result: ${counted.returnValue || 'dismissed'} (${confirmedDeletes} deleted)`\n    })\n",
+      "replace": "    void counted\n",
       "test": "cancel-and-confirm"
     },
     {

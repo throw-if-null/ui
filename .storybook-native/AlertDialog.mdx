@@ -13,31 +13,31 @@ The library closes the dialog and reports the user's choice; the destructive ope
 ## Markup
 
 ```html
-<button type="button" class="ui-button" data-variant="danger" commandfor="delete-house" command="show-modal">Delete house</button>
+<button type="button" class="ui-button" data-variant="danger" commandfor="delete-item" command="show-modal">Open delete dialog</button>
 
-<dialog role="alertdialog" class="ui-chrome ui-alert-dialog" id="delete-house" aria-labelledby="delete-house-title" aria-describedby="delete-house-description">
+<dialog role="alertdialog" class="ui-chrome ui-alert-dialog" id="delete-item" aria-labelledby="delete-item-title" aria-describedby="delete-item-description">
   <div class="ui-chrome-titlebar ui-alert-dialog-header">
-    <h2 class="ui-chrome-title" id="delete-house-title">Delete this house?</h2>
+    <h2 class="ui-chrome-title" id="delete-item-title">Delete this item?</h2>
   </div>
-  <p class="ui-alert-dialog-description" id="delete-house-description">Red house and its log are deleted for all users.</p>
+  <p class="ui-alert-dialog-description" id="delete-item-description">The item and its log are deleted for all users.</p>
   <form method="dialog">
     <div class="ui-alert-dialog-footer">
       <button class="ui-button" data-variant="secondary" value="cancel">Cancel</button>
-      <button class="ui-button" data-variant="danger" value="confirm">Delete</button>
+      <button class="ui-button" data-variant="danger" value="confirm">Delete item</button>
     </div>
   </form>
 </dialog>
 ```
 
 ```js
-createAlertDialog(document.getElementById('delete-house'))
+createAlertDialog(document.getElementById('delete-item'))
 ```
 
 ```js
 // The consumer acts on the choice; the library never performs the operation.
-const dialog = document.getElementById('delete-house')
+const dialog = document.getElementById('delete-item')
 dialog.addEventListener('close', () => {
-  if (dialog.returnValue === 'confirm') deleteHouse()
+  if (dialog.returnValue === 'confirm') deleteItem()
 })
 ```
 
@@ -149,12 +149,12 @@ The controller follows the native controller lifecycle (`docs/controller-lifecyc
 
 ```tsx
 <AlertDialog>
-  <AlertDialogTrigger render={<Button variant="danger" />}>Delete house</AlertDialogTrigger>
+  <AlertDialogTrigger render={<Button variant="danger" />}>Delete item</AlertDialogTrigger>
   <AlertDialogContent>
     <AlertDialogHeader>
-      <AlertDialogTitle>Delete this house?</AlertDialogTitle>
+      <AlertDialogTitle>Delete this item?</AlertDialogTitle>
     </AlertDialogHeader>
-    <AlertDialogDescription>Red house and its log are deleted for all users.</AlertDialogDescription>
+    <AlertDialogDescription>The item and its log are deleted for all users.</AlertDialogDescription>
     <AlertDialogFooter>
       <AlertDialogCancel>Cancel</AlertDialogCancel>
       <AlertDialogAction variant="danger" onClick={onDelete}>Delete</AlertDialogAction>

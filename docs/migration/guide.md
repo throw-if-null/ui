@@ -190,7 +190,7 @@ The examples come from roach at `c28dfdd`, the only consumer.
 
 ### Controlled dialogs and sheets
 
-roach controls the add-house dialog and the mobile sheet with `open`/`onOpenChange`
+roach controls the add-item dialog and the mobile sheet with `open`/`onOpenChange`
 (`src/features/pins/PinForm.tsx`, `src/app/SidePanel.tsx`).
 
 ```tsx
@@ -206,18 +206,18 @@ The native dialog is the state. `showModal()` and `close()` replace the controll
 `close` event replaces `onOpenChange(false)`:
 
 ```html
-<dialog class="ui-chrome ui-dialog" id="add-house" aria-labelledby="add-house-title">…</dialog>
+<dialog class="ui-chrome ui-dialog" id="add-item" aria-labelledby="add-item-title">…</dialog>
 <dialog class="ui-chrome ui-sheet" data-side="left" id="areas-sheet" aria-labelledby="areas-title">…</dialog>
 ```
 
 ```js
-const addHouse = document.getElementById('add-house')
-const addHouseHandle = createDialog(addHouse)
-addHouse.addEventListener('close', () => {
-  if (addHouse.returnValue !== 'save') handleCancel()
+const addItem = document.getElementById('add-item')
+const addItemHandle = createDialog(addItem)
+addItem.addEventListener('close', () => {
+  if (addItem.returnValue !== 'save') handleCancel()
 })
-// open: addHouse.showModal()
-// cancel or saved: addHouse.close()
+// open: addItem.showModal()
+// cancel or saved: addItem.close()
 
 const sheet = document.getElementById('areas-sheet')
 const sheetHandle = createSheet(sheet)
@@ -243,7 +243,7 @@ In native markup the trigger is the button, with the attributes its role needs:
 
 ```html
 <button type="button" class="ui-button" data-variant="danger" data-size="sm"
-        commandfor="delete-house" command="show-modal">Delete</button>
+        commandfor="delete-item" command="show-modal">Delete</button>
 <button type="button" class="ui-button" data-size="icon" aria-label="Settings"
         aria-describedby="settings-tip">…</button>
 <button type="button" class="ui-button" data-variant="ghost" data-size="sm"
@@ -333,7 +333,7 @@ The native trigger shows the swatch itself, so it carries no value span and no c
 ```html
 <div class="ui-select-root">
   <button type="button" class="ui-select-trigger" role="combobox" aria-haspopup="listbox"
-          aria-controls="area-color-list" aria-label="Color of Red house" popovertarget="area-color-popup" id="area-color-trigger">
+          aria-controls="area-color-list" aria-label="Color of the item" popovertarget="area-color-popup" id="area-color-trigger">
     <span class="area-color-swatch" style="background: #c0392b" aria-hidden="true"></span>
   </button>
   <div popover class="ui-chrome ui-select-popup" id="area-color-popup" role="presentation" tabindex="-1">

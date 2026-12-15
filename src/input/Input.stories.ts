@@ -16,13 +16,13 @@ export const WithLabel: Story = {
     </div>`,
   play: async ({ canvas }) => {
     const input = canvas.getByLabelText('Name')
-    await userEvent.type(input, 'Red house')
-    await expect(input).toHaveValue('Red house')
+    await userEvent.type(input, 'Item name')
+    await expect(input).toHaveValue('Item name')
   },
 }
 
 export const Disabled: Story = {
-  render: () => '<input class="ui-input" aria-label="Name" disabled value="Red house" style="width: 280px">',
+  render: () => '<input class="ui-input" aria-label="Name" disabled value="Item name" style="width: 280px">',
   play: async ({ canvas }) => {
     const input = canvas.getByLabelText('Name')
     await expect(input).toBeDisabled()
@@ -63,8 +63,8 @@ export const SearchWithIcon: Story = {
       await expect(input).toHaveFocus()
       await expect(getComputedStyle(group).outlineStyle).toBe('solid')
       await expect(getComputedStyle(group).outlineWidth).toBe('2px')
-      await userEvent.type(input, 'Red house')
-      await expect(input).toHaveValue('Red house')
+      await userEvent.type(input, 'Item name')
+      await expect(input).toHaveValue('Item name')
     })
   },
 }

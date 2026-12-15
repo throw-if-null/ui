@@ -18,8 +18,8 @@ export const WithLabel: Story = {
     const textarea = canvas.getByLabelText('Notes')
 
     await step('textarea-labelled: the label names it, and it holds the text as the user types', async () => {
-      await userEvent.type(textarea, 'Red house by the lake')
-      await expect(textarea).toHaveValue('Red house by the lake')
+      await userEvent.type(textarea, 'Item name by the lake')
+      await expect(textarea).toHaveValue('Item name by the lake')
     })
 
     await step('textarea-labelled: it resizes vertically only', async () => {

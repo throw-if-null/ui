@@ -2,21 +2,22 @@ import type { Meta, StoryObj } from '@storybook/html-vite'
 import { expect, screen, userEvent, waitFor } from 'storybook/test'
 import { createAlertDialog } from '../index.js'
 
-// The legacy story's DeleteDialog as native markup: the DOM capture in
-// docs/migration/dom-baseline/components-alertdialog.html without what Base UI adds. The trigger
-// opens the dialog by its id, and the footer buttons close it through the form, whose values make
-// the dialog's `returnValue` report which one the user activated.
+// The native alert dialog. The trigger opens the dialog by its id, and the footer buttons close it
+// through the form, whose values make the dialog's `returnValue` report which one the user
+// activated. The result line shows that value and the number of deletions, so Cancel and Delete
+// stay distinguishable after the dialog closes.
 const deleteDialog = (id: string) => `
-  <button type="button" class="ui-button" data-variant="danger" commandfor="${id}" command="show-modal">Delete house</button>
+  <button type="button" class="ui-button" data-variant="danger" commandfor="${id}" command="show-modal">Open delete dialog</button>
+  <p role="status" data-result>No result yet.</p>
   <dialog role="alertdialog" class="ui-chrome ui-alert-dialog" id="${id}" aria-labelledby="${id}-title" aria-describedby="${id}-description">
     <div class="ui-chrome-titlebar ui-alert-dialog-header">
-      <h2 class="ui-chrome-title" id="${id}-title">Delete this house?</h2>
+      <h2 class="ui-chrome-title" id="${id}-title">Delete this item?</h2>
     </div>
-    <p class="ui-alert-dialog-description" id="${id}-description">Red house and its log are deleted for all users.</p>
+    <p class="ui-alert-dialog-description" id="${id}-description">The item and its log are deleted for all users.</p>
     <form method="dialog">
       <div class="ui-alert-dialog-footer">
         <button class="ui-button" data-variant="secondary" value="cancel">Cancel</button>
-        <button class="ui-button" data-variant="danger" value="confirm">Delete</button>
+        <button class="ui-button" data-variant="danger" value="confirm">Delete item</button>
       </div>
     </form>
   </dialog>`
@@ -39,6 +40,8 @@ function renderDeleteDialog(html: string, openId?: string): HTMLElement {
     const counted = dialog as HTMLDialogElement
     counted.addEventListener('close', () => {
       if (counted.returnValue === 'confirm') confirmedDeletes += 1
+      const result = root.querySelector('[data-result]')
+      if (result) result.textContent = `Last result: ${counted.returnValue || 'dismissed'} (${confirmedDeletes} deleted)`
     })
   }
   const opened = openId ? root.querySelector<HTMLDialogElement>(`#${openId}`) : null
@@ -61,14 +64,14 @@ export default meta
 type Story = StoryObj
 
 // The first render, without its play function, is the story's screenshot: the open dialog with the
-// focus on Cancel, as the legacy capture of this story shows.
+// focus on Cancel.
 export const Open: Story = {
-  render: () => renderDeleteDialog(deleteDialog('house'), 'house'),
+  render: () => renderDeleteDialog(deleteDialog('item'), 'item'),
   play: async ({ step }) => {
-    const dialog = await screen.findByRole('alertdialog', { name: 'Delete this house?' })
+    const dialog = await screen.findByRole('alertdialog', { name: 'Delete this item?' })
 
-    await step('alertdialog-named: the open dialog is an alert dialog named "Delete this house?" with its description', async () => {
-      await expect(dialog).toHaveAccessibleDescription('Red house and its log are deleted for all users.')
+    await step('alertdialog-named: the open dialog is an alert dialog named "Delete this item?" with its description', async () => {
+      await expect(dialog).toHaveAccessibleDescription('The item and its log are deleted for all users.')
     })
 
     await step('safe-initial-focus: focus is on Cancel', async () => {
@@ -78,30 +81,32 @@ export const Open: Story = {
 }
 
 export const CancelAndConfirm: Story = {
-  render: () => renderDeleteDialog(deleteDialog('house')),
+  render: () => renderDeleteDialog(deleteDialog('item')),
   play: async ({ canvas, step }) => {
-    const trigger = canvas.getByRole('button', { name: 'Delete house' })
+    const trigger = canvas.getByRole('button', { name: 'Open delete dialog' })
 
     await step('cancel-no-action: activating Cancel closes it with returnValue "cancel" and runs no deletion', async () => {
       await userEvent.click(trigger)
-      const dialog = (await screen.findByRole('alertdialog', { name: 'Delete this house?' })) as HTMLDialogElement
+      const dialog = (await screen.findByRole('alertdialog', { name: 'Delete this item?' })) as HTMLDialogElement
       await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
       await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
       await expect(dialog.returnValue).toBe('cancel')
       await expect(confirmedDeletes).toBe(0)
+      await expect(canvas.getByRole('status')).toHaveTextContent('Last result: cancel (0 deleted)')
     })
 
     await step('focus-returns: focus is back on the trigger', async () => {
       await expect(trigger).toHaveFocus()
     })
 
-    await step('confirm-once: activating Delete closes it with returnValue "confirm" and a close listener acting on confirm runs once', async () => {
+    await step('confirm-once: activating Delete item closes it with returnValue "confirm" and a close listener acting on confirm runs once', async () => {
       await userEvent.click(trigger)
       const dialog = (await screen.findByRole('alertdialog')) as HTMLDialogElement
-      await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
+      await userEvent.click(screen.getByRole('button', { name: 'Delete item' }))
       await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
       await expect(dialog.returnValue).toBe('confirm')
       await expect(confirmedDeletes).toBe(1)
+      await expect(canvas.getByRole('status')).toHaveTextContent('Last result: confirm (1 deleted)')
     })
 
     await step('no-backdrop-dismiss: a click on the backdrop leaves the dialog open', async () => {

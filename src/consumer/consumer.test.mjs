@@ -94,13 +94,13 @@ const CONTROLLER_PAGES = [
     family: 'alert-dialog',    ready: 'alertDialogReady',
     async smoke(page) {
       await page.click('#open-delete')
-      assert.equal(await page.locator('#delete-house').isVisible(), true, 'the trigger did not open the alert dialog')
-      await page.click('#delete-house button[value="cancel"]')
-      await page.waitForSelector('#delete-house', { state: 'hidden' })
+      assert.equal(await page.locator('#delete-item').isVisible(), true, 'the trigger did not open the alert dialog')
+      await page.click('#delete-item button[value="cancel"]')
+      await page.waitForSelector('#delete-item', { state: 'hidden' })
       assert.equal(await page.evaluate(() => window.lastReturnValue), 'cancel')
     },
     async withoutScripts(page) {
-      await assertStaysClosedOrClosesNatively(page, '#open-delete', '#delete-house')
+      await assertStaysClosedOrClosesNatively(page, '#open-delete', '#delete-item')
     },
   },
   {
@@ -128,10 +128,10 @@ const CONTROLLER_PAGES = [
       assert.deepEqual(await page.evaluate(() => window.closeRequests), [{ reason: 'escape' }])
     },
     async withoutScripts(page) {
-      assert.equal(await page.locator('#house-panel').isVisible(), true, 'the panel did not render')
+      assert.equal(await page.locator('#item-panel').isVisible(), true, 'the panel did not render')
       await page.focus('#panel-action')
       await page.keyboard.press('Escape')
-      assert.equal(await page.locator('#house-panel').isVisible(), true, 'the panel closed without a controller')
+      assert.equal(await page.locator('#item-panel').isVisible(), true, 'the panel closed without a controller')
     },
   },
   {

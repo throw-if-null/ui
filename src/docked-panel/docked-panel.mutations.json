@@ -11,7 +11,7 @@
       "id": "region-not-named",
       "criterion": "panel-named",
       "file": "src/docked-panel/DockedPanel.stories.ts",
-      "find": "aria-labelledby=\"house-2-title\"",
+      "find": "aria-labelledby=\"item-2-title\"",
       "replace": "",
       "test": "left"
     },

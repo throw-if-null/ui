@@ -146,7 +146,7 @@ for (const engine of ENGINES) {
     test('times-out: a toast closes after its timeout', async () => {
       const page = await openPage(browser)
       assert.equal(await createManager(page, 'm', { timeout: 300 }), null)
-      assert.equal((await add(page, 'm', { title: 'House saved', description: 'Tyla Glas is now a top pick.' })).id, 1)
+      assert.equal((await add(page, 'm', { title: 'Item saved', description: 'The item is now a top pick.' })).id, 1)
       assert.equal(await toastCount(page), 1)
       await sleep(700)
       assert.equal(await toastCount(page), 0, 'the toast stayed after its timeout and exit transition')
@@ -156,7 +156,7 @@ for (const engine of ENGINES) {
     test('times-out: the timer pauses while the toast is hovered', async () => {
       const page = await openPage(browser)
       assert.equal(await createManager(page, 'm', { timeout: 400 }), null)
-      await add(page, 'm', { title: 'House saved' })
+      await add(page, 'm', { title: 'Item saved' })
       const rect = await page.evaluate(() => document.querySelector('.ui-toast').getBoundingClientRect().toJSON())
       // Trusted pointer input: the pointer enters the toast, whose timer pauses.
       await page.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2)
@@ -170,7 +170,7 @@ for (const engine of ENGINES) {
     test('times-out: the timer pauses while the toast holds focus', async () => {
       const page = await openPage(browser)
       assert.equal(await createManager(page, 'm', { timeout: 400 }), null)
-      await add(page, 'm', { title: 'House saved' })
+      await add(page, 'm', { title: 'Item saved' })
       await page.evaluate(() => document.querySelector('.ui-toast button[aria-label="Close"]').focus())
       await sleep(600)
       assert.equal(await toastCount(page), 1, 'the toast closed while it held focus')
@@ -182,7 +182,7 @@ for (const engine of ENGINES) {
     test('close: a ref closes its toast once, and close raises for an id no live toast has', async () => {
       const page = await openPage(browser)
       assert.equal(await createManager(page, 'm'), null)
-      const { id } = await add(page, 'm', { title: 'House saved', timeout: 0 })
+      const { id } = await add(page, 'm', { title: 'Item saved', timeout: 0 })
 
       assert.equal(await closeRef(page, 'm', id), null)
       assert.equal(await eventually(page, () => document.querySelectorAll('.ui-toast').length === 0), true, 'the toast stayed after its ref closed it')
@@ -272,7 +272,7 @@ for (const engine of ENGINES) {
       assert.ok(error.message.length > 0)
       assert.equal(await html(page), before, 'the failed creation changed the DOM')
 
-      assert.equal((await add(page, 'm', { title: 'House saved', timeout: 0 })).id, 1)
+      assert.equal((await add(page, 'm', { title: 'Item saved', timeout: 0 })).id, 1)
       assert.equal(await count(page, '#own .ui-toast'), 1, 'the first manager lost control')
       await page.context().close()
     })
@@ -319,11 +319,11 @@ for (const engine of ENGINES) {
         const cases = [
           [{}, 'add needs a string title.'],
           [{ title: 42 }, 'add needs a string title.'],
-          [{ title: 'House saved', description: 7 }, 'The description of add must be a string.'],
-          [{ title: 'House saved', type: 'warning' }, 'The type of add must be "error".'],
-          [{ title: 'House saved', priority: 'urgent' }, 'The priority of add must be "high".'],
-          [{ title: 'House saved', timeout: 'soon' }, 'The timeout of add must be a non-negative number of milliseconds.'],
-          [{ title: 'House saved', timeout: -1 }, 'The timeout of add must be a non-negative number of milliseconds.'],
+          [{ title: 'Item saved', description: 7 }, 'The description of add must be a string.'],
+          [{ title: 'Item saved', type: 'warning' }, 'The type of add must be "error".'],
+          [{ title: 'Item saved', priority: 'urgent' }, 'The priority of add must be "high".'],
+          [{ title: 'Item saved', timeout: 'soon' }, 'The timeout of add must be a non-negative number of milliseconds.'],
+          [{ title: 'Item saved', timeout: -1 }, 'The timeout of add must be a non-negative number of milliseconds.'],
         ]
         return cases.map(([options]) => {
           try {
@@ -372,7 +372,7 @@ for (const engine of ENGINES) {
       assert.equal(await createManager(page, 'made', { timeout: 10000 }), null)
       await page.evaluate(() => { window.vp = window.managers.made.viewport })
       const marker = await page.evaluate(() => window.timeouts.length)
-      await add(page, 'made', { title: 'House saved' })
+      await add(page, 'made', { title: 'Item saved' })
       const ids = await page.evaluate(marker => window.timeouts.slice(marker), marker)
       assert.ok(ids.length > 0, 'the toast set no timer')
 
@@ -412,7 +412,7 @@ for (const engine of ENGINES) {
       }
 
       assert.equal(await createManager(page, 'again', { timeout: 0 }), null)
-      assert.equal((await add(page, 'again', { title: 'House saved' })).id, 1, 're-creation did not show a toast')
+      assert.equal((await add(page, 'again', { title: 'Item saved' })).id, 1, 're-creation did not show a toast')
       assert.equal(await toastCount(page), 1)
       await page.context().close()
     })
@@ -420,7 +420,7 @@ for (const engine of ENGINES) {
     test('destroy-cleans: a manager on a caller\'s viewport empties it and leaves it as it was', async () => {
       const page = await openPage(browser, '<div class="ui-toast-viewport" id="own" role="region" aria-label="Notifications" tabindex="0"></div>')
       assert.equal(await createManager(page, 'm', { viewport: '#own', timeout: 10000 }), null)
-      await add(page, 'm', { title: 'House saved' })
+      await add(page, 'm', { title: 'Item saved' })
       assert.equal(await count(page, '#own .ui-toast'), 1)
 
       assert.equal(await destroy(page, 'm'), null)
@@ -439,14 +439,14 @@ for (const engine of ENGINES) {
       assert.equal(own.symbols, 0, 'destroy() left the mark')
 
       assert.equal(await createManager(page, 'again', { viewport: '#own', timeout: 0 }), null)
-      assert.equal((await add(page, 'again', { title: 'House saved' })).id, 1, 'the viewport could not be used again')
+      assert.equal((await add(page, 'again', { title: 'Item saved' })).id, 1, 'the viewport could not be used again')
       await page.context().close()
     })
 
     test('exit: a closing toast fades out while hidden, then its node is removed', async () => {
       const page = await openPage(browser, '', { duration: '2s' })
       assert.equal(await createManager(page, 'm', { timeout: 0 }), null)
-      await add(page, 'm', { title: 'House saved' })
+      await add(page, 'm', { title: 'Item saved' })
       await page.locator('.ui-toast').getByRole('button', { name: 'Close' }).click()
       // Chrome and WebKit keep the toast rendered while `display` transitions to none with
       // `allow-discrete`, so it is still there mid-fade; Firefox closes it without a fade (D-05),
@@ -470,7 +470,7 @@ for (const engine of ENGINES) {
       const page = await openPage(browser)
       assert.equal(await createManager(page, 'm'), null)
       await add(page, 'm', {
-        title: 'Could not save the house',
+        title: 'Could not save the item',
         description: 'TypeError: Failed to fetch',
         type: 'error',
         priority: 'high',
@@ -481,7 +481,7 @@ for (const engine of ENGINES) {
       assert.equal(await alert.getAttribute('aria-live'), 'assertive')
       assert.deepEqual(
         await alert.evaluate(region => [...region.children].map(node => node.textContent)),
-        ['Could not save the house', 'TypeError: Failed to fetch'],
+        ['Could not save the item', 'TypeError: Failed to fetch'],
       )
       await page.context().close()
     })
@@ -489,13 +489,13 @@ for (const engine of ENGINES) {
     test('normal-announced-politely: a normal toast is announced through the polite status region', async () => {
       const page = await openPage(browser)
       assert.equal(await createManager(page, 'm'), null)
-      await add(page, 'm', { title: 'House saved', description: 'Tyla Glas is now a top pick.', timeout: 0 })
+      await add(page, 'm', { title: 'Item saved', description: 'The item is now a top pick.', timeout: 0 })
       const status = page.getByRole('status')
       assert.equal(await status.count(), 1)
       assert.equal(await status.getAttribute('aria-live'), 'polite')
       assert.deepEqual(
         await status.evaluate(region => [...region.children].map(node => node.textContent)),
-        ['House saved', 'Tyla Glas is now a top pick.'],
+        ['Item saved', 'The item is now a top pick.'],
       )
       // The revision of the legacy criterion: a toast has no dialog role (D-05); the status region
       // announces it.
@@ -533,8 +533,8 @@ for (const engine of ENGINES) {
       const page = await openPage(browser, '<button id="before" type="button">Before</button>')
       assert.equal(await createManager(page, 'm'), null)
       await page.evaluate(() => document.getElementById('before').focus())
-      await add(page, 'm', { title: 'House saved', timeout: 0 })
-      await add(page, 'm', { title: 'Could not save the house', priority: 'high', timeout: 0 })
+      await add(page, 'm', { title: 'Item saved', timeout: 0 })
+      await add(page, 'm', { title: 'Could not save the item', priority: 'high', timeout: 0 })
       assert.equal(await page.evaluate(() => document.activeElement?.id ?? ''), 'before', 'a toast moved focus')
 
       // The viewport is a named region reachable with Tab (D-05).
