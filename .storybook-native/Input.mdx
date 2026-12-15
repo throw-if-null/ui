@@ -11,8 +11,8 @@ a decorative leading icon, for example a search field. Input has no controller.
 ## Markup
 
 ```html
-<label class="ui-label" for="house-name">Name</label>
-<input class="ui-input" id="house-name" name="name">
+<label class="ui-label" for="item-name">Name</label>
+<input class="ui-input" id="item-name" name="name">
 ```
 
 An input group holds one `ui-input` and an icon that is hidden from assistive technology:
@@ -76,16 +76,16 @@ Input and InputGroup work without JavaScript.
 ## Migrating from 0.7
 
 ```tsx
-<Label htmlFor="house-name">Name</Label>
-<Input id="house-name" name="name" disabled={saving} />
+<Label htmlFor="item-name">Name</Label>
+<Input id="item-name" name="name" disabled={saving} />
 <InputGroup icon={<SearchGlyph />} style={{ width: 280 }}>
   <Input aria-label="Search location" placeholder="Search..." />
 </InputGroup>
 ```
 
 ```html
-<label class="ui-label" for="house-name">Name</label>
-<input class="ui-input" id="house-name" name="name" disabled>
+<label class="ui-label" for="item-name">Name</label>
+<input class="ui-input" id="item-name" name="name" disabled>
 
 <div class="ui-input-group" style="width: 280px">
   <span class="ui-input-group-icon" aria-hidden="true"><svg aria-hidden="true">…</svg></span>

@@ -10,9 +10,9 @@ type Story = StoryObj
 
 // The long list of the legacy stories. The consumer writes the bounded size and tabindex="0",
 // which the browser needs to make the scrollable region keyboard-reachable.
-const houses = (count: number) => `
+const items = (count: number) => `
       <ul style="margin: 0; padding: 0 16px">
-${Array.from({ length: count }, (_, i) => `        <li>House ${i + 1}</li>`).join('\n')}
+${Array.from({ length: count }, (_, i) => `        <li>Item ${i + 1}</li>`).join('\n')}
       </ul>`
 
 // The legacy story's LongList as native markup: one scroll element, no viewport, scrollbar or
@@ -20,14 +20,14 @@ ${Array.from({ length: count }, (_, i) => `        <li>House ${i + 1}</li>`).joi
 export const LongList: Story = {
   render: () => `
     <div class="ui-scroll-area" tabindex="0" style="height: 160px; width: 240px">
-${houses(30)}
+${items(30)}
     </div>`,
 }
 
 export const BoundedScroll: Story = {
   render: LongList.render,
   play: async ({ canvas, step }) => {
-    const area = canvas.getByText('House 1').closest('.ui-scroll-area')!
+    const area = canvas.getByText('Item 1').closest('.ui-scroll-area')!
 
     await step('bounded-scroll: the content is taller than the bounded element and scrolls inside it', async () => {
       await expect(area.scrollHeight).toBeGreaterThan(area.clientHeight)
@@ -54,11 +54,11 @@ export const KeyboardScroll: Story = {
     <div style="display: grid; gap: 8px; justify-items: start">
       <button type="button" class="ui-button" data-variant="secondary">Before</button>
       <div class="ui-scroll-area" tabindex="0" style="height: 160px; width: 240px">
-${houses(30)}
+${items(30)}
       </div>
     </div>`,
   play: async ({ canvas, step }) => {
-    const area = canvas.getByText('House 1').closest('.ui-scroll-area')!
+    const area = canvas.getByText('Item 1').closest('.ui-scroll-area')!
 
     await step('keyboard-scroll: Tab reaches the scroll area', async () => {
       await userEvent.tab()
@@ -80,7 +80,7 @@ ${houses(30)}
 export const ScrollbarApproved: Story = {
   render: LongList.render,
   play: async ({ canvas, step }) => {
-    const area = canvas.getByText('House 1').closest('.ui-scroll-area')!
+    const area = canvas.getByText('Item 1').closest('.ui-scroll-area')!
 
     await step('scrollbar-approved: the browser draws a thin scrollbar with the thumb in the border color', async () => {
       const style = getComputedStyle(area)

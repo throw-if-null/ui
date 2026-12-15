@@ -13,9 +13,9 @@ request by the controller of UI-034, which dispatches `ui:docked-panel-close-req
 
 ```html
 <div style="display: flex; height: 320px">
-  <section class="ui-chrome ui-docked-panel" data-side="left" aria-labelledby="house-2-title" style="width: 280px">
+  <section class="ui-chrome ui-docked-panel" data-side="left" aria-labelledby="item-2-title" style="width: 280px">
     <div class="ui-docked-panel-header">
-      <span class="ui-chrome-title" id="house-2-title">House 2</span>
+      <span class="ui-chrome-title" id="item-2-title">Item 2</span>
     </div>
     <div class="ui-scroll-area ui-docked-panel-body" tabindex="0">
       <div class="ui-docked-panel-content">
@@ -32,7 +32,7 @@ and content taller than it scrolls inside the body. `data-side="right"` docks th
 parent's right edge:
 
 ```html
-<section class="ui-chrome ui-docked-panel" data-side="right" aria-labelledby="house-2-title" style="width: 280px">
+<section class="ui-chrome ui-docked-panel" data-side="right" aria-labelledby="item-2-title" style="width: 280px">
   …
 </section>
 ```
@@ -42,7 +42,7 @@ JavaScript only if the consumer closes it without JavaScript:
 
 ```html
 <div class="ui-docked-panel-header">
-  <span class="ui-chrome-title" id="house-2-title">House 2</span>
+  <span class="ui-chrome-title" id="item-2-title">Item 2</span>
   <button type="button" class="ui-button" data-variant="ghost" data-size="icon-sm" aria-label="Close">
     <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
       <path d="M4 4l8 8M12 4l-8 8"></path>
@@ -143,7 +143,7 @@ nothing.
 
 ```tsx
 <div style={{ display: 'flex', height: 320 }}>
-  <DockedPanel title="House 2" side="right" onClose={close} closeLabel="Dismiss" style={{ width: 280 }}>
+  <DockedPanel title="Item 2" side="right" onClose={close} closeLabel="Dismiss" style={{ width: 280 }}>
     <Text>Log entry 1</Text>
   </DockedPanel>
 </div>
@@ -151,9 +151,9 @@ nothing.
 
 ```html
 <div style="display: flex; height: 320px">
-  <section class="ui-chrome ui-docked-panel" data-side="right" aria-labelledby="house-2-title" style="width: 280px">
+  <section class="ui-chrome ui-docked-panel" data-side="right" aria-labelledby="item-2-title" style="width: 280px">
     <div class="ui-docked-panel-header">
-      <span class="ui-chrome-title" id="house-2-title">House 2</span>
+      <span class="ui-chrome-title" id="item-2-title">Item 2</span>
       <button type="button" class="ui-button" data-variant="ghost" data-size="icon-sm" aria-label="Dismiss">
         <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
           <path d="M4 4l8 8M12 4l-8 8"></path>

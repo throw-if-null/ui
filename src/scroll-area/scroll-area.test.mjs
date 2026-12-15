@@ -21,7 +21,7 @@ const ORIGIN = 'http://ui.test'
 const ENGINES = (process.env.UI_ENGINES ?? 'chromium').split(',').map(name => name.trim())
 
 const list = count =>
-  `<ul style="margin: 0; padding: 0 16px">${Array.from({ length: count }, (_, i) => `<li>House ${i + 1}</li>`).join('')}</ul>`
+  `<ul style="margin: 0; padding: 0 16px">${Array.from({ length: count }, (_, i) => `<li>Item ${i + 1}</li>`).join('')}</ul>`
 
 // The markup of the stories on a page that itself scrolls: a trusted wheel over the area scrolls
 // it, and the page takes the overscroll only if `overscroll-behavior` fails.

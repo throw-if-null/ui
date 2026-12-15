@@ -19,9 +19,9 @@ const INDICATOR = '<span class="ui-select-indicator" aria-hidden="true"><svg ari
 
 const panelMarkup = (body = '<button type="button" class="ui-button" id="inside">Inside</button>') => `
   <div style="display: flex; height: 320px">
-    <section class="ui-chrome ui-docked-panel" data-side="left" aria-labelledby="house-2-title" id="panel" style="width: 280px">
+    <section class="ui-chrome ui-docked-panel" data-side="left" aria-labelledby="item-2-title" id="panel" style="width: 280px">
       <div class="ui-docked-panel-header">
-        <span class="ui-chrome-title" id="house-2-title">House 2</span>
+        <span class="ui-chrome-title" id="item-2-title">Item 2</span>
       </div>
       <div class="ui-scroll-area ui-docked-panel-body" tabindex="0">
         <div class="ui-docked-panel-content">${body}</div>

@@ -41,15 +41,15 @@ export const ShowsAndCloses: Story = {
     managers.push(manager)
     const button = canvas.getByRole('button', { name: 'Show toast' })
     button.addEventListener('click', () => {
-      manager.add({ title: 'House saved', description: 'Tyla Glas is now a top pick.' })
+      manager.add({ title: 'Item saved', description: 'The item is now a top pick.' })
     })
 
     await step('shows-window: a toast with its title and description appears bottom-right, newest nearest the corner', async () => {
       await userEvent.click(button)
       const viewport = document.querySelector('.ui-toast-viewport')!
       const toast = viewport.querySelector('.ui-toast')!
-      await expect(toast.querySelector('.ui-chrome-title')).toHaveTextContent('House saved')
-      await expect(toast.querySelector('.ui-toast-description')).toHaveTextContent('Tyla Glas is now a top pick.')
+      await expect(toast.querySelector('.ui-chrome-title')).toHaveTextContent('Item saved')
+      await expect(toast.querySelector('.ui-toast-description')).toHaveTextContent('The item is now a top pick.')
       manager.add({ title: 'Second', description: 'Also saved.' })
       const [newest, older] = [...viewport.querySelectorAll('.ui-toast')]
       await expect(newest.getBoundingClientRect().bottom).toBeGreaterThan(older.getBoundingClientRect().bottom)
@@ -70,9 +70,9 @@ export const ShowsAndCloses: Story = {
     })
 
     await step('text-only: a title containing markup renders as text', async () => {
-      manager.add({ title: '<b>House</b> saved', timeout: 0 })
+      manager.add({ title: '<b>Item</b> saved', timeout: 0 })
       const toast = document.querySelector('.ui-toast')!
-      await expect(toast.querySelector('.ui-chrome-title')).toHaveTextContent('<b>House</b> saved')
+      await expect(toast.querySelector('.ui-chrome-title')).toHaveTextContent('<b>Item</b> saved')
       await expect(toast.querySelector('b')).toBeNull()
     })
 
@@ -96,7 +96,7 @@ export const ErrorStaysUntilClosed: Story = {
     const button = canvas.getByRole('button', { name: 'Show error' })
     button.addEventListener('click', () => {
       manager.add({
-        title: 'Could not save the house',
+        title: 'Could not save the item',
         description: 'TypeError: Failed to fetch',
         type: 'error',
         priority: 'high',
@@ -110,7 +110,7 @@ export const ErrorStaysUntilClosed: Story = {
       await expect(toast).toHaveAttribute('data-type', 'error')
       const alert = document.querySelector('[role="alert"]')!
       await expect(alert).toHaveAttribute('aria-live', 'assertive')
-      await expect(alert).toHaveTextContent('Could not save the house')
+      await expect(alert).toHaveTextContent('Could not save the item')
       await expect(alert).toHaveTextContent('TypeError: Failed to fetch')
     })
 
@@ -178,8 +178,8 @@ export const Shown: Story = {
       <div class="ui-toast-viewport" role="region" aria-label="Notifications" tabindex="0"></div>`
     const manager = createToastManager({ viewport: root.querySelector('.ui-toast-viewport')! })
     managers.push(manager)
-    manager.add({ title: 'House saved', description: 'Tyla Glas is now a top pick.' })
-    manager.add({ title: 'Could not save the house', description: 'TypeError: Failed to fetch', type: 'error', timeout: 0 })
+    manager.add({ title: 'Item saved', description: 'The item is now a top pick.' })
+    manager.add({ title: 'Could not save the item', description: 'TypeError: Failed to fetch', type: 'error', timeout: 0 })
     return root
   },
 }

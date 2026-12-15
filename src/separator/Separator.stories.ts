@@ -44,7 +44,7 @@ export const Vertical: Story = {
     <div style="display: flex; gap: 12px; height: 24px">
       <span>Areas</span>
       <hr class="ui-separator" aria-orientation="vertical">
-      <span>Houses</span>
+      <span>Items</span>
     </div>`,
   play: async ({ canvas, step }) => {
     // getByRole proves the <hr> has the separator role in the accessibility tree; the exposed

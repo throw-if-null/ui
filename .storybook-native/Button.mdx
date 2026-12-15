@@ -42,7 +42,7 @@ visually and keeps it focusable.
 ```html
 <label class="ui-button">
   Import
-  <input type="file" name="house" accept=".json">
+  <input type="file" name="item" accept=".json">
 </label>
 ```
 
@@ -53,7 +53,7 @@ Disabled:
 
 <label class="ui-button" aria-disabled="true">
   Import
-  <input type="file" name="house" accept=".json" disabled>
+  <input type="file" name="item" accept=".json" disabled>
 </label>
 ```
 
@@ -115,7 +115,7 @@ Every form of Button works without JavaScript.
 <Button size="icon" aria-label="Close"><CloseIcon /></Button>
 <Button nativeButton={false} render={<label />} disabled={busy}>
   Import
-  <input type="file" hidden onChange={importHouse} />
+  <input type="file" hidden onChange={importItem} />
 </Button>
 ```
 

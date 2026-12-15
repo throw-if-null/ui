@@ -23,14 +23,14 @@ the window chrome of the component's markup; the caller writes no toast markup:
 <div class="ui-toast-viewport" role="region" aria-label="Notifications" tabindex="0">
   <div class="ui-chrome ui-toast">
     <div class="ui-chrome-titlebar">
-      <h2 class="ui-chrome-title">House saved</h2>
+      <h2 class="ui-chrome-title">Item saved</h2>
       <button type="button" class="ui-button" data-variant="ghost" data-size="icon-sm" aria-label="Close">
         <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
           <path d="M4 4l8 8M12 4l-8 8"></path>
         </svg>
       </button>
     </div>
-    <p class="ui-toast-description">Tyla Glas is now a top pick.</p>
+    <p class="ui-toast-description">The item is now a top pick.</p>
   </div>
   <!-- The announcement regions, visually hidden -->
   <div class="ui-toast-announce" role="alert" aria-live="assertive" aria-atomic="true"></div>
@@ -105,8 +105,8 @@ const manager = createToastManager({ limit: 3, timeout: 5000 })
 // Or with the caller's viewport:
 const manager = createToastManager({ viewport: document.querySelector('.ui-toast-viewport') })
 
-const toast = manager.add({ title: 'House saved', description: 'Tyla Glas is now a top pick.' })
-manager.add({ title: 'Could not save the house', type: 'error', priority: 'high', timeout: 0 })
+const toast = manager.add({ title: 'Item saved', description: 'The item is now a top pick.' })
+manager.add({ title: 'Could not save the item', type: 'error', priority: 'high', timeout: 0 })
 
 // Before the page tears the toast area down:
 manager.destroy()
@@ -184,13 +184,13 @@ raises `invalid-state`, and `destroy()` removes the mark, so the viewport can be
 ```tsx
 const manager = createToastManager()
 <ToastProvider toastManager={manager}>
-  <Button onClick={() => manager.add({ title: 'House saved' })}>Show toast</Button>
+  <Button onClick={() => manager.add({ title: 'Item saved' })}>Show toast</Button>
 </ToastProvider>
 ```
 
 ```js
 const manager = createToastManager()
-showButton.addEventListener('click', () => manager.add({ title: 'House saved' }))
+showButton.addEventListener('click', () => manager.add({ title: 'Item saved' }))
 // Before the page tears the toast area down:
 manager.destroy()
 ```

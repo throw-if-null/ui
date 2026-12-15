@@ -20,9 +20,9 @@ const log = (count: number) =>
 // row's height and the panel's width; the panel takes the row's height.
 const layout = (side: 'left' | 'right', body: string, titlebar = '') => `
     <div style="display: flex; flex-direction: ${side === 'right' ? 'row-reverse' : 'row'}; height: 320px">
-      <section class="ui-chrome ui-docked-panel" data-side="${side}" aria-labelledby="house-2-title" style="width: 280px">
+      <section class="ui-chrome ui-docked-panel" data-side="${side}" aria-labelledby="item-2-title" style="width: 280px">
         <div class="ui-docked-panel-header">
-          <span class="ui-chrome-title" id="house-2-title">House 2</span>
+          <span class="ui-chrome-title" id="item-2-title">Item 2</span>
           ${titlebar}
         </div>
         <div class="ui-scroll-area ui-docked-panel-body" tabindex="0">
@@ -54,7 +54,7 @@ type Story = StoryObj
 export const Left: Story = {
   render: () => layout('left', log(30)),
   play: async ({ canvas, step }) => {
-    const panel = canvas.getByRole('region', { name: 'House 2' })
+    const panel = canvas.getByRole('region', { name: 'Item 2' })
     const body = panel.querySelector('.ui-docked-panel-body')!
 
     await step('fills-parent: the panel is 320 px high in the 320 px row', async () => {
@@ -104,7 +104,7 @@ export const Left: Story = {
 export const Right: Story = {
   render: () => layout('right', log(30)),
   play: async ({ canvas, step }) => {
-    const panel = canvas.getByRole('region', { name: 'House 2' })
+    const panel = canvas.getByRole('region', { name: 'Item 2' })
 
     await step('sides: the outline is on the inner edge and the parent edge has none', async () => {
       const style = getComputedStyle(panel)
@@ -141,7 +141,7 @@ export const Right: Story = {
 export const ClosesWithButtonAndEscape: Story = {
   render: () => layout('left', '<button type="button" class="ui-button">Inside</button>', closeButton),
   play: async ({ canvas, step }) => {
-    const title = canvas.getByText('House 2')
+    const title = canvas.getByText('Item 2')
     const close = canvas.getByRole('button', { name: 'Close' })
 
     await step('header-colors: the close button has the color of the title', async () => {
@@ -182,7 +182,7 @@ function renderEscapePanel(): HTMLElement {
 export const EscapeRequestsClose: Story = {
   render: () => renderEscapePanel(),
   play: async ({ canvas, step }) => {
-    const panel = canvas.getByRole('region', { name: 'House 2' })
+    const panel = canvas.getByRole('region', { name: 'Item 2' })
     const inside = canvas.getByRole('button', { name: 'Inside' })
     const requests = fn()
     panel.addEventListener('ui:docked-panel-close-request', requests)
@@ -209,7 +209,7 @@ function renderEscapeInPopup(): HTMLElement {
 export const EscapeInPopupClosesPopupOnly: Story = {
   render: () => renderEscapeInPopup(),
   play: async ({ canvas, step }) => {
-    const panel = canvas.getByRole('region', { name: 'House 2' })
+    const panel = canvas.getByRole('region', { name: 'Item 2' })
     const trigger = canvas.getByRole('combobox', { name: 'Country' })
     const requests = fn()
     panel.addEventListener('ui:docked-panel-close-request', requests)
