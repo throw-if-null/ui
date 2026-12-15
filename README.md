@@ -159,6 +159,10 @@ npm run measure                   # the gzip -9 payload of the built package aga
 npm run measure -- --check        # the same, failing when a scenario is over its budget (CI runs this)
 ```
 
+- [`docs/maintenance.md`](docs/maintenance.md): the legacy 0.7 line, and the browser and dependency
+  review cadence.
+- [`CONTRIBUTING.md`](CONTRIBUTING.md): the checklist for a native component change.
+
 ### Verify locally
 
 `npm run verify` runs the steps of the `check` job in `.github/workflows/ci.yml`, in the same order, in
