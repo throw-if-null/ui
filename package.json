@@ -40,6 +40,10 @@
       "types": "./dist/sheet/sheet.d.ts",
       "import": "./dist/sheet/sheet.js"
     },
+    "./components/slider": {
+      "types": "./dist/slider/slider.d.ts",
+      "import": "./dist/slider/slider.js"
+    },
     "./components/toast": {
       "types": "./dist/toast/toast.d.ts",
       "import": "./dist/toast/toast.js"

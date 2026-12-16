@@ -106,7 +106,7 @@ The native controller types (`ToggleHandle`, `SelectOptions`, …) are exported 
 | 0.7 export | Native replacement |
 |---|---|
 | `ScrollArea` | `<div class="ui-scroll-area" tabindex="0">` with a bounded height |
-| `Slider` | `<input class="ui-slider" type="range">` |
+| `Slider` | `<input class="ui-slider" type="range">`, with `createSlider` for the live filled track |
 | Types: `ScrollAreaProps`, `SliderProps` | Removed |
 
 ### Select

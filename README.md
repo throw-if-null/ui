@@ -107,14 +107,16 @@ lists the tokens, and "Foundations/Palettes" shows every palette in both modes.
 ## Components
 
 The markup-only families need no JavaScript: `Button`, `Input`, `InputGroup`, `Label`, `Textarea`,
-`Badge`, `Separator`, `Text`, `Overline`, `Window`, `ScrollArea` and `Slider`. The others have a
-controller: `Dialog`, `AlertDialog`, `Sheet`, `DockedPanel`, `DropdownMenu`, `Select`, `Toast`,
+`Badge`, `Separator`, `Text`, `Overline`, `Window` and `ScrollArea`. The others have a controller:
+`Dialog`, `AlertDialog`, `Sheet`, `DockedPanel`, `DropdownMenu`, `Select`, `Slider`, `Toast`,
 `Toggle`, `ToggleGroup`, `Toolbar` and `Tooltip`.
 
 - Dialogs and sheets are `<dialog>` elements with the window chrome; `createDialog`, `createAlertDialog`
   and `createSheet` open them from their `commandfor` trigger and close them on a backdrop click.
 - Menus and selects are popovers; `createDropdownMenu` and `createSelect` add the keyboard navigation,
   focus management, positioning and state that the browser does not.
+- `createSlider` keeps a range's filled track at its live value in the engines without a live
+  filled-track pseudo-element; the range itself needs no script.
 - `createToastManager` creates the viewport and toasts; `createToggle`, `createToggleGroup`,
   `createToolbar` and `createTooltip` own one interaction each.
 - DockedPanel's `createDockedPanel` turns Escape inside the panel into a `ui:docked-panel-close-request`.

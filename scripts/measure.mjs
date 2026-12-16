@@ -70,6 +70,7 @@ export function measure(dist) {
   const menuGraph = moduleGraph(join(dist, 'dropdown-menu', 'dropdown-menu.js'))
   const selectGraph = moduleGraph(join(dist, 'select', 'select.js'))
   const sheetGraph = moduleGraph(join(dist, 'sheet', 'sheet.js'))
+  const sliderGraph = moduleGraph(join(dist, 'slider', 'slider.js'))
   const tooltipGraph = moduleGraph(join(dist, 'tooltip', 'tooltip.js'))
   const toolbarGraph = moduleGraph(join(dist, 'toolbar', 'toolbar.js'))
   const dockedPanelGraph = moduleGraph(join(dist, 'docked-panel', 'docked-panel.js'))
@@ -81,10 +82,11 @@ export function measure(dist) {
   const menu = sizes(menuGraph)
   const select = sizes(selectGraph)
   const sheet = sizes(sheetGraph)
+  const slider = sizes(sliderGraph)
   const tooltip = sizes(tooltipGraph)
   const toolbar = sizes(toolbarGraph)
   const dockedPanel = sizes(dockedPanelGraph)
-  const combined = sizes([...new Set([...toggleGraph, ...dialogGraph, ...alertDialogGraph, ...toggleGroupGraph, ...toastGraph, ...menuGraph, ...selectGraph, ...sheetGraph, ...tooltipGraph, ...toolbarGraph, ...dockedPanelGraph])])
+  const combined = sizes([...new Set([...toggleGraph, ...dialogGraph, ...alertDialogGraph, ...toggleGroupGraph, ...toastGraph, ...menuGraph, ...selectGraph, ...sheetGraph, ...sliderGraph, ...tooltipGraph, ...toolbarGraph, ...dockedPanelGraph])])
   const fonts = fontSizes(join(dist, 'fonts'))
   const row = (kind, scenario, size) => ({ scenario, ...size, budget: BUDGETS[kind] })
   return {
@@ -98,10 +100,11 @@ export function measure(dist) {
       row('composite', 'DropdownMenu graph (dropdown-menu.js, positioning.js, controller-lifecycle.js, ui-error.js)', menu),
       row('composite', 'Select graph (select.js, positioning.js, controller-lifecycle.js, ui-error.js)', select),
       row('simple', 'Sheet graph (sheet.js, controller-lifecycle.js, ui-error.js)', sheet),
+      row('simple', 'Slider graph (slider.js, controller-lifecycle.js, ui-error.js)', slider),
       row('composite', 'Tooltip graph (tooltip.js, positioning.js, controller-lifecycle.js, ui-error.js)', tooltip),
       row('composite', 'Toolbar graph (toolbar.js, controller-lifecycle.js, ui-error.js)', toolbar),
       row('simple', 'DockedPanel graph (docked-panel.js, controller-lifecycle.js, ui-error.js)', dockedPanel),
-      row('combined', 'All eleven controllers, shared modules once', combined),
+      row('combined', 'All twelve controllers, shared modules once', combined),
     ],
     fonts,
   }

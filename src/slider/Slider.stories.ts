@@ -1,12 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/html-vite'
 import { expect } from 'storybook/test'
+import { createSlider, type SliderHandle } from '../index.js'
 
-const meta = {
-  title: 'Components/Slider',
-} satisfies Meta
+// The controllers that play functions create. The cleanup that beforeEach returns destroys them
+// when Storybook leaves or re-renders the story.
+const handles: SliderHandle[] = []
 
-export default meta
-type Story = StoryObj
+function enhance(input: HTMLElement): SliderHandle {
+  const handle = createSlider(input)
+  handles.push(handle)
+  return handle
+}
 
 // The range steps through the browser's default action for a trusted key, which a synthetic
 // KeyboardEvent does not run, so the play functions press the keys with vitest/browser's real
@@ -15,6 +19,16 @@ type Story = StoryObj
 async function realUserEvent() {
   return import('vitest/browser').then(({ userEvent }) => userEvent)
 }
+
+const meta = {
+  title: 'Components/Slider',
+  beforeEach: () => () => {
+    for (const handle of handles.splice(0)) handle.destroy()
+  },
+} satisfies Meta
+
+export default meta
+type Story = StoryObj
 
 export const KeyboardStep: Story = {
   render: () => '<input class="ui-slider" type="range" value="60" aria-label="Opacity" style="width: 240px">',
@@ -73,7 +87,8 @@ export const Disabled: Story = {
 export const FillShown: Story = {
   render: () => '<input class="ui-slider" type="range" min="0" max="100" value="60" aria-label="Opacity" style="width: 240px">',
   play: async ({ canvas, step }) => {
-    const slider = canvas.getByRole('slider', { name: 'Opacity' })
+    const slider = canvas.getByRole('slider', { name: 'Opacity' }) as HTMLInputElement
+    const handle = enhance(slider)
     await step('fill-shown: the filled part of the track runs in the accent color to where the value is', async () => {
       // The gradient serializes its colors like a computed color does, so the probe reads the
       // tokens off a styled element instead of the raw custom property values.
@@ -91,8 +106,10 @@ export const FillShown: Story = {
       await expect(style.backgroundImage).toContain(track)
       await expect(style.backgroundImage).toContain('60%')
     })
-    await step('fill-shown: the filled part tracks the value when the markup sets another one', async () => {
-      slider.setAttribute('value', '30')
+    await step('fill-shown: the fill follows a value changed in script after sync()', async () => {
+      slider.value = '30'
+      await expect(getComputedStyle(slider).backgroundImage).toContain('60%')
+      handle.sync()
       await expect(getComputedStyle(slider).backgroundImage).toContain('30%')
     })
   },
