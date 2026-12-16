@@ -224,6 +224,140 @@ for (const engine of ENGINES) {
       await page.context().close()
     })
 
+    test('zero-limit-held: a toast held at limit zero stays live and hidden, and its timeout never starts', async () => {
+      const page = await openPage(browser)
+      assert.equal(await createManager(page, 'm', { limit: 0, timeout: 300 }), null)
+      const { id } = await add(page, 'm', { title: 'Item saved' })
+      assert.deepEqual(await page.evaluate(() => {
+        const toast = document.querySelector('.ui-toast')
+        return { hidden: toast?.hidden, title: toast.querySelector('.ui-chrome-title').textContent }
+      }), { hidden: true, title: 'Item saved' })
+
+      // The nominal timeout elapses: the toast was never shown, so its timer never started.
+      await sleep(700)
+      assert.equal(await count(page, '.ui-toast'), 1, 'the held toast left the viewport when its timeout elapsed')
+      assert.equal(await count(page, '.ui-toast[hidden]'), 1, 'the held toast was shown')
+
+      // It is still live: its reference closes it.
+      assert.equal(await closeRef(page, 'm', id), null)
+      assert.equal(await count(page, '.ui-toast'), 0)
+      await page.context().close()
+    })
+
+    test('zero-limit-explicit-close: a held toast closes exactly once and starts no other toast\'s timer', async () => {
+      const page = await openPage(browser)
+      assert.equal(await createManager(page, 'm', { limit: 0, timeout: 300 }), null)
+      const first = await add(page, 'm', { title: 'First' })
+      const second = await add(page, 'm', { title: 'Second' })
+      assert.equal(await count(page, '.ui-toast[hidden]'), 2)
+
+      // The first closes through its returned reference, exactly once.
+      assert.equal(await closeRef(page, 'm', first.id), null)
+      assert.equal(await closeRef(page, 'm', first.id), null, 'closing the first toast a second time raised')
+      assert.equal(await count(page, '.ui-toast'), 1)
+
+      // Closing a held toast frees no slot: the second stays held, and its timer never starts.
+      await sleep(700)
+      assert.equal(await count(page, '.ui-toast[hidden]'), 1, 'the second held toast left the viewport or was shown')
+
+      // The manager's close closes it exactly once; a second call raises for the unknown id.
+      const closed = await page.evaluate(async id => {
+        try {
+          window.managers.m.close(id)
+          return null
+        } catch (error) {
+          return error.code
+        }
+      }, second.id)
+      assert.equal(closed, null)
+      assert.equal(await count(page, '.ui-toast'), 0)
+      const unknown = await page.evaluate(async id => {
+        try {
+          window.managers.m.close(id)
+          return null
+        } catch (error) {
+          return error.code
+        }
+      }, second.id)
+      assert.equal(unknown, 'toast/unknown-id')
+      await page.context().close()
+    })
+
+    test('zero-limit-destroy: destroy() removes every held node, and no later timeout mutates the manager', async () => {
+      // A caller's viewport: the manager does not remove it, so a held node it failed to remove
+      // stays observable.
+      const page = await openPage(browser, '<div class="ui-toast-viewport" id="own" role="region" aria-label="Notifications" tabindex="0"></div>')
+      const pageErrors = []
+      page.on('pageerror', error => pageErrors.push(error.message))
+      assert.equal(await createManager(page, 'm', { viewport: '#own', limit: 0, timeout: 300 }), null)
+      await add(page, 'm', { title: 'First' })
+      await add(page, 'm', { title: 'Second' })
+      assert.equal(await count(page, '#own .ui-toast[hidden]'), 2)
+
+      assert.equal(await destroy(page, 'm'), null)
+      assert.equal(await count(page, '#own .ui-toast'), 0, "destroy() left a held toast in the caller's viewport")
+      await sleep(700)
+      assert.equal(await count(page, '#own .ui-toast'), 0, 'a timeout mutated the manager after destroy()')
+      assert.deepEqual(pageErrors, [])
+      await page.context().close()
+    })
+
+    test('held-starts-when-shown: a released toast runs its full timeout from the moment it is shown', async () => {
+      const page = await openPage(browser)
+      assert.equal(await createManager(page, 'm', { limit: 1, timeout: 800 }), null)
+      await add(page, 'm', { title: 'First' })
+      await sleep(150)
+      // The second toast holds the first hidden; it stays until Close, so the release time is the
+      // test's own.
+      const second = await add(page, 'm', { title: 'Second', timeout: 0 })
+      assert.equal(await count(page, '.ui-toast[hidden]'), 1)
+      assert.equal(await page.evaluate(() => document.querySelector('.ui-toast[hidden] .ui-chrome-title').textContent), 'First')
+
+      await sleep(400)
+      assert.equal(await closeRef(page, 'm', second.id), null)
+      // The first is shown again and its full 800 ms start here. Had its timer started at creation,
+      // it would already be closing itself, hidden behind its exit transition.
+      await sleep(350)
+      assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.ui-toast')].map(toast => ({
+        hidden: toast.hidden,
+        title: toast.querySelector('.ui-chrome-title').textContent,
+      }))), [{ hidden: false, title: 'First' }], 'the released toast was not shown, or closed as if timed from creation')
+      assert.equal(await eventually(page, () => document.querySelectorAll('.ui-toast').length === 0, 2500), true, 'the released toast kept running past its full timeout')
+      await page.context().close()
+    })
+
+    test('limit-boundaries: limit zero and limit one hold, show and time toasts per the documented rules', async () => {
+      for (const limit of [0, 1]) {
+        const page = await openPage(browser)
+        assert.equal(await createManager(page, 'm', { limit, timeout: 750 }), null)
+        for (const title of ['One', 'Two', 'Three']) await add(page, 'm', { title })
+        // The shown set is the newest `limit` toasts; the rest wait hidden, oldest first.
+        assert.equal(await count(page, '.ui-toast:not([hidden])'), limit, `limit ${limit} showed the wrong count`)
+        assert.equal(await count(page, '.ui-toast[hidden]'), 3 - limit, `limit ${limit} held the wrong count`)
+        if (limit === 1) {
+          assert.equal(await page.evaluate(() => document.querySelector('.ui-toast:not([hidden]) .ui-chrome-title').textContent), 'Three')
+
+          // The shown toast's timeout releases the held toasts one at a time, oldest first.
+          assert.equal(await eventually(page, () => {
+            const shown = document.querySelector('.ui-toast:not([hidden])')
+            return document.querySelectorAll('.ui-toast').length === 2 &&
+              shown?.querySelector('.ui-chrome-title').textContent === 'One'
+          }, 4000), true, `limit ${limit} did not release the oldest held toast`)
+          assert.equal(await eventually(page, () => {
+            const shown = document.querySelector('.ui-toast:not([hidden])')
+            return document.querySelectorAll('.ui-toast').length === 1 &&
+              shown?.querySelector('.ui-chrome-title').textContent === 'Two'
+          }, 4000), true, `limit ${limit} did not release the next held toast`)
+          assert.equal(await eventually(page, () => document.querySelectorAll('.ui-toast').length === 0, 4000), true, `limit ${limit} did not drain the queue`)
+        } else {
+          // At limit zero every toast is held, so nothing closes by itself.
+          await sleep(1000)
+          assert.equal(await count(page, '.ui-toast[hidden]'), 3, 'limit 0 let a held toast close by itself')
+        }
+        await page.context().close()
+      }
+    })
+
     test('two-managers: two managers with different configuration keep their own viewports and toasts [LIB-13]', async () => {
       const page = await openPage(browser, '<div class="ui-toast-viewport" id="own" role="region" aria-label="Notifications" tabindex="0"></div>')
       assert.equal(await createManager(page, 'first'), null)

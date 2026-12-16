@@ -7,7 +7,8 @@ export interface ToastManagerOptions {
    * "Notifications" with the `ui-toast-viewport` class and appends it to the document body.
    */
   viewport?: Element
-  /** How many toasts show at once; toasts beyond it wait hidden until one closes. Default 3. */
+  /** How many toasts show at once; toasts beyond it wait hidden until one closes. `0` holds every
+   * toast. Default 3. */
   limit?: number
   /**
    * The timeout in milliseconds of a toast that `add` gets no `timeout` of its own; `0` keeps a
@@ -398,9 +399,9 @@ export function createToastManager(options: ToastManagerOptions = {}): ToastMana
       // replaced, so an older message is never announced again (UI-039.2).
       if (priority === 'high') announcement.alert(titleText, description)
       else announcement.status(titleText, description)
-      // The new toast is shown; if the stack grows past the limit, the oldest shown toast waits
-      // hidden until one closes (D-05: older toasts beyond the limit wait). Its timer starts when
-      // it is shown again.
+      // The new toast is shown; if the stack grows past the limit, the oldest shown toast — with
+      // `limit: 0` the new toast itself — waits hidden until one closes (D-05: older toasts beyond
+      // the limit wait). A held toast's timer starts when it is shown, not when it is added.
       const shown = [...records.values()].filter(live => live.shown)
       if (shown.length > limit) {
         const held = shown[0]
@@ -408,7 +409,7 @@ export function createToastManager(options: ToastManagerOptions = {}): ToastMana
         held.element.hidden = true
         stopTimer(held)
       }
-      if (toastTimeout > 0) startTimer(record, toastTimeout)
+      if (record.shown && toastTimeout > 0) startTimer(record, toastTimeout)
       nextId += 1
       return {
         id: record.id,
