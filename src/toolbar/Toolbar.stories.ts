@@ -52,6 +52,17 @@ function zoomTools(): string {
     </div>`
 }
 
+function editTools(): string {
+  return `
+    <div style="display: grid; gap: 8px; justify-items: start; padding: 16px">
+      <div role="toolbar" class="ui-chrome ui-toolbar" aria-label="Edit" aria-orientation="horizontal">
+        <button type="button" class="ui-button" data-variant="ghost" data-size="sm" disabled>Paste</button>
+        <button type="button" class="ui-button" data-variant="ghost" data-size="sm">Cut</button>
+        <button type="button" class="ui-button" data-variant="ghost" data-size="sm">Clear</button>
+      </div>
+    </div>`
+}
+
 const meta = {
   title: 'Components/Toolbar',
   beforeEach: () => () => {
@@ -153,6 +164,32 @@ export const DisabledItem: Story = {
       await expect(zoomOut).toHaveAttribute('aria-disabled', 'true')
       await userEvent.keyboard('{Enter}')
       await expect(counter).toHaveTextContent('0')
+    })
+  },
+}
+
+export const NativeDisabledItem: Story = {
+  render: () => editTools(),
+  play: async ({ canvas, step }) => {
+    const toolbar = canvas.getByRole('toolbar', { name: 'Edit' })
+    const paste = canvas.getByRole('button', { name: 'Paste' })
+    const cut = canvas.getByRole('button', { name: 'Cut' })
+    const clear = canvas.getByRole('button', { name: 'Clear' })
+    enhanceToolbar(toolbar)
+
+    await step('native-disabled-navigation: the roving focus skips the native disabled item', async () => {
+      // The tab stop is the first item the native disabled attribute does not bar.
+      await expect(cut).toHaveAttribute('tabindex', '0')
+      await expect(paste).toHaveAttribute('tabindex', '-1')
+      cut.focus()
+      await expect(cut).toHaveFocus()
+      // Backward wraps over the disabled item; Home and End skip it too.
+      await userEvent.keyboard('{ArrowLeft}')
+      await expect(clear).toHaveFocus()
+      await userEvent.keyboard('{Home}')
+      await expect(cut).toHaveFocus()
+      await userEvent.keyboard('{End}')
+      await expect(clear).toHaveFocus()
     })
   },
 }
