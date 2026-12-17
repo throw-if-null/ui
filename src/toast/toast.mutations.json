@@ -89,6 +89,31 @@
       "runner": "node",
       "file": "src/toast/toast.test.mjs",
       "name": "^focus-not-stolen:"
+    },
+    "zero-limit-held": {
+      "runner": "node",
+      "file": "src/toast/toast.test.mjs",
+      "name": "^zero-limit-held:"
+    },
+    "zero-limit-close": {
+      "runner": "node",
+      "file": "src/toast/toast.test.mjs",
+      "name": "^zero-limit-explicit-close:"
+    },
+    "zero-limit-destroy": {
+      "runner": "node",
+      "file": "src/toast/toast.test.mjs",
+      "name": "^zero-limit-destroy:"
+    },
+    "held-shown": {
+      "runner": "node",
+      "file": "src/toast/toast.test.mjs",
+      "name": "^held-starts-when-shown:"
+    },
+    "limit-boundaries": {
+      "runner": "node",
+      "file": "src/toast/toast.test.mjs",
+      "name": "^limit-boundaries:"
     }
   },
   "mutations": [
@@ -152,9 +177,57 @@
       "id": "times-out-no-timer",
       "criterion": "times-out",
       "file": "src/toast/toast.ts",
-      "find": "      if (toastTimeout > 0) startTimer(record, toastTimeout)",
+      "find": "      if (record.shown && toastTimeout > 0) startTimer(record, toastTimeout)",
       "replace": "      if (false) startTimer(record, toastTimeout)",
       "test": "times-out"
+    },
+    {
+      "id": "zero-limit-timer-started-anyway",
+      "criterion": "zero-limit-held",
+      "file": "src/toast/toast.ts",
+      "find": "      if (record.shown && toastTimeout > 0) startTimer(record, toastTimeout)",
+      "replace": "      if (toastTimeout > 0) startTimer(record, toastTimeout)",
+      "test": "zero-limit-held"
+    },
+    {
+      "id": "zero-limit-close-releases",
+      "criterion": "zero-limit-explicit-close",
+      "file": "src/toast/toast.ts",
+      "find": "    } else {\n      record.element.remove()\n    }",
+      "replace": "    } else {\n      record.element.remove()\n      releaseHeld()\n    }",
+      "test": "zero-limit-close"
+    },
+    {
+      "id": "zero-limit-destroy-holds-nodes",
+      "criterion": "zero-limit-destroy",
+      "file": "src/toast/toast.ts",
+      "find": "    for (const record of records.values()) {\n      stopTimer(record)\n      record.element.remove()\n    }",
+      "replace": "    for (const record of records.values()) {\n      if (!record.shown) continue\n      stopTimer(record)\n      record.element.remove()\n    }",
+      "test": "zero-limit-destroy"
+    },
+    {
+      "id": "release-no-timer",
+      "criterion": "held-starts-when-shown",
+      "file": "src/toast/toast.ts",
+      "find": "      if (record.timeout > 0) startTimer(record, record.timeout)\n      return",
+      "replace": "      return",
+      "test": "held-shown"
+    },
+    {
+      "id": "held-timer-kept",
+      "criterion": "held-starts-when-shown",
+      "file": "src/toast/toast.ts",
+      "find": "        held.element.hidden = true\n        stopTimer(held)",
+      "replace": "        held.element.hidden = true",
+      "test": "held-shown"
+    },
+    {
+      "id": "release-newest-first",
+      "criterion": "limit-boundaries",
+      "file": "src/toast/toast.ts",
+      "find": "    for (const record of records.values()) {\n      if (record.shown) continue",
+      "replace": "    for (const record of [...records.values()].reverse()) {\n      if (record.shown) continue",
+      "test": "limit-boundaries"
     },
     {
       "id": "times-out-hover-no-pause",
