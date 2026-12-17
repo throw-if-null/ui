@@ -55,6 +55,43 @@ const zoomTools = `
     zoomOut.addEventListener('click', () => { out.textContent = String(Number(out.textContent) + 1) })
   </script>`
 
+// A native disabled item at both ends of the roving order, between enabled items.
+const nativeDisabledTools = `
+  <div style="padding: 32px">
+    <div role="toolbar" class="ui-chrome ui-toolbar" aria-label="Edit" aria-orientation="horizontal" id="toolbar">
+      <button type="button" class="ui-button" data-variant="ghost" data-size="sm" id="paste" disabled>Paste</button>
+      <button type="button" class="ui-button" data-variant="ghost" data-size="sm" id="cut">Cut</button>
+      <button type="button" class="ui-button" data-variant="ghost" data-size="sm" id="clear">Clear</button>
+      <button type="button" class="ui-button" data-variant="ghost" data-size="sm" id="copy" disabled>Copy</button>
+    </div>
+    <output id="edit-count">0</output>
+  </div>
+  <script>
+    const out = document.getElementById('edit-count')
+    for (const button of document.querySelectorAll('#toolbar button')) {
+      button.addEventListener('click', () => { out.textContent = String(Number(out.textContent) + 1) })
+    }
+  </script>`
+
+// Both disabled forms in one roving order: an aria-disabled item first, a native disabled one
+// between enabled items, and a counter on every item's click.
+const mixedDisabledTools = `
+  <div style="padding: 32px">
+    <div role="toolbar" class="ui-chrome ui-toolbar" aria-label="Format" aria-orientation="horizontal" id="toolbar">
+      <button type="button" class="ui-button" data-variant="ghost" data-size="sm" id="bold" aria-disabled="true">Bold</button>
+      <button type="button" class="ui-button" data-variant="ghost" data-size="sm" id="italic">Italic</button>
+      <button type="button" class="ui-button" data-variant="ghost" data-size="sm" id="underline" disabled>Underline</button>
+      <button type="button" class="ui-button" data-variant="ghost" data-size="sm" id="mono">Mono</button>
+    </div>
+    <output id="format-count">0</output>
+  </div>
+  <script>
+    const out = document.getElementById('format-count')
+    for (const button of document.querySelectorAll('#toolbar button')) {
+      button.addEventListener('click', () => { out.textContent = String(Number(out.textContent) + 1) })
+    }
+  </script>`
+
 const brokenTools = `
   <div id="not-a-toolbar">no role</div>
   <div role="toolbar" id="empty-toolbar" aria-label="Empty"></div>
@@ -100,7 +137,7 @@ async function enhanceMap(page) {
   })
 }
 
-async function enhanceZoom(page) {
+async function enhanceToolbar(page) {
   await page.evaluate(async () => {
     const native = await import('/index.js')
     window.handles = window.handles || {}
@@ -212,24 +249,120 @@ for (const engine of ENGINES) {
       await page.context().close()
     })
 
-    test('disabled-focusable: arrow keys reach the disabled item and activating it does nothing', async () => {
+    test('aria-disabled-navigation: arrows, Home and End reach the aria-disabled item, which focuses but never activates', async () => {
       const page = await openPage(browser, zoomTools)
-      await enhanceZoom(page)
-      await page.evaluate(() => document.querySelector('#toolbar button').focus())
+      await enhanceToolbar(page)
+      const stops = await page.evaluate(() => [...document.querySelectorAll('#toolbar button')].map(item => item.getAttribute('tabindex')))
+      assert.deepEqual(stops, ['0', '-1', '-1'])
+
+      await page.locator('#toolbar button', { hasText: 'Zoom in' }).focus()
+      assert.equal(await focusedLabel(page), 'Zoom in')
       await page.keyboard.press('ArrowRight')
-      const disabled = await page.evaluate(() => {
-        const button = document.activeElement
-        return { text: button.textContent.trim(), ariaDisabled: button.getAttribute('aria-disabled') }
-      })
-      assert.equal(disabled.text, 'Zoom out')
-      assert.equal(disabled.ariaDisabled, 'true')
+      assert.equal(await focusedLabel(page), 'Zoom out')
+
+      // Enter and Space on the focused aria-disabled item activate nothing.
       await page.keyboard.press('Enter')
+      await page.keyboard.press(' ')
+      assert.equal(await page.evaluate(() => document.getElementById('zoom-count').textContent), '0')
+
+      // Home and End move over it in both directions, and it can receive focus each time.
+      await page.keyboard.press('Home')
+      assert.equal(await focusedLabel(page), 'Zoom in')
+      await page.keyboard.press('End')
+      assert.equal(await focusedLabel(page), 'Reset')
+      await page.keyboard.press('ArrowLeft')
+      assert.equal(await focusedLabel(page), 'Zoom out')
+      assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-disabled')), 'true')
+
+      // A trusted click reaches it — it is focusable — but activates nothing.
       await page.click('#toolbar button[aria-disabled="true"]', { force: true }).catch(() => {})
       await page.waitForTimeout(50)
-      const count = await page.evaluate(() => document.getElementById('zoom-count').textContent)
-      assert.equal(count, '0')
+      assert.equal(await focusedLabel(page), 'Zoom out')
+      assert.equal(await page.evaluate(() => document.getElementById('zoom-count').textContent), '0')
+
+      // The roving focus continues past it.
       await page.keyboard.press('ArrowRight')
       assert.equal(await focusedLabel(page), 'Reset')
+      await page.context().close()
+    })
+
+    test('native-disabled-navigation: arrows, Home and End skip the native disabled item, which never holds the tab stop', async () => {
+      const page = await openPage(browser, nativeDisabledTools)
+      await enhanceToolbar(page)
+      // The tab stop is the first item the native disabled attribute does not bar.
+      const stops = await page.evaluate(() => [...document.querySelectorAll('#toolbar button')].map(item => [item.id, item.getAttribute('tabindex')]))
+      assert.deepEqual(stops, [['paste', '-1'], ['cut', '0'], ['clear', '-1'], ['copy', '-1']])
+
+      await page.locator('#cut').focus()
+      assert.equal(await focusedLabel(page), 'Cut')
+      // Backward from the first navigable item wraps over both disabled items.
+      await page.keyboard.press('ArrowLeft')
+      assert.equal(await focusedLabel(page), 'Clear')
+      // Forward from the last navigable item wraps over both disabled items.
+      await page.keyboard.press('ArrowRight')
+      assert.equal(await focusedLabel(page), 'Cut')
+      // End skips the trailing disabled item, Home the leading one.
+      await page.keyboard.press('End')
+      assert.equal(await focusedLabel(page), 'Clear')
+      await page.keyboard.press('Home')
+      assert.equal(await focusedLabel(page), 'Cut')
+
+      // The browser focuses no disabled button, so the roving focus never lands on one.
+      await page.evaluate(() => document.getElementById('paste').focus())
+      assert.equal(await focusedLabel(page), 'Cut', 'the native disabled item received DOM focus')
+      await page.evaluate(() => document.getElementById('copy').focus())
+      assert.equal(await focusedLabel(page), 'Cut', 'the native disabled item received DOM focus')
+      await page.context().close()
+    })
+
+    test('disabled-real-input: with trusted keyboard and pointer input, both disabled forms keep their focus and activation rules', async () => {
+      const page = await openPage(browser, mixedDisabledTools)
+      await enhanceToolbar(page)
+      const counter = () => page.evaluate(() => document.getElementById('format-count').textContent)
+
+      // An aria-disabled item can hold the tab stop; the native disabled one cannot.
+      const stops = await page.evaluate(() => [...document.querySelectorAll('#toolbar button')].map(item => [item.id, item.getAttribute('tabindex')]))
+      assert.deepEqual(stops, [['bold', '0'], ['italic', '-1'], ['underline', '-1'], ['mono', '-1']])
+
+      await page.locator('#italic').focus()
+      assert.equal(await focusedLabel(page), 'Italic')
+      // ArrowRight skips the native disabled item to the next enabled one.
+      await page.keyboard.press('ArrowRight')
+      assert.equal(await focusedLabel(page), 'Mono')
+      // ArrowLeft steps back over the native disabled item, and on to the aria-disabled item,
+      // which receives the focus.
+      await page.keyboard.press('ArrowLeft')
+      assert.equal(await focusedLabel(page), 'Italic')
+      await page.keyboard.press('ArrowLeft')
+      assert.equal(await focusedLabel(page), 'Bold')
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'bold')
+
+      // Enter and Space on the aria-disabled item activate nothing.
+      await page.keyboard.press('Enter')
+      await page.keyboard.press(' ')
+      assert.equal(await counter(), '0')
+
+      // A trusted pointer press on the native disabled item reaches no control: the browser
+      // retargets it, the focus falls to the page, and nothing activates. Every supported engine
+      // behaves the same here.
+      await page.click('#underline', { force: true }).catch(() => {})
+      await page.waitForTimeout(50)
+      assert.equal(await page.evaluate(() => document.activeElement.localName), 'body', 'the native disabled item received the pointer focus')
+      assert.equal(await counter(), '0')
+
+      // A trusted pointer click on the aria-disabled item moves the focus to it and activates
+      // nothing.
+      await page.locator('#italic').focus()
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'italic')
+      await page.click('#bold', { force: true }).catch(() => {})
+      await page.waitForTimeout(50)
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'bold')
+      assert.equal(await counter(), '0')
+
+      // The counter counts a click on an enabled item, so the zeros above were the guards'.
+      await page.click('#mono')
+      assert.equal(await focusedLabel(page), 'Mono')
+      assert.equal(await counter(), '1')
       await page.context().close()
     })
 

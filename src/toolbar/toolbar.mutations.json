@@ -4,7 +4,10 @@
     "node-arrow-focus": { "runner": "node", "file": "src/toolbar/toolbar.test.mjs", "name": "^arrow-focus" },
     "node-composed-state": { "runner": "node", "file": "src/toolbar/toolbar.test.mjs", "name": "^composed-state" },
     "node-composed-tooltip": { "runner": "node", "file": "src/toolbar/toolbar.test.mjs", "name": "^composed-tooltip" },
-    "node-disabled": { "runner": "node", "file": "src/toolbar/toolbar.test.mjs", "name": "^disabled-focusable" },
+    "node-disabled": { "runner": "node", "file": "src/toolbar/toolbar.test.mjs", "name": "^aria-disabled-navigation" },
+    "node-native-disabled": { "runner": "node", "file": "src/toolbar/toolbar.test.mjs", "name": "^native-disabled-navigation" },
+    "node-real-input": { "runner": "node", "file": "src/toolbar/toolbar.test.mjs", "name": "^disabled-real-input" },
+    "story-native-disabled": { "runner": "story-native", "file": "src/toolbar/Toolbar.stories.ts", "name": "Native Disabled Item" },
     "node-vertical": { "runner": "node", "file": "src/toolbar/toolbar.test.mjs", "name": "^vertical" },
     "node-duplicate": { "runner": "node", "file": "src/toolbar/toolbar.test.mjs", "name": "^controller: a second createToolbar" },
     "node-invalid": { "runner": "node", "file": "src/toolbar/toolbar.test.mjs", "name": "^controller: wrong markup" },
@@ -60,6 +63,62 @@
       "find": "    item.addEventListener('click', event => {\n      event.preventDefault()\n      event.stopPropagation()\n    }, { capture: true, signal: lifecycle.signal })",
       "replace": "",
       "test": "node-disabled"
+    },
+    {
+      "id": "native-disabled-not-skipped",
+      "criterion": "native-disabled-navigation",
+      "file": "src/toolbar/toolbar.ts",
+      "find": "    if (event.key === forward) next = step(index, 1)",
+      "replace": "    if (event.key === forward) next = items[(index + 1) % items.length]",
+      "test": "node-native-disabled"
+    },
+    {
+      "id": "native-disabled-tab-stop",
+      "criterion": "native-disabled-navigation",
+      "file": "src/toolbar/toolbar.ts",
+      "find": "  const firstFocusable = items.findIndex(item => !isNativeDisabled(item))",
+      "replace": "  const firstFocusable = items.findIndex(() => false)",
+      "test": "node-native-disabled"
+    },
+    {
+      "id": "home-includes-disabled",
+      "criterion": "native-disabled-navigation",
+      "file": "src/toolbar/toolbar.ts",
+      "find": "  const firstNavigable = items.find(item => !isNativeDisabled(item)) ?? items[0]",
+      "replace": "  const firstNavigable = items[0] ?? items[0]",
+      "test": "node-native-disabled"
+    },
+    {
+      "id": "end-includes-disabled",
+      "criterion": "native-disabled-navigation",
+      "file": "src/toolbar/toolbar.ts",
+      "find": "  const lastNavigable = items.findLast(item => !isNativeDisabled(item)) ?? items[items.length - 1]",
+      "replace": "  const lastNavigable = items[items.length - 1] ?? items[0]",
+      "test": "node-native-disabled"
+    },
+    {
+      "id": "first-stop-skips-aria",
+      "criterion": "disabled-real-input",
+      "file": "src/toolbar/toolbar.ts",
+      "find": "  const firstFocusable = items.findIndex(item => !isNativeDisabled(item))",
+      "replace": "  const firstFocusable = items.findIndex(item => !isNativeDisabled(item) && !isAriaDisabled(item))",
+      "test": "node-real-input"
+    },
+    {
+      "id": "step-returns-disabled",
+      "criterion": "disabled-real-input",
+      "file": "src/toolbar/toolbar.ts",
+      "find": "      if (!isNativeDisabled(candidate)) return candidate",
+      "replace": "      return candidate",
+      "test": "node-real-input"
+    },
+    {
+      "id": "story-tab-stop-disabled",
+      "criterion": "native-disabled-navigation",
+      "file": "src/toolbar/toolbar.ts",
+      "find": "  const firstFocusable = items.findIndex(item => !isNativeDisabled(item))",
+      "replace": "  const firstFocusable = items.findIndex(() => false)",
+      "test": "story-native-disabled"
     },
     {
       "id": "vertical-orientation-ignored",
