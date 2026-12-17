@@ -51,5 +51,6 @@ D-01 to D-10 decide the native migration planned in
 | D-31 | [Controller graph budgets by kind](docs/decisions/D-31-controller-graph-budgets-by-kind.md) | 2026-12-12 | D-32 |
 | D-32 | [Popup budget at 4 KB, combined ceiling at 16 KB, peer-referenced](docs/decisions/D-32-popup-budget-at-4-kb-combined-ceiling-at-16-kb-peer-referenced.md) | 2026-12-12 | D-34 |
 | D-33 | [Visual comparison tolerates antialiasing jitter, capped at 64 pixels](docs/decisions/D-33-visual-comparison-tolerates-antialiasing-jitter.md) | 2026-12-12 |  |
-| D-34 | [Popup tier at 4.5 KB, and Toolbar is a composite controller](docs/decisions/D-34-popup-tier-at-4-5-kb-and-toolbar-composite.md) | 2026-12-13 |  |
+| D-34 | [Popup tier at 4.5 KB, and Toolbar is a composite controller](docs/decisions/D-34-popup-tier-at-4-5-kb-and-toolbar-composite.md) | 2026-12-13 | D-36 |
 | D-35 | [Stylesheet budget at 6.5 KB](docs/decisions/D-35-stylesheet-budget-at-6-5-kb.md) | 2026-12-14 |  |
+| D-36 | [Combined ceiling at 20 KB](docs/decisions/D-36-combined-ceiling-at-20-kb.md) | 2026-12-17 |  |
