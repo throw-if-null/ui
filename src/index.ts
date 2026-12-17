@@ -18,6 +18,9 @@ export type { SelectChangeDetail, SelectHandle, SelectOptions, SelectPlacement }
 export { createSheet } from './sheet/sheet.js'
 export type { SheetHandle, SheetOptions } from './sheet/sheet.js'
 
+export { createSlider } from './slider/slider.js'
+export type { SliderHandle } from './slider/slider.js'
+
 export { retroPalettes } from './themes/retro.js'
 export type { ColorMode, RetroPalette } from './themes/retro.js'
 

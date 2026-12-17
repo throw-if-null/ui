@@ -18,17 +18,14 @@ input.ui-slider {
   border: var(--ui-border-width) solid var(--ui-color-border);
   border-radius: var(--ui-radius-sm);
   background-color: var(--ui-color-track);
-  /* The filled part of the track. Without a consumer-set --ui-slider-fill, the fill derives from
-     the value, min and max attributes with typed attr(), which the browsers at the support floor
-     (D-02) do not parse; there the fill renders only when the consumer sets --ui-slider-fill. */
-  --ui-slider-fill: calc(
-    (attr(value type(<number>), 50) - attr(min type(<number>), 0))
-    / (attr(max type(<number>), 100) - attr(min type(<number>), 0)) * 100%
-  );
+  /* The filled part of the track. A consumer's explicit --ui-slider-fill overrides the fill the
+     createSlider controller synchronizes into --ui-slider-sync; with neither set the gradient is
+     invalid at computed-value time and paints nothing, leaving the fill to the engine: Firefox's
+     live ::-moz-range-progress below, or none where the engine has no live filled track. */
   --ui-slider-gradient: linear-gradient(
     to right,
-    var(--ui-color-accent) 0 var(--ui-slider-fill),
-    var(--ui-color-track) var(--ui-slider-fill) 100%
+    var(--ui-color-accent) 0 var(--ui-slider-fill, var(--ui-slider-sync)),
+    var(--ui-color-track) var(--ui-slider-fill, var(--ui-slider-sync)) 100%
   );
   background-image: var(--ui-slider-gradient);
 }
@@ -51,6 +48,9 @@ input.ui-slider::-webkit-slider-thumb {
 
 input.ui-slider::-moz-range-track {
   background: transparent;
+  /* Firefox's default track is a thin band; the gradient above fills the input's whole height, so
+     the track and the progress match it. */
+  height: 0.5rem;
 }
 
 input.ui-slider::-moz-range-thumb {
@@ -63,6 +63,16 @@ input.ui-slider::-moz-range-thumb {
   box-shadow: var(--ui-shadow-pressed);
 }
 
+/* Firefox's live filled track, which follows the range's value without a script. A percentage
+   substituted for a color is invalid at computed-value time, so an explicit --ui-slider-fill or
+   the controller's --ui-slider-sync turns the progress transparent and the gradient above paints
+   the fill. The height matches the gradient's, the input's content box. */
+input.ui-slider::-moz-range-progress {
+  background-color: var(--ui-slider-fill, var(--ui-slider-sync, var(--ui-color-accent)));
+  border-radius: calc(var(--ui-radius-sm) - var(--ui-border-width));
+  height: 0.5rem;
+}
+
 /* The focus ring sits on the input itself, which is the whole slider. */
 .ui-slider:focus-visible {
   outline: 2px solid var(--ui-color-focus);
@@ -70,11 +80,12 @@ input.ui-slider::-moz-range-thumb {
 }
 
 /* In right-to-left writing the minimum is at the right end, where the browser also puts the thumb,
-   so the fill runs from the right. :dir() follows the inherited direction. */
+   so the fill runs from the right. :dir() follows the inherited direction. Firefox mirrors its
+   progress pseudo-element itself. */
 .ui-slider:dir(rtl) {
   --ui-slider-gradient: linear-gradient(
     to left,
-    var(--ui-color-accent) 0 var(--ui-slider-fill),
-    var(--ui-color-track) var(--ui-slider-fill) 100%
+    var(--ui-color-accent) 0 var(--ui-slider-fill, var(--ui-slider-sync)),
+    var(--ui-color-track) var(--ui-slider-fill, var(--ui-slider-sync)) 100%
   );
 }

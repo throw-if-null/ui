@@ -4,7 +4,18 @@
     "bounds-and-step": { "runner": "story-native", "file": "src/slider/Slider.stories.ts", "name": "Bounds And Step" },
     "disabled": { "runner": "story-native", "file": "src/slider/Slider.stories.ts", "name": "Disabled" },
     "fill-shown": { "runner": "story-native", "file": "src/slider/Slider.stories.ts", "name": "Fill Shown" },
-    "form-value": { "runner": "story-native", "file": "src/slider/Slider.stories.ts", "name": "Form Value" }
+    "form-value": { "runner": "story-native", "file": "src/slider/Slider.stories.ts", "name": "Form Value" },
+    "node-fill-keyboard": { "runner": "node", "file": "src/slider/slider.test.mjs", "name": "^fill-follows-keyboard" },
+    "node-fill-bounds": { "runner": "node", "file": "src/slider/slider.test.mjs", "name": "^fill-follows-bounds" },
+    "node-fill-pointer": { "runner": "node", "file": "src/slider/slider.test.mjs", "name": "^fill-follows-pointer" },
+    "node-fill-cross-engine": { "runner": "node", "file": "src/slider/slider.test.mjs", "name": "^fill-cross-engine" },
+    "node-fill-explicit": { "runner": "node", "file": "src/slider/slider.test.mjs", "name": "^fill-explicit-style" },
+    "node-without-controller": { "runner": "node", "file": "src/slider/slider.test.mjs", "name": "^without-controller" },
+    "node-duplicate": { "runner": "node", "file": "src/slider/slider.test.mjs", "name": "^controller: a second createSlider" },
+    "node-invalid": { "runner": "node", "file": "src/slider/slider.test.mjs", "name": "^controller: wrong markup" },
+    "node-destroy": { "runner": "node", "file": "src/slider/slider.test.mjs", "name": "^controller: destroy" },
+    "node-import-handler": { "runner": "node", "file": "src/index.test.mjs", "name": "^no-logging: importing the entry" },
+    "node-import-global": { "runner": "node", "file": "src/index.test.mjs", "name": "^native-import-without-dom" }
   },
   "mutations": [
     {
@@ -51,17 +62,109 @@
       "id": "fill-accent-removed",
       "criterion": "fill-shown",
       "file": "src/slider/slider.css",
-      "find": "to right,\n    var(--ui-color-accent) 0 var(--ui-slider-fill),",
-      "replace": "to right,\n    var(--ui-color-track) 0 var(--ui-slider-fill),",
+      "find": "to right,\n    var(--ui-color-accent) 0 var(--ui-slider-fill, var(--ui-slider-sync)),",
+      "replace": "to right,\n    var(--ui-color-track) 0 var(--ui-slider-fill, var(--ui-slider-sync)),",
       "test": "fill-shown"
     },
     {
+      "id": "fill-sync-never-written",
+      "criterion": "fill-follows-keyboard",
+      "file": "src/slider/slider.ts",
+      "find": "    input.style.setProperty('--ui-slider-sync', fillPercentage(input))",
+      "replace": "    void fillPercentage(input)",
+      "test": "node-fill-keyboard"
+    },
+    {
       "id": "fill-percent-scaled",
-      "criterion": "fill-shown",
+      "criterion": "fill-follows-bounds",
+      "file": "src/slider/slider.ts",
+      "find": "  return `${((value - min) / span) * 100}%`",
+      "replace": "  return `${((value - min) / span) * 90}%`",
+      "test": "node-fill-bounds"
+    },
+    {
+      "id": "fill-input-listener-removed",
+      "criterion": "fill-follows-pointer",
+      "file": "src/slider/slider.ts",
+      "find": "  input.addEventListener('input', sync, { signal: lifecycle.signal })\n  sync()",
+      "replace": "  sync()",
+      "test": "node-fill-pointer"
+    },
+    {
+      "id": "fill-cross-listener-removed",
+      "criterion": "fill-cross-engine",
+      "file": "src/slider/slider.ts",
+      "find": "  input.addEventListener('input', sync, { signal: lifecycle.signal })\n  sync()",
+      "replace": "  sync()",
+      "test": "node-fill-cross-engine"
+    },
+    {
+      "id": "fill-explicit-clobbered",
+      "criterion": "fill-explicit-style",
+      "file": "src/slider/slider.ts",
+      "find": "    input.style.setProperty('--ui-slider-sync', fillPercentage(input))",
+      "replace": "    input.style.setProperty('--ui-slider-fill', fillPercentage(input))",
+      "test": "node-fill-explicit"
+    },
+    {
+      "id": "fill-preference-swapped",
+      "criterion": "fill-explicit-style",
       "file": "src/slider/slider.css",
-      "find": "* 100%",
-      "replace": "* 90%",
-      "test": "fill-shown"
+      "edits": [
+        {
+          "find": "to right,\n    var(--ui-color-accent) 0 var(--ui-slider-fill, var(--ui-slider-sync)),\n    var(--ui-color-track) var(--ui-slider-fill, var(--ui-slider-sync)) 100%",
+          "replace": "to right,\n    var(--ui-color-accent) 0 var(--ui-slider-sync, var(--ui-slider-fill)),\n    var(--ui-color-track) var(--ui-slider-sync, var(--ui-slider-fill)) 100%"
+        }
+      ],
+      "test": "node-fill-explicit"
+    },
+    {
+      "id": "fill-default-reintroduced",
+      "criterion": "without the controller no fill is painted on engines without a live progress",
+      "file": "src/slider/slider.css",
+      "find": "input.ui-slider {\n  appearance: none;",
+      "replace": "input.ui-slider {\n  --ui-slider-fill: 50%;\n  appearance: none;",
+      "test": "node-without-controller"
+    },
+    {
+      "id": "duplicate-undetected",
+      "criterion": "a second createSlider raises invalid-state",
+      "file": "src/slider/slider.ts",
+      "find": "createControllerLifecycle(input, 'slider', () => {",
+      "replace": "createControllerLifecycle(input, 'slider-other', () => {",
+      "test": "node-duplicate"
+    },
+    {
+      "id": "markup-check-removed",
+      "criterion": "wrong markup raises invalid-markup and changes nothing",
+      "file": "src/slider/slider.ts",
+      "find": "  if ((root as Element | null | undefined)?.localName !== 'input' || (root as HTMLInputElement).type !== 'range') {",
+      "replace": "  if (false) {",
+      "test": "node-invalid"
+    },
+    {
+      "id": "destroy-fill-kept",
+      "criterion": "destroy() removes the synchronized fill",
+      "file": "src/slider/slider.ts",
+      "find": "    input.style.removeProperty('--ui-slider-sync')\n",
+      "replace": "",
+      "test": "node-destroy"
+    },
+    {
+      "id": "import-sets-global",
+      "criterion": "Nothing runs on import",
+      "file": "src/slider/slider.ts",
+      "find": "import { UiError } from '../ui-error/ui-error.js'\n",
+      "replace": "import { UiError } from '../ui-error/ui-error.js'\n;(globalThis as unknown as Record<string, unknown>).uiSliders = []\n",
+      "test": "node-import-global"
+    },
+    {
+      "id": "import-logs",
+      "criterion": "Importing the entry writes nothing",
+      "file": "src/slider/slider.ts",
+      "find": "import { UiError } from '../ui-error/ui-error.js'\n",
+      "replace": "import { UiError } from '../ui-error/ui-error.js'\nconsole.log('slider')\n",
+      "test": "node-import-handler"
     },
     {
       "id": "form-name-removed",
