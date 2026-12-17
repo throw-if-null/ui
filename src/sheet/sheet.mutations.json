@@ -174,22 +174,6 @@
       "test": "slide"
     },
     {
-      "id": "reduced-motion-off-story-right",
-      "criterion": "sheet-sides",
-      "file": "src/sheet/sheet.css",
-      "find": "/* Reduced motion turns the slide-in off; the backdrop's fade stays (window-chrome.css). */\n@media (prefers-reduced-motion: reduce) {\n  dialog.ui-sheet {\n    transition: none;\n  }\n}\n",
-      "replace": "",
-      "test": "right"
-    },
-    {
-      "id": "reduced-motion-off-story-left",
-      "criterion": "sheet-sides",
-      "file": "src/sheet/sheet.css",
-      "find": "/* Reduced motion turns the slide-in off; the backdrop's fade stays (window-chrome.css). */\n@media (prefers-reduced-motion: reduce) {\n  dialog.ui-sheet {\n    transition: none;\n  }\n}\n",
-      "replace": "",
-      "test": "left"
-    },
-    {
       "id": "reduced-motion-off-node",
       "criterion": "sheet-sides",
       "file": "src/sheet/sheet.css",

@@ -4,8 +4,9 @@
 //
 // The range steps through the browser's default action for a trusted key, which a synthetic
 // KeyboardEvent does not run, and a pointer drag is the browser's too (the dialog.test.mjs
-// precedent), so the fill criteria, the engines and the controller's lifecycle are tested here.
-// The fill rendering each story asserts runs as the play functions of Slider.stories.ts.
+// precedent), so the stepping criteria, the fill criteria, the engines and the controller's
+// lifecycle are tested here. The fill rendering each story asserts runs as the play functions of
+// Slider.stories.ts, which the deployed Storybook runs outside Vitest.
 //
 // The tests run in Chromium. UI_ENGINES=chromium,firefox,webkit runs them in each listed engine, as
 // CI does.
@@ -191,6 +192,47 @@ for (const engine of ENGINES) {
       } else {
         assert.equal(await fill(page), 'none', 'a fill was painted without the controller or an explicit fill')
       }
+      await page.context().close()
+    })
+
+    test('keyboard-step: ArrowRight steps the range named "Opacity" from 60 to 61', async () => {
+      const page = await openPage(browser, range('value="60" min="0" max="100" id="keyboard-range"'))
+      await page.locator('#keyboard-range').focus()
+      assert.equal(await value(page, '#keyboard-range'), '60')
+
+      await page.keyboard.press('ArrowRight')
+      assert.equal(await value(page, '#keyboard-range'), '61')
+      await page.context().close()
+    })
+
+    test('bounds-and-step: End jumps to the maximum 100, and ArrowLeft steps back by 5 to 95', async () => {
+      const page = await openPage(browser, range('min="10" max="100" step="5" value="35" id="bounds-range"'))
+      await page.locator('#bounds-range').focus()
+      assert.equal(await value(page, '#bounds-range'), '35')
+
+      await page.keyboard.press('End')
+      assert.equal(await value(page, '#bounds-range'), '100')
+      await page.keyboard.press('ArrowLeft')
+      assert.equal(await value(page, '#bounds-range'), '95')
+      await page.context().close()
+    })
+
+    test('disabled: neither Tab nor ArrowRight reaches the disabled range', async () => {
+      const page = await openPage(browser, `
+        <button type="button" id="before">Before</button>
+        ${range('value="60" disabled id="disabled-range"')}`)
+      assert.equal(await page.evaluate(() => document.querySelector('#disabled-range').disabled), true)
+
+      // Script focus reaches no disabled control.
+      await page.evaluate(() => document.querySelector('#disabled-range').focus())
+      assert.equal(await page.evaluate(() => document.activeElement === document.querySelector('#disabled-range')), false,
+        'script focus reached the disabled range')
+
+      // Tab enters the page at its one focusable control, the button, and no key changes the value.
+      await page.keyboard.press('Tab')
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'before', 'Tab reached the disabled range')
+      await page.keyboard.press('ArrowRight')
+      assert.equal(await value(page, '#disabled-range'), '60', 'a key changed the disabled range')
       await page.context().close()
     })
 

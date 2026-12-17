@@ -1,10 +1,12 @@
-// Feature: Storybook image. Boundary: HTTP on the container's port 80.
+// Feature: Storybook image. Boundary: HTTP on the container's port 80, and the stories it serves
+// opened in a real browser.
 //
 // Environment: IMAGE_UNDER_TEST (the image to run), EXPECTED_VERSION (the hash in /version.txt),
 // CONTAINER_CLI (`docker` by default, `podman` works too).
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { after, before, test } from 'node:test'
+import * as playwright from 'playwright'
 
 const cli = process.env.CONTAINER_CLI || 'docker'
 const image = process.env.IMAGE_UNDER_TEST
@@ -76,4 +78,74 @@ test('image-caches-hashed-assets', async () => {
 
 test('image-returns-404-for-missing-path', async () => {
   assert.equal((await fetch(`${base}/does-not-exist`)).status, 404)
+})
+
+// The stories of the families whose play functions once imported a Vitest-only module, which the
+// HTTP checks above cannot see: an iframe that fails its play function still answers 200. Each row
+// is one story and the meaningful content it must render, as a predicate the page evaluates.
+const SLIDER_STORIES = [
+  ['components-slider--keyboard-step', () => document.querySelector('input.ui-slider')?.value === '60'],
+  ['components-slider--bounds-and-step', () => document.querySelector('input.ui-slider')?.value === '35'],
+  ['components-slider--disabled', () => document.querySelector('input.ui-slider')?.disabled === true],
+  // The play ends by moving the value to 30, which only a completed play produces.
+  ['components-slider--fill-shown', () => document.querySelector('input.ui-slider')?.value === '30'],
+  ['components-slider--form-value', () => document.querySelector('form input[name="opacity"]')?.value === '60'],
+]
+
+const SHEET_STORIES = [
+  ['components-sheet--open-right', () => document.querySelector('dialog.ui-sheet[open] #sheet-right-title')?.textContent === 'Settings'],
+  ['components-sheet--open-left', () => document.querySelector('dialog.ui-sheet[open] #sheet-left-title')?.textContent === 'Settings'],
+  ['components-sheet--named-by-label', () => document.querySelector('dialog.ui-sheet[aria-label="Filters"]') !== null],
+  ['components-sheet--opens-and-closes', () => document.querySelector('button[data-variant="secondary"]')?.textContent.trim() === 'Open settings'],
+]
+
+const DOCKED_STORIES = [
+  ['components-dockedpanel--left', () => document.querySelectorAll('.ui-docked-panel-content p').length === 30],
+  ['components-dockedpanel--right', () => document.querySelectorAll('.ui-docked-panel-content p').length === 30],
+  ['components-dockedpanel--closes-with-button-and-escape', () => document.querySelector('.ui-docked-panel [aria-label="Close"]') !== null],
+  ['components-dockedpanel--escape-requests-close', () => document.querySelector('.ui-docked-panel #inside')?.textContent.trim() === 'Inside'],
+  ['components-dockedpanel--escape-in-popup-closes-popup-only', () => document.querySelector('[role="combobox"]')?.getAttribute('aria-label') === 'Country'],
+]
+
+// Opens every story of one family in a real browser: the story must render the content its row
+// expects, and neither its loading nor its play function may raise an uncaught error or import a
+// Vitest-only module, which only a rendered story reveals.
+async function assertStoriesRender(family, stories) {
+  const browser = await playwright.chromium.launch()
+  const pageErrors = []
+  const importErrors = []
+  try {
+    for (const [id, rendered] of stories) {
+      const page = await browser.newPage()
+      page.on('pageerror', error => pageErrors.push(`${id}: ${error.message}`))
+      page.on('console', message => {
+        if (message.type() === 'error' && message.text().includes('vitest/browser')) importErrors.push(`${id}: ${message.text()}`)
+      })
+      await page.goto(`${base}/iframe.html?id=${id}`, { waitUntil: 'networkidle' })
+      try {
+        await page.waitForFunction(rendered, null, { timeout: 10_000 })
+      } catch {
+        assert.equal(await page.evaluate(rendered), true, `${id} did not render its content`)
+      }
+      // The play function runs after the render; give it time to fail loudly.
+      await page.waitForTimeout(500)
+      await page.close()
+    }
+  } finally {
+    await browser.close()
+  }
+  assert.deepEqual(pageErrors, [], `${family}: a story raised an uncaught error`)
+  assert.deepEqual(importErrors, [], `${family}: a story imported a Vitest-only module`)
+}
+
+test('image-opens-slider-stories: every Slider story renders its content with no error', async () => {
+  await assertStoriesRender('Slider', SLIDER_STORIES)
+})
+
+test('image-opens-sheet-stories: every Sheet story renders its content with no error', async () => {
+  await assertStoriesRender('Sheet', SHEET_STORIES)
+})
+
+test('image-opens-docked-stories: every DockedPanel story renders its content with no error', async () => {
+  await assertStoriesRender('DockedPanel', DOCKED_STORIES)
 })

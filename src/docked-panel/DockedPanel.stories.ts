@@ -32,18 +32,6 @@ const layout = (side: 'left' | 'right', body: string, titlebar = '') => `
       <div style="flex: 1; padding: 16px">Map</div>
     </div>`
 
-// The reduced-motion emulation of the sides criterion: vitest does not type the provider's CDP
-// session, so the story types the one method it needs. The stories run in Chromium (vitest.config),
-// where the emulated media of the page reaches its frames.
-const emulatedMedia = async () => {
-  const { cdp } = await import('vitest/browser')
-  return cdp() as unknown as {
-    send(method: 'Emulation.setEmulatedMedia', params?: {
-      features?: Array<{ name: string, value: string }>
-    }): Promise<unknown>
-  }
-}
-
 const meta = {
   title: 'Components/DockedPanel',
 } satisfies Meta
@@ -85,19 +73,6 @@ export const Left: Story = {
       await expect(style.animationName).toBe('ui-docked-panel-in-left')
       await expect(style.animationDuration).toBe(twoDurations)
     })
-
-    await step('sides: reduced motion turns the slide-in off, and without it back on', async () => {
-      const session = await emulatedMedia()
-      await session.send('Emulation.setEmulatedMedia', {
-        features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
-      })
-      try {
-        await expect(getComputedStyle(panel).animationName).toBe('none')
-      } finally {
-        await session.send('Emulation.setEmulatedMedia', {})
-      }
-      await expect(getComputedStyle(panel).animationName).toBe('ui-docked-panel-in-left')
-    })
   },
 }
 
@@ -121,19 +96,6 @@ export const Right: Story = {
       const style = getComputedStyle(panel)
       await expect(style.animationName).toBe('ui-docked-panel-in-right')
       await expect(style.animationDuration).toBe(twoDurations)
-    })
-
-    await step('sides: reduced motion turns the slide-in off, and without it back on', async () => {
-      const session = await emulatedMedia()
-      await session.send('Emulation.setEmulatedMedia', {
-        features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
-      })
-      try {
-        await expect(getComputedStyle(panel).animationName).toBe('none')
-      } finally {
-        await session.send('Emulation.setEmulatedMedia', {})
-      }
-      await expect(getComputedStyle(panel).animationName).toBe('ui-docked-panel-in-right')
     })
   },
 }

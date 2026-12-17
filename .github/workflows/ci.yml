@@ -71,6 +71,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      # The image test opens the image's stories in a real browser.
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
       - uses: actions/download-artifact@v8
         with:
           name: storybook-static

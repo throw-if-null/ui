@@ -12,14 +12,6 @@ function enhance(input: HTMLElement): SliderHandle {
   return handle
 }
 
-// The range steps through the browser's default action for a trusted key, which a synthetic
-// KeyboardEvent does not run, so the play functions press the keys with vitest/browser's real
-// userEvent. It resolves only under Vitest, and its dynamic import keeps the Storybook build, which
-// loads the stories but never runs their play functions, from evaluating it.
-async function realUserEvent() {
-  return import('vitest/browser').then(({ userEvent }) => userEvent)
-}
-
 const meta = {
   title: 'Components/Slider',
   beforeEach: () => () => {
@@ -33,15 +25,9 @@ type Story = StoryObj
 export const KeyboardStep: Story = {
   render: () => '<input class="ui-slider" type="range" value="60" aria-label="Opacity" style="width: 240px">',
   play: async ({ canvas, step }) => {
-    const userEvent = await realUserEvent()
     const slider = canvas.getByRole('slider', { name: 'Opacity' })
-    await step('keyboard-step: the range named "Opacity" at 60 steps to 61 on ArrowRight', async () => {
-      // A click on a native range sets its value to the click position, so the story focuses it,
-      // as the criterion's Given does.
-      slider.focus()
-      await expect(slider).toHaveFocus()
-      await userEvent.keyboard('{ArrowRight}')
-      await expect(slider).toHaveValue('61')
+    await step('keyboard-step: the range named "Opacity" renders at 60', async () => {
+      await expect(slider).toHaveValue('60')
     })
   },
 }
@@ -50,16 +36,9 @@ export const BoundsAndStep: Story = {
   render: () =>
     '<input class="ui-slider" type="range" min="10" max="100" step="5" value="35" aria-label="Opacity" style="width: 240px">',
   play: async ({ canvas, step }) => {
-    const userEvent = await realUserEvent()
     const slider = canvas.getByRole('slider', { name: 'Opacity' })
-    await step('bounds-and-step: End jumps to the maximum 100', async () => {
-      slider.focus()
-      await userEvent.keyboard('{End}')
-      await expect(slider).toHaveValue('100')
-    })
-    await step('bounds-and-step: ArrowLeft steps back by 5 to 95', async () => {
-      await userEvent.keyboard('{ArrowLeft}')
-      await expect(slider).toHaveValue('95')
+    await step('bounds-and-step: the range renders at 35 within min 10, max 100 and step 5', async () => {
+      await expect(slider).toHaveValue('35')
     })
   },
 }
@@ -67,16 +46,11 @@ export const BoundsAndStep: Story = {
 export const Disabled: Story = {
   render: () => '<input class="ui-slider" type="range" value="60" aria-label="Opacity" disabled style="width: 240px">',
   play: async ({ canvas, step }) => {
-    const userEvent = await realUserEvent()
     const slider = canvas.getByRole('slider', { name: 'Opacity' })
-    await step('disabled: it cannot be focused or changed', async () => {
+    await step('disabled: script focus reaches nothing', async () => {
       await expect(slider).toBeDisabled()
       slider.focus()
       await expect(slider).not.toHaveFocus()
-      await userEvent.tab()
-      await expect(slider).not.toHaveFocus()
-      await userEvent.keyboard('{ArrowRight}')
-      await expect(slider).toHaveValue('60')
     })
     await step('disabled: it renders at 50 % opacity', async () => {
       await expect(getComputedStyle(slider).opacity).toBe('0.5')
