@@ -67,7 +67,8 @@ Rules for this package:
   changes the contract or the styles adds a changeset (`npx changeset`).
 - An agent runs only the checks of the code it changed: lint, typecheck, build, and the story and
   `*.test.mjs` tests of the component it changed (`DECISIONS.md` D-22). CI runs the full suite and the
-  screenshot comparison. A pull request that adds or changes a controller also runs
+  screenshot comparison, and branch protection requires both `check` and `compare` to pass, each
+  scoped to its purpose (`DECISIONS.md` D-37). A pull request that adds or changes a controller also runs
   `npm run measure -- --check` and reports its graph's size against the D-34 budgets. For each new
   or changed assertion, add an entry to the component's or fixture's mutation list
   (`src/<component>/<name>.mutations.json`, or `<fixture>/*.mutations.json` for a fixture folder under

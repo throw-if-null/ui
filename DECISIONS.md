@@ -33,13 +33,13 @@ D-01 to D-10 decide the native migration planned in
 | D-13 | [Native selector map, dual-selector CSS and focus model](docs/decisions/D-13-native-selector-map-dual-selector-css-and-focus-model.md) | 2026-12-03 |  |
 | D-14 | [Native story harness and native visual regression](docs/decisions/D-14-native-story-harness-and-native-visual-regression.md) | 2026-12-03 |  |
 | D-15 | [Visual comparison only for pull requests that change a rendering input](docs/decisions/D-15-visual-comparison-only-for-pull-requests-that-change-a-rendering-input.md) | 2026-12-04 |  |
-| D-16 | [Visual comparison required on main](docs/decisions/D-16-visual-comparison-required-on-main.md) | 2026-12-04 |  |
+| D-16 | [Visual comparison required on main](docs/decisions/D-16-visual-comparison-required-on-main.md) | 2026-12-04 | D-37 |
 | D-17 | [One file per decision](docs/decisions/D-17-one-file-per-decision.md) | 2026-12-04 |  |
 | D-18 | [Native foundations: palette data, ported stories and Tokens page](docs/decisions/D-18-native-foundations-palette-data-ported-stories-and-tokens-page.md) | 2026-12-04 | D-19 |
 | D-19 | [Native Button, Input and Label](docs/decisions/D-19-native-button-input-and-label.md) | 2026-12-05 | D-21 |
 | D-20 | [Native Toggle](docs/decisions/D-20-native-toggle.md) | 2026-12-05 |  |
 | D-21 | [Native Dialog](docs/decisions/D-21-native-dialog.md) | 2026-12-05 |  |
-| D-22 | [Verification split between agents, the maintainer and CI](docs/decisions/D-22-verification-split-between-agents-the-maintainer-and-ci.md) | 2026-12-05 |  |
+| D-22 | [Verification split between agents, the maintainer and CI](docs/decisions/D-22-verification-split-between-agents-the-maintainer-and-ci.md) | 2026-12-05 | D-37 |
 | D-23 | [Local verification and mutation runner](docs/decisions/D-23-local-verification-and-mutation-runner.md) | 2026-12-06 | D-29 |
 | D-24 | [Native custom event naming](docs/decisions/D-24-native-custom-event-naming.md) | 2026-12-06 |  |
 | D-25 | [Native staging build in the packed tarball](docs/decisions/D-25-native-staging-build-in-the-packed-tarball.md) | 2026-12-06 |  |
@@ -54,3 +54,4 @@ D-01 to D-10 decide the native migration planned in
 | D-34 | [Popup tier at 4.5 KB, and Toolbar is a composite controller](docs/decisions/D-34-popup-tier-at-4-5-kb-and-toolbar-composite.md) | 2026-12-13 | D-36 |
 | D-35 | [Stylesheet budget at 6.5 KB](docs/decisions/D-35-stylesheet-budget-at-6-5-kb.md) | 2026-12-14 |  |
 | D-36 | [Combined ceiling at 20 KB](docs/decisions/D-36-combined-ceiling-at-20-kb.md) | 2026-12-17 |  |
+| D-37 | [Required checks on main, and the scoped admin bypass](docs/decisions/D-37-required-checks-on-main-and-the-scoped-admin-bypass.md) | 2026-12-18 |  |
