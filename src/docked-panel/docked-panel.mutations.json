@@ -4,7 +4,8 @@
     "right": { "runner": "story-native", "file": "src/docked-panel/DockedPanel.stories.ts", "name": "Right" },
     "close": { "runner": "story-native", "file": "src/docked-panel/DockedPanel.stories.ts", "name": "Closes With Button And Escape" },
     "escape": { "runner": "story-native", "file": "src/docked-panel/DockedPanel.stories.ts", "name": "Escape Requests Close" },
-    "escape-popup": { "runner": "story-native", "file": "src/docked-panel/DockedPanel.stories.ts", "name": "Escape In Popup Closes Popup Only" }
+    "escape-popup": { "runner": "story-native", "file": "src/docked-panel/DockedPanel.stories.ts", "name": "Escape In Popup Closes Popup Only" },
+    "reduced-motion": { "runner": "node", "file": "src/docked-panel/docked-panel.test.mjs", "name": "^sides: reduced motion" }
   },
   "mutations": [
     {
@@ -72,20 +73,12 @@
       "test": "right"
     },
     {
-      "id": "reduced-motion-off-left",
+      "id": "reduced-motion-off",
       "criterion": "sides",
       "file": "src/docked-panel/docked-panel.css",
       "find": "@media (prefers-reduced-motion: reduce) {\n  .ui-docked-panel[data-side] {\n    animation: none;\n  }\n}\n\n",
       "replace": "",
-      "test": "left"
-    },
-    {
-      "id": "reduced-motion-off-right",
-      "criterion": "sides",
-      "file": "src/docked-panel/docked-panel.css",
-      "find": "@media (prefers-reduced-motion: reduce) {\n  .ui-docked-panel[data-side] {\n    animation: none;\n  }\n}\n\n",
-      "replace": "",
-      "test": "right"
+      "test": "reduced-motion"
     },
     {
       "id": "close-ghost-color",

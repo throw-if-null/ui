@@ -62,18 +62,6 @@ async function clickSheetAt(sheet: HTMLElement, clientX: number, clientY: number
   await userEvent.pointer({ keys: '[MouseLeft]', target: sheet, coords: { clientX, clientY } })
 }
 
-// The reduced-motion emulation of the sides criterion: vitest does not type the provider's CDP
-// session, so the story types the one method it needs. The stories run in Chromium (vitest.config),
-// where the emulated media of the page reaches its frames.
-const emulatedMedia = async () => {
-  const { cdp } = await import('vitest/browser')
-  return cdp() as unknown as {
-    send(method: 'Emulation.setEmulatedMedia', params?: {
-      features?: Array<{ name: string, value: string }>
-    }): Promise<unknown>
-  }
-}
-
 // The duration of the slide-in, read off a probe so that the assertion survives a theme that
 // changes --ui-duration: the transition uses calc(2 * var(--ui-duration)).
 const twoDurations = () => {
@@ -119,20 +107,6 @@ export const OpenRight: Story = {
       await expect(style.transitionProperty.split(', ')[0]).toBe('translate')
       await expect(style.transitionDuration.split(', ')[0]).toBe(twoDurations())
     })
-
-    await step('sheet-sides: reduced motion turns the slide-in off, and without it back on', async () => {
-      const session = await emulatedMedia()
-      await session.send('Emulation.setEmulatedMedia', {
-        features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
-      })
-      try {
-        await expect(getComputedStyle(sheet).transitionDuration).toBe('0s')
-      } finally {
-        await session.send('Emulation.setEmulatedMedia', {})
-      }
-      const style = getComputedStyle(sheet)
-      await expect(style.transitionDuration.split(', ')[0]).toBe(twoDurations())
-    })
   },
 }
 
@@ -157,20 +131,6 @@ export const OpenLeft: Story = {
       // as a computed duration, so the assertion survives a theme that changes --ui-duration.
       const style = getComputedStyle(sheet)
       await expect(style.transitionProperty.split(', ')[0]).toBe('translate')
-      await expect(style.transitionDuration.split(', ')[0]).toBe(twoDurations())
-    })
-
-    await step('sheet-sides: reduced motion turns the slide-in off, and without it back on', async () => {
-      const session = await emulatedMedia()
-      await session.send('Emulation.setEmulatedMedia', {
-        features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
-      })
-      try {
-        await expect(getComputedStyle(sheet).transitionDuration).toBe('0s')
-      } finally {
-        await session.send('Emulation.setEmulatedMedia', {})
-      }
-      const style = getComputedStyle(sheet)
       await expect(style.transitionDuration.split(', ')[0]).toBe(twoDurations())
     })
   },

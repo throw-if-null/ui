@@ -1,6 +1,9 @@
-// Feature: the native DockedPanel close request. Boundary: the panel markup, dist/styles.css and
+// Feature: the native DockedPanel. Boundary: the panel markup, dist/styles.css and
 // createDockedPanel from dist/, loaded into a page of a real browser as a consumer loads
 // them, and driven with trusted keyboard input through Playwright. Run `npm run build` first.
+//
+// The stories' play functions also run in the deployed Storybook, which has no media emulation, so
+// the reduced-motion criterion of the slide-in is asserted here.
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
@@ -154,6 +157,17 @@ for (const engine of ENGINES) {
       await page.locator('#outside').focus()
       await page.keyboard.press('Escape')
       assert.equal((await closeRequests(page)).length, 0, 'a close request was emitted from outside the panel')
+      await page.context().close()
+    })
+
+    test('sides: reduced motion turns the slide-in off, and without it back on', async () => {
+      const page = await openPage(browser, panelMarkup())
+      const animationName = () => page.evaluate(() => getComputedStyle(document.querySelector('.ui-docked-panel')).animationName)
+
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      assert.equal(await animationName(), 'none')
+      await page.emulateMedia({ reducedMotion: null })
+      assert.equal(await animationName(), 'ui-docked-panel-in-left')
       await page.context().close()
     })
 
