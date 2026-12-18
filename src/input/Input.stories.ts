@@ -11,8 +11,8 @@ type Story = StoryObj
 export const WithLabel: Story = {
   render: () => `
     <div style="display: grid; gap: 8px; width: 280px">
-      <label class="ui-label" for="name">Name</label>
-      <input class="ui-input" id="name" placeholder="id_name">
+      <label class="y2-label" for="name">Name</label>
+      <input class="y2-input" id="name" placeholder="id_name">
     </div>`,
   play: async ({ canvas }) => {
     const input = canvas.getByLabelText('Name')
@@ -22,7 +22,7 @@ export const WithLabel: Story = {
 }
 
 export const Disabled: Story = {
-  render: () => '<input class="ui-input" aria-label="Name" disabled value="Item name" style="width: 280px">',
+  render: () => '<input class="y2-input" aria-label="Name" disabled value="Item name" style="width: 280px">',
   play: async ({ canvas }) => {
     const input = canvas.getByLabelText('Name')
     await expect(input).toBeDisabled()
@@ -42,16 +42,16 @@ const searchGlyph = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" 
 
 export const SearchWithIcon: Story = {
   render: () => `
-    <div class="ui-input-group" style="width: 280px">
-      <span class="ui-input-group-icon" aria-hidden="true">${searchGlyph}</span>
-      <input class="ui-input" aria-label="Search location" placeholder="Search...">
+    <div class="y2-input-group" style="width: 280px">
+      <span class="y2-input-group-icon" aria-hidden="true">${searchGlyph}</span>
+      <input class="y2-input" aria-label="Search location" placeholder="Search...">
     </div>`,
   play: async ({ canvas, step }) => {
     const input = canvas.getByRole('textbox', { name: 'Search location' })
-    const group = input.closest('.ui-input-group')!
+    const group = input.closest('.y2-input-group')!
 
     await step('group-icon-hidden: the icon is decorative and absent from the accessibility tree', async () => {
-      const icon = group.querySelector('.ui-input-group-icon')!
+      const icon = group.querySelector('.y2-input-group-icon')!
       await expect(group.querySelector('svg')).not.toBeNull()
       await expect(icon).toHaveAttribute('aria-hidden', 'true')
       await expect(canvas.queryByRole('img')).toBeNull()

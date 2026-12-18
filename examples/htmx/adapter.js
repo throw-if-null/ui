@@ -4,7 +4,7 @@
 // htmx:beforeCleanupElement, which htmx triggers on every element it removes. It installs no
 // MutationObserver and no page-wide handler of its own. This file is consumer-owned example code,
 // not library API (docs/framework-independent-migration.md section 5.4).
-import { createDialog, createToggle, UiError } from './index.js'
+import { createDialog, createToggle, YesteryearError } from './index.js'
 
 const controllers = [
   { kind: 'toggle', selector: 'button[aria-pressed]', create: element => createToggle(element) },
@@ -22,7 +22,7 @@ function enhance(root) {
         handles.set(element, { kind: controller.kind, handle: controller.create(element) })
         log.enhanced.push({ kind: controller.kind, id: element.id, element })
       } catch (error) {
-        if (!(error instanceof UiError)) throw error
+        if (!(error instanceof YesteryearError)) throw error
         log.errors.push({ category: error.category, code: error.code, id: element.id })
       }
     }

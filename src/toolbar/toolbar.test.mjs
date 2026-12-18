@@ -32,20 +32,20 @@ const PENCIL = `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="
 
 const mapTools = (orientation = 'horizontal') => `
   <div style="padding: 32px">
-    <div role="toolbar" class="ui-chrome ui-toolbar" aria-label="Map tools" aria-orientation="${orientation}" id="toolbar">
-      <button type="button" class="ui-button ui-toggle" data-variant="ghost" data-size="icon" aria-label="Place pin" aria-pressed="false" aria-describedby="place-pin-tip">${PIN}</button>
-      <button type="button" class="ui-button ui-toggle" data-variant="ghost" data-size="icon" aria-label="Draw area" aria-pressed="false" aria-describedby="draw-area-tip">${PENCIL}</button>
+    <div role="toolbar" class="y2-chrome y2-toolbar" aria-label="Map tools" aria-orientation="${orientation}" id="toolbar">
+      <button type="button" class="y2-button y2-toggle" data-y2-variant="ghost" data-y2-size="icon" aria-label="Place pin" aria-pressed="false" aria-describedby="place-pin-tip">${PIN}</button>
+      <button type="button" class="y2-button y2-toggle" data-y2-variant="ghost" data-y2-size="icon" aria-label="Draw area" aria-pressed="false" aria-describedby="draw-area-tip">${PENCIL}</button>
     </div>
   </div>
-  <div id="place-pin-tip" popover="manual" class="ui-tooltip" role="tooltip">Place pin (P)</div>
-  <div id="draw-area-tip" popover="manual" class="ui-tooltip" role="tooltip">Draw area (D)</div>`
+  <div id="place-pin-tip" popover="manual" class="y2-tooltip" role="tooltip">Place pin (P)</div>
+  <div id="draw-area-tip" popover="manual" class="y2-tooltip" role="tooltip">Draw area (D)</div>`
 
 const zoomTools = `
   <div style="padding: 32px">
-    <div role="toolbar" class="ui-chrome ui-toolbar" aria-label="Zoom" aria-orientation="horizontal" id="toolbar">
-      <button type="button" class="ui-button" data-variant="ghost" data-size="sm">Zoom in</button>
-      <button type="button" class="ui-button" data-variant="ghost" data-size="sm" aria-disabled="true">Zoom out</button>
-      <button type="button" class="ui-button" data-variant="ghost" data-size="sm">Reset</button>
+    <div role="toolbar" class="y2-chrome y2-toolbar" aria-label="Zoom" aria-orientation="horizontal" id="toolbar">
+      <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="sm">Zoom in</button>
+      <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="sm" aria-disabled="true">Zoom out</button>
+      <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="sm">Reset</button>
     </div>
     <output id="zoom-count">0</output>
   </div>
@@ -58,11 +58,11 @@ const zoomTools = `
 // A native disabled item at both ends of the roving order, between enabled items.
 const nativeDisabledTools = `
   <div style="padding: 32px">
-    <div role="toolbar" class="ui-chrome ui-toolbar" aria-label="Edit" aria-orientation="horizontal" id="toolbar">
-      <button type="button" class="ui-button" data-variant="ghost" data-size="sm" id="paste" disabled>Paste</button>
-      <button type="button" class="ui-button" data-variant="ghost" data-size="sm" id="cut">Cut</button>
-      <button type="button" class="ui-button" data-variant="ghost" data-size="sm" id="clear">Clear</button>
-      <button type="button" class="ui-button" data-variant="ghost" data-size="sm" id="copy" disabled>Copy</button>
+    <div role="toolbar" class="y2-chrome y2-toolbar" aria-label="Edit" aria-orientation="horizontal" id="toolbar">
+      <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="sm" id="paste" disabled>Paste</button>
+      <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="sm" id="cut">Cut</button>
+      <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="sm" id="clear">Clear</button>
+      <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="sm" id="copy" disabled>Copy</button>
     </div>
     <output id="edit-count">0</output>
   </div>
@@ -77,11 +77,11 @@ const nativeDisabledTools = `
 // between enabled items, and a counter on every item's click.
 const mixedDisabledTools = `
   <div style="padding: 32px">
-    <div role="toolbar" class="ui-chrome ui-toolbar" aria-label="Format" aria-orientation="horizontal" id="toolbar">
-      <button type="button" class="ui-button" data-variant="ghost" data-size="sm" id="bold" aria-disabled="true">Bold</button>
-      <button type="button" class="ui-button" data-variant="ghost" data-size="sm" id="italic">Italic</button>
-      <button type="button" class="ui-button" data-variant="ghost" data-size="sm" id="underline" disabled>Underline</button>
-      <button type="button" class="ui-button" data-variant="ghost" data-size="sm" id="mono">Mono</button>
+    <div role="toolbar" class="y2-chrome y2-toolbar" aria-label="Format" aria-orientation="horizontal" id="toolbar">
+      <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="sm" id="bold" aria-disabled="true">Bold</button>
+      <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="sm" id="italic">Italic</button>
+      <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="sm" id="underline" disabled>Underline</button>
+      <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="sm" id="mono">Mono</button>
     </div>
     <output id="format-count">0</output>
   </div>
@@ -96,9 +96,9 @@ const brokenTools = `
   <div id="not-a-toolbar">no role</div>
   <div role="toolbar" id="empty-toolbar" aria-label="Empty"></div>
   <button id="not-toolbar" type="button">x</button>
-  <div role="toolbar" class="ui-chrome ui-toolbar" aria-label="Map tools" aria-orientation="horizontal" id="toolbar">
-    <button type="button" class="ui-button" aria-label="Place pin">Place pin</button>
-    <button type="button" class="ui-button" aria-label="Draw area">Draw area</button>
+  <div role="toolbar" class="y2-chrome y2-toolbar" aria-label="Map tools" aria-orientation="horizontal" id="toolbar">
+    <button type="button" class="y2-button" aria-label="Place pin">Place pin</button>
+    <button type="button" class="y2-button" aria-label="Draw area">Draw area</button>
   </div>`
 
 const pageHtml = body => `<!doctype html>
@@ -129,7 +129,7 @@ async function enhanceMap(page) {
   await page.evaluate(async () => {
     const native = await import('/index.js')
     window.handles = window.handles || {}
-    for (const button of document.querySelectorAll('#toolbar button.ui-toggle')) native.createToggle(button)
+    for (const button of document.querySelectorAll('#toolbar button.y2-toggle')) native.createToggle(button)
     const group = native.createTooltipGroup({ delay: 0 })
     for (const button of document.querySelectorAll('#toolbar button[aria-describedby]')) native.createTooltip(button, { group })
     window.handles.toolbar = native.createToolbar(document.getElementById('toolbar'))
@@ -156,7 +156,7 @@ function create(page, selector, options) {
       if (selector !== null) window.handles[selector] = handle
       return null
     } catch (error) {
-      return { isUiError: error instanceof native.UiError, name: error.name, category: error.category, code: error.code, message: error.message }
+      return { isYesteryearError: error instanceof native.YesteryearError, name: error.name, category: error.category, code: error.code, message: error.message }
     }
   }, [selector, options])
 }
@@ -384,7 +384,7 @@ for (const engine of ENGINES) {
       const error = await create(page, '#toolbar', {})
       assert.deepEqual(
         { ...error, message: undefined },
-        { isUiError: true, name: 'UiError', category: 'invalid-state', code: 'toolbar/already-enhanced', message: undefined },
+        { isYesteryearError: true, name: 'YesteryearError', category: 'invalid-state', code: 'toolbar/already-enhanced', message: undefined },
       )
       assert.ok(error.message.length > 0)
       assert.deepEqual(await listeners(page, engine, listenerTargets()), once)
@@ -410,7 +410,7 @@ for (const engine of ENGINES) {
         const error = await create(page, selector, options)
         assert.deepEqual(
           { ...error, message: undefined },
-          { isUiError: true, name: 'UiError', category: code === 'toolbar/invalid-option' ? 'invalid-argument' : 'invalid-markup', code, message: undefined },
+          { isYesteryearError: true, name: 'YesteryearError', category: code === 'toolbar/invalid-option' ? 'invalid-argument' : 'invalid-markup', code, message: undefined },
           `createToolbar(${JSON.stringify(selector)}, ${JSON.stringify(options)})`,
         )
         assert.ok(error.message.length > 0)
@@ -459,13 +459,13 @@ for (const engine of ENGINES) {
     test('controller: two toolbars with different configuration keep their own roving focus [LIB-13]', async () => {
       const page = await openPage(browser, `
         <div style="padding: 32px; display: grid; gap: 16px">
-          <div role="toolbar" class="ui-chrome ui-toolbar" aria-label="Map tools" aria-orientation="horizontal" id="toolbar-a">
-            <button type="button" class="ui-button" aria-label="Place pin">Place pin</button>
-            <button type="button" class="ui-button" aria-label="Draw area">Draw area</button>
+          <div role="toolbar" class="y2-chrome y2-toolbar" aria-label="Map tools" aria-orientation="horizontal" id="toolbar-a">
+            <button type="button" class="y2-button" aria-label="Place pin">Place pin</button>
+            <button type="button" class="y2-button" aria-label="Draw area">Draw area</button>
           </div>
-          <div role="toolbar" class="ui-chrome ui-toolbar" aria-label="Zoom" aria-orientation="vertical" id="toolbar-b">
-            <button type="button" class="ui-button">Zoom in</button>
-            <button type="button" class="ui-button">Zoom out</button>
+          <div role="toolbar" class="y2-chrome y2-toolbar" aria-label="Zoom" aria-orientation="vertical" id="toolbar-b">
+            <button type="button" class="y2-button">Zoom in</button>
+            <button type="button" class="y2-button">Zoom out</button>
           </div>
         </div>`)
       await page.evaluate(async () => {

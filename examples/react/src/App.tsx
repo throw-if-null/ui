@@ -13,10 +13,10 @@ export function App() {
     <main>
       <section>
         <UiToggle key={session} label="Favorites only" pressed={pressed} onChange={setPressed} />
-        <button type="button" className="ui-button" onClick={() => setSession(current => current + 1)}>
+        <button type="button" className="y2-button" onClick={() => setSession(current => current + 1)}>
           Remount
         </button>
-        <button type="button" className="ui-button" onClick={() => setPressed(false)}>
+        <button type="button" className="y2-button" onClick={() => setPressed(false)}>
           Reset
         </button>
         <p>{pressed ? 'Pressed' : 'Not pressed'}</p>

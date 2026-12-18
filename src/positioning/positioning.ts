@@ -3,7 +3,7 @@
  * [DECISIONS.md](../../docs/decisions/D-28-popup-positioning-local-module.md) D-28. It implements
  * the plan's section 4.3 minimum: flip, shift, available-height clamping, and the
  * `--available-height`, `--anchor-width` and `--transform-origin` custom properties and the
- * `data-side`/`data-align` attributes the component CSS reads.
+ * `data-y2-side`/`data-align` attributes the component CSS reads.
  *
  * The contract the three popup controllers share, and must not diverge from ([XCUT-1]):
  *
@@ -11,7 +11,7 @@
  *   when the popup closes or the controller is destroyed. `positionPopup` then holds two listeners
  *   — `scroll` on `document` (capture, passive) and `resize` on `window` — the open-popup listeners
  *   of [controller-lifecycle.md](../../docs/controller-lifecycle.md), and nothing else on the page.
- * - It writes only the popup's inline `left`/`top`, the three custom properties, `data-side` and
+ * - It writes only the popup's inline `left`/`top`, the three custom properties, `data-y2-side` and
  *   `data-align`. Every write goes through the CSSOM, which a strict CSP allows. The coordinates
  *   are viewport coordinates, so the popup must be a popover or otherwise `position: fixed`.
  * - The custom-property and attribute names above are what the component CSS of all three widgets
@@ -95,7 +95,7 @@ export function positionPopup(anchor: Element, popup: HTMLElement, options: Posi
       '--transform-origin',
       `${placed === 'bottom' ? 'top' : 'bottom'} ${align === 'start' ? 'left' : align === 'end' ? 'right' : 'center'}`,
     )
-    popup.dataset.side = placed
+    popup.dataset.y2Side = placed
     popup.dataset.align = align
   }
 

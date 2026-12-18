@@ -2,19 +2,19 @@
 // built by Vite from this folder in development mode (Strict Mode double-invokes effects only
 // there) and served from a real HTTP server beside the build output in dist/, in Playwright's
 // browsers. Contract: the state React renders (the classes and the remount button), the state the
-// native controllers own (`aria-pressed`, the dialog's `open`), the `ui:toggle-change` events a
+// native controllers own (`aria-pressed`, the dialog's `open`), the `y2:toggle-change` events a
 // document listener receives, and the page's uncaught errors. Run `npm run build` first.
 //
 // Criteria (docs/framework-independent-migration.md 5.4, SPA; D-03, D-08, D-24):
 // - strict-mode-toggle-one-event-per-click: Given the app mounted under Strict Mode; When one
-//   click; Then one `ui:toggle-change`, `aria-pressed` follows, and no error was raised.
+//   click; Then one `y2:toggle-change`, `aria-pressed` follows, and no error was raised.
 // - strict-mode-dialog-open-and-close: Given the app mounted under Strict Mode; When the trigger
 //   is clicked and the footer button clicked; Then the dialog opens as a modal and closes.
 // - remount-fresh-controller-one-event: Given a pressed toggle was remounted; When the app's data
 //   is re-applied and one click follows; Then the state follows the app's data and exactly one
 //   event per click.
 // - props-update-syncs-without-event: Given the app changes its data without a click; Then
-//   `aria-pressed` follows through `setPressed` and no `ui:toggle-change` is dispatched.
+//   `aria-pressed` follows through `setPressed` and no `y2:toggle-change` is dispatched.
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
@@ -33,7 +33,7 @@ assert.ok(existsSync(join(DIST, 'index.js')), 'dist/index.js is missing: run `np
 const ENGINES = (process.env.UI_ENGINES ?? 'chromium').split(',').map(name => name.trim())
 
 // The fixture's build output is not committed; each run builds it beside the repo and removes it.
-const OUT = mkdtempSync(join(tmpdir(), 'ui-react-fixture-'))
+const OUT = mkdtempSync(join(tmpdir(), 'y2-react-fixture-'))
 await build({
   root: HERE,
   configFile: join(HERE, 'vite.config.ts'),
@@ -102,7 +102,7 @@ async function openFixture(context, harness) {
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
   await page.goto(`${harness.origin}/`)
-  await page.waitForFunction(() => document.querySelector('.ui-toggle') !== null, null, { timeout: 5000 })
+  await page.waitForFunction(() => document.querySelector('.y2-toggle') !== null, null, { timeout: 5000 })
   return { page, errors }
 }
 
@@ -111,7 +111,7 @@ async function openFixture(context, harness) {
 function recordChanges(page) {
   return page.evaluate(() => {
     window.changes = []
-    document.addEventListener('ui:toggle-change', event => window.changes.push(event.detail.pressed))
+    document.addEventListener('y2:toggle-change', event => window.changes.push(event.detail.pressed))
   })
 }
 
@@ -132,8 +132,8 @@ for (const engine of ENGINES) {
         const { page, errors } = await openFixture(context, harness)
         await recordChanges(page)
 
-        await page.click('.ui-toggle')
-        assert.equal(await page.getAttribute('.ui-toggle', 'aria-pressed'), 'true')
+        await page.click('.y2-toggle')
+        assert.equal(await page.getAttribute('.y2-toggle', 'aria-pressed'), 'true')
         assert.deepEqual(await page.evaluate(() => window.changes), [true])
         assert.deepEqual(errors, [], 'the page raised an error (a second create* rejected the replay?)')
         await context.close()
@@ -149,10 +149,10 @@ for (const engine of ENGINES) {
         const { page, errors } = await openFixture(context, harness)
 
         await page.click('button[commandfor="confirm"]')
-        await page.waitForFunction(() => document.querySelector('dialog.ui-dialog')?.open === true, null, { timeout: 5000 })
-        assert.equal(await page.evaluate(() => document.querySelector('dialog.ui-dialog').matches(':modal')), true)
+        await page.waitForFunction(() => document.querySelector('dialog.y2-dialog')?.open === true, null, { timeout: 5000 })
+        assert.equal(await page.evaluate(() => document.querySelector('dialog.y2-dialog').matches(':modal')), true)
         await page.getByRole('button', { name: 'Cancel' }).click()
-        await page.waitForFunction(() => document.querySelector('dialog.ui-dialog')?.open === false, null, { timeout: 5000 })
+        await page.waitForFunction(() => document.querySelector('dialog.y2-dialog')?.open === false, null, { timeout: 5000 })
         assert.deepEqual(errors, [], 'the page raised an error (a second create* rejected the replay?)')
         await context.close()
       } finally {
@@ -167,17 +167,17 @@ for (const engine of ENGINES) {
         const { page, errors } = await openFixture(context, harness)
         await recordChanges(page)
 
-        await page.click('.ui-toggle')
+        await page.click('.y2-toggle')
         assert.deepEqual(await page.evaluate(() => window.changes), [true])
 
         await page.getByRole('button', { name: 'Remount' }).click()
         // The fresh element renders `aria-pressed="false"` and the app re-applies its data
         // through the fresh handle, with no event.
-        await page.waitForFunction(() => document.querySelector('.ui-toggle')?.getAttribute('aria-pressed') === 'true', null, { timeout: 5000 })
+        await page.waitForFunction(() => document.querySelector('.y2-toggle')?.getAttribute('aria-pressed') === 'true', null, { timeout: 5000 })
         assert.deepEqual(await page.evaluate(() => window.changes), [true])
 
-        await page.click('.ui-toggle')
-        assert.equal(await page.getAttribute('.ui-toggle', 'aria-pressed'), 'false')
+        await page.click('.y2-toggle')
+        assert.equal(await page.getAttribute('.y2-toggle', 'aria-pressed'), 'false')
         assert.deepEqual(await page.evaluate(() => window.changes), [true, false])
         assert.deepEqual(errors, [])
         await context.close()
@@ -193,16 +193,16 @@ for (const engine of ENGINES) {
         const { page, errors } = await openFixture(context, harness)
         await recordChanges(page)
 
-        await page.click('.ui-toggle')
+        await page.click('.y2-toggle')
         // The app changes its data; the controller follows through `setPressed`, which writes
         // `aria-pressed` and dispatches no event.
         await page.getByRole('button', { name: 'Reset' }).click()
-        assert.equal(await page.getAttribute('.ui-toggle', 'aria-pressed'), 'false')
+        assert.equal(await page.getAttribute('.y2-toggle', 'aria-pressed'), 'false')
         assert.deepEqual(await page.evaluate(() => window.changes), [true])
 
         // The next click is still one event: the sync added no listener.
-        await page.click('.ui-toggle')
-        assert.equal(await page.getAttribute('.ui-toggle', 'aria-pressed'), 'true')
+        await page.click('.y2-toggle')
+        assert.equal(await page.getAttribute('.y2-toggle', 'aria-pressed'), 'true')
         assert.deepEqual(await page.evaluate(() => window.changes), [true, true])
         assert.deepEqual(errors, [])
         await context.close()

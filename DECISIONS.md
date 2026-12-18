@@ -20,7 +20,7 @@ D-01 to D-10 decide the native migration planned in
 |---|---|---|---|
 | D-01 | [Public markup, state and event contract](docs/decisions/D-01-public-markup-state-and-event-contract.md) | 2026-11-29 | D-13, D-38, D-39 |
 | D-02 | [Browser and accessibility support](docs/decisions/D-02-browser-and-accessibility-support.md) | 2026-11-29 |  |
-| D-03 | [Packaging, release boundary and legacy line](docs/decisions/D-03-packaging-release-boundary-and-legacy-line.md) | 2026-11-29 |  |
+| D-03 | [Packaging, release boundary and legacy line](docs/decisions/D-03-packaging-release-boundary-and-legacy-line.md) | 2026-11-29 | D-40 |
 | D-04 | [Runtime dependency policy](docs/decisions/D-04-runtime-dependency-policy.md) | 2026-11-29 |  |
 | D-05 | [Feature parity boundaries](docs/decisions/D-05-feature-parity-boundaries.md) | 2026-11-29 | D-13, D-21 |
 | D-06 | [Planning artifacts](docs/decisions/D-06-planning-artifacts.md) | 2026-11-29 |  |
@@ -57,3 +57,4 @@ D-01 to D-10 decide the native migration planned in
 | D-37 | [Required checks on main, and the scoped admin bypass](docs/decisions/D-37-required-checks-on-main-and-the-scoped-admin-bypass.md) | 2026-12-18 |  |
 | D-38 | [Public classes and the `<prefix>__` private marker](docs/decisions/D-38-public-classes-and-the-private-marker.md) | 2026-12-18 |  |
 | D-39 | [Retro is the only theme](docs/decisions/D-39-retro-is-the-only-theme.md) | 2026-12-17 |  |
+| D-40 | [The package is yesteryear, with the y2- namespace](docs/decisions/D-40-the-package-is-yesteryear-with-the-y2-namespace.md) | 2026-12-18 |  |

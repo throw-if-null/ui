@@ -1,31 +1,31 @@
-.ui-textarea {
+.y2-textarea {
   box-sizing: border-box;
   display: block;
   width: 100%;
   min-height: 4rem;
-  padding: var(--ui-space-2) var(--ui-space-3);
-  border: var(--ui-border-width) solid var(--ui-color-border);
-  border-radius: var(--ui-radius-sm);
-  background-color: var(--ui-color-surface-sunken);
-  color: var(--ui-color-text);
-  font-family: var(--ui-font-body);
-  font-size: var(--ui-font-size-sm);
-  line-height: var(--ui-line-height);
+  padding: var(--y2-space-2) var(--y2-space-3);
+  border: var(--y2-border-width) solid var(--y2-color-border);
+  border-radius: var(--y2-radius-sm);
+  background-color: var(--y2-color-surface-sunken);
+  color: var(--y2-color-text);
+  font-family: var(--y2-font-body);
+  font-size: var(--y2-font-size-sm);
+  line-height: var(--y2-line-height);
   resize: vertical;
   field-sizing: content;
 }
 
-.ui-textarea::placeholder {
-  color: var(--ui-color-text-muted);
+.y2-textarea::placeholder {
+  color: var(--y2-color-text-muted);
   opacity: 1;
 }
 
-.ui-textarea:focus-visible {
-  outline: 2px solid var(--ui-color-focus);
+.y2-textarea:focus-visible {
+  outline: 2px solid var(--y2-color-focus);
   outline-offset: 1px;
 }
 
-.ui-textarea:disabled {
+.y2-textarea:disabled {
   cursor: not-allowed;
   opacity: 0.5;
 }

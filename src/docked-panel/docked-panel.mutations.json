@@ -21,8 +21,8 @@
       "id": "panel-height-zero",
       "criterion": "fills-parent",
       "file": "src/docked-panel/docked-panel.css",
-      "find": ".ui-docked-panel {\n  display: flex;\n  flex-direction: column;\n  height: 100%;",
-      "replace": ".ui-docked-panel {\n  display: flex;\n  flex-direction: column;\n  height: 0;",
+      "find": ".y2-docked-panel {\n  display: flex;\n  flex-direction: column;\n  height: 100%;",
+      "replace": ".y2-docked-panel {\n  display: flex;\n  flex-direction: column;\n  height: 0;",
       "test": "left"
     },
     {
@@ -37,31 +37,31 @@
       "id": "body-not-flexible",
       "criterion": "fills-parent",
       "file": "src/docked-panel/docked-panel.css",
-      "find": ".ui-docked-panel-body {\n  flex: 1;\n}",
-      "replace": ".ui-docked-panel-body {\n  flex: 0 0 auto;\n}",
+      "find": ".y2-docked-panel-body {\n  flex: 1;\n}",
+      "replace": ".y2-docked-panel-body {\n  flex: 0 0 auto;\n}",
       "test": "left"
     },
     {
       "id": "inner-edge-left-flipped",
       "criterion": "sides",
       "file": "src/docked-panel/docked-panel.css",
-      "find": "border-width: 0 var(--ui-border-width) 0 0;",
-      "replace": "border-width: 0 0 0 var(--ui-border-width);",
+      "find": "border-width: 0 var(--y2-border-width) 0 0;",
+      "replace": "border-width: 0 0 0 var(--y2-border-width);",
       "test": "left"
     },
     {
       "id": "inner-edge-right-flipped",
       "criterion": "sides",
       "file": "src/docked-panel/docked-panel.css",
-      "find": "border-width: 0 0 0 var(--ui-border-width);",
-      "replace": "border-width: 0 var(--ui-border-width) 0 0;",
+      "find": "border-width: 0 0 0 var(--y2-border-width);",
+      "replace": "border-width: 0 var(--y2-border-width) 0 0;",
       "test": "right"
     },
     {
       "id": "slide-in-left-off",
       "criterion": "sides",
       "file": "src/docked-panel/docked-panel.css",
-      "find": "animation: ui-__docked-panel-in-left calc(2 * var(--ui-duration)) ease-out;",
+      "find": "animation: y2-__docked-panel-in-left calc(2 * var(--y2-duration)) ease-out;",
       "replace": "animation: none;",
       "test": "left"
     },
@@ -69,7 +69,7 @@
       "id": "slide-in-right-off",
       "criterion": "sides",
       "file": "src/docked-panel/docked-panel.css",
-      "find": "animation: ui-__docked-panel-in-right calc(2 * var(--ui-duration)) ease-out;",
+      "find": "animation: y2-__docked-panel-in-right calc(2 * var(--y2-duration)) ease-out;",
       "replace": "animation: none;",
       "test": "right"
     },
@@ -77,7 +77,7 @@
       "id": "reduced-motion-off",
       "criterion": "sides",
       "file": "src/docked-panel/docked-panel.css",
-      "find": "@media (prefers-reduced-motion: reduce) {\n  .ui-docked-panel[data-side] {\n    animation: none;\n  }\n}\n\n",
+      "find": "@media (prefers-reduced-motion: reduce) {\n  .y2-docked-panel[data-y2-side] {\n    animation: none;\n  }\n}\n\n",
       "replace": "",
       "test": "reduced-motion"
     },
@@ -85,24 +85,24 @@
       "id": "docked-panel-class-internalized",
       "criterion": "class-contract: every documented class is styled",
       "file": "src/docked-panel/docked-panel.css",
-      "find": ".ui-docked-panel-body {",
-      "replace": ".ui-__docked-panel-body {",
+      "find": ".y2-docked-panel-body {",
+      "replace": ".y2-__docked-panel-body {",
       "test": "class-contract"
     },
     {
       "id": "close-ghost-color",
       "criterion": "header-colors",
       "file": "src/button/button.css",
-      "find": ".ui-button:where([data-variant=\"ghost\"]) {\n  color: inherit;\n}",
-      "replace": ".ui-button:where([data-variant=\"ghost\"]) {\n  color: var(--ui-color-text-muted);\n}",
+      "find": ".y2-button:where([data-y2-variant=\"ghost\"]) {\n  color: inherit;\n}",
+      "replace": ".y2-button:where([data-y2-variant=\"ghost\"]) {\n  color: var(--y2-color-text-muted);\n}",
       "test": "close"
     },
     {
       "id": "close-disabled",
       "criterion": "close-click-once",
       "file": "src/docked-panel/DockedPanel.stories.ts",
-      "find": "<button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"icon-sm\" aria-label=\"Close\">",
-      "replace": "<button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"icon-sm\" aria-label=\"Close\" disabled>",
+      "find": "<button type=\"button\" class=\"y2-button\" data-y2-variant=\"ghost\" data-y2-size=\"icon-sm\" aria-label=\"Close\">",
+      "replace": "<button type=\"button\" class=\"y2-button\" data-y2-variant=\"ghost\" data-y2-size=\"icon-sm\" aria-label=\"Close\" disabled>",
       "test": "close"
     },
     {

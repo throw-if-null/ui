@@ -1,5 +1,5 @@
 import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'
-import { UiError } from '../ui-error/ui-error.js'
+import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'
 
 export interface SheetOptions {
   /** Default `true`. A click on the backdrop closes the sheet. */
@@ -16,7 +16,7 @@ export interface SheetHandle {
 
 /**
  * Adds to a `<dialog>` what the browsers at the support floor do not do natively, as `createDialog`
- * does for `ui-dialog` (D-21); the mark and the error codes are the sheet's own:
+ * does for `y2-dialog` (D-21); the mark and the error codes are the sheet's own:
  *
  * - A click on a `<button commandfor="<sheet id>" command="show-modal">`, the command in any
  *   letter case, opens the sheet with `showModal()`. The buttons are found in the sheet's
@@ -28,7 +28,7 @@ export interface SheetHandle {
  * `<form method="dialog">`. The controller adds no attribute, dispatches no event and adds no
  * listener outside the sheet and its trigger buttons.
  *
- * Raises a `UiError`, before it changes anything:
+ * Raises a `YesteryearError`, before it changes anything:
  * - `invalid-markup`, `sheet/not-a-dialog`: `sheet` is not a `<dialog>` element.
  * - `invalid-argument`, `sheet/invalid-option`: `options` is not an object, or
  *   `closeOnBackdropClick` is not a boolean.
@@ -37,14 +37,14 @@ export interface SheetHandle {
 export function createSheet(sheet: HTMLDialogElement, options: SheetOptions = {}): SheetHandle {
   // The type tag rather than instanceof, so that a sheet from another window passes too.
   if (Object.prototype.toString.call(sheet) !== '[object HTMLDialogElement]') {
-    throw new UiError('invalid-markup', 'sheet/not-a-dialog', 'createSheet needs a <dialog> element.')
+    throw new YesteryearError('invalid-markup', 'sheet/not-a-dialog', 'createSheet needs a <dialog> element.')
   }
   if (typeof options !== 'object' || options === null) {
-    throw new UiError('invalid-argument', 'sheet/invalid-option', 'The options of createSheet must be an object.')
+    throw new YesteryearError('invalid-argument', 'sheet/invalid-option', 'The options of createSheet must be an object.')
   }
   const { closeOnBackdropClick = true } = options
   if (typeof closeOnBackdropClick !== 'boolean') {
-    throw new UiError('invalid-argument', 'sheet/invalid-option', 'closeOnBackdropClick must be a boolean.')
+    throw new YesteryearError('invalid-argument', 'sheet/invalid-option', 'closeOnBackdropClick must be a boolean.')
   }
   const lifecycle = createControllerLifecycle(sheet, 'sheet')
   const { signal } = lifecycle

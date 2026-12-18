@@ -19,13 +19,13 @@ holds no interactive content.
 ## Markup
 
 ```html
-<button type="button" class="ui-button" data-size="icon" aria-label="Place pin" aria-describedby="pin-tip">
+<button type="button" class="y2-button" data-y2-size="icon" aria-label="Place pin" aria-describedby="pin-tip">
   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
     <path d="M8 15s5-4.5 5-8.5a5 5 0 0 0-10 0C3 10.5 8 15 8 15z"></path>
   </svg>
 </button>
 
-<div id="pin-tip" popover="manual" class="ui-tooltip" role="tooltip">Place pin (P)</div>
+<div id="pin-tip" popover="manual" class="y2-tooltip" role="tooltip">Place pin (P)</div>
 ```
 
 ```js
@@ -48,13 +48,13 @@ createTooltip(document.getElementById('pin-trigger', ...)) // the trigger <butto
     <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
   </thead>
   <tbody>
-    <tr><td>`ui-button`, `data-size`</td><td>the trigger `<button>`</td><td>the Button values</td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-button`, `data-y2-size`</td><td>the trigger `<button>`</td><td>the Button values</td><td></td><td>consumer</td></tr>
     <tr><td>`aria-label` or content</td><td>the trigger `<button>`</td><td>the trigger's name</td><td></td><td>consumer; the trigger must be named without the tooltip</td></tr>
     <tr><td>`aria-describedby`</td><td>the trigger `<button>`</td><td>the `id` of the tooltip, alone or first among the ids</td><td></td><td>consumer; the controller refuses a trigger without it and never writes it (D-01)</td></tr>
     <tr><td>`popover`</td><td>the tooltip `<div>`</td><td>`manual`</td><td></td><td>consumer; the controller refuses a tooltip without a `popover` attribute</td></tr>
-    <tr><td>`ui-tooltip`</td><td>the tooltip `<div popover>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-tooltip`</td><td>the tooltip `<div popover>`</td><td></td><td></td><td>consumer</td></tr>
     <tr><td>`role`</td><td>the tooltip `<div popover>`</td><td>`tooltip`</td><td></td><td>consumer</td></tr>
-    <tr><td>`data-side`, `data-align`</td><td>the tooltip `<div popover>`</td><td>`bottom`/`top`, `start`/`center`/`end`</td><td>written by the positioning while the tooltip is open</td><td>controller</td></tr>
+    <tr><td>`data-y2-side`, `data-align`</td><td>the tooltip `<div popover>`</td><td>`bottom`/`top`, `start`/`center`/`end`</td><td>written by the positioning while the tooltip is open</td><td>controller</td></tr>
     <tr><td>`--available-height`, `--anchor-width`, `--transform-origin`</td><td>the tooltip `<div popover>`</td><td></td><td>written by the positioning while the tooltip is open</td><td>controller</td></tr>
   </tbody>
 </table>
@@ -130,13 +130,13 @@ the positioning are the controller's.
   - `handle.destroy()`: closes an open tooltip, removes the controller's listeners, its pending
     timers, the positioning's listeners and writes on the tooltip, and the mark. A second call does
     nothing, and the trigger can be enhanced again.
-- The controller dispatches no `ui:` event (D-24). The vocabulary has `change` for state the
+- The controller dispatches no `y2:` event (D-24). The vocabulary has `change` for state the
   controller owns and `close-request` for a close it does not perform, and a tooltip's show and
   hide are neither: the tooltip is a visual description whose state no caller reads back, and every
   close is the controller's own. The popover's native `toggle` event reports the state.
 - The controller adds nothing to the markup while the tooltip is closed, and while it is open adds,
   through the positioning crosscut, `left`, `top`, `--available-height`, `--anchor-width`,
-  `--transform-origin`, `data-side` and `data-align` on the tooltip.
+  `--transform-origin`, `data-y2-side` and `data-align` on the tooltip.
 - The controller installs no listener outside the trigger, the tooltip and the document's Escape
   listener that lives only while the tooltip is open, no global handler and no timer that outlives
   it, and nothing runs when the module is imported.

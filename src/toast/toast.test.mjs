@@ -1,4 +1,4 @@
-// Feature: the native Toast manager. Boundary: createToastManager and UiError from dist/,
+// Feature: the native Toast manager. Boundary: createToastManager and YesteryearError from dist/,
 // the toast markup they create and dist/styles.css, loaded into a page of a real browser as a
 // consumer loads them, and driven with trusted pointer and focus input through Playwright. Run
 // `npm run build` first; the browsers are Playwright's (`npx playwright install chromium`).
@@ -26,7 +26,7 @@ const ORIGIN = 'http://ui.test'
 const ENGINES = (process.env.UI_ENGINES ?? 'chromium').split(',').map(name => name.trim())
 
 const pageHtml = (body, { duration } = {}) => `<!doctype html>
-<html lang="en" data-palette="teal" data-mode="light"${duration ? ` style="--ui-duration: ${duration}"` : ''}>
+<html lang="en" data-palette="teal" data-mode="light"${duration ? ` style="--y2-duration: ${duration}"` : ''}>
 <head>
   <meta charset="utf-8">
   <title>Toast</title>
@@ -55,7 +55,7 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 // Creates a manager in the page under `name`. A `viewport` option is a selector of the caller's
 // element; without one the manager creates its viewport. Returns the raised error, as plain data.
 const createManager = (page, name, options = {}) => page.evaluate(async ([name, options]) => {
-  const { createToastManager, UiError } = await import('/index.js')
+  const { createToastManager, YesteryearError } = await import('/index.js')
   window.managers ??= {}
   const { viewport: viewportSelector, ...rest } = options
   const viewport = viewportSelector === undefined ? undefined : document.querySelector(viewportSelector)
@@ -63,20 +63,20 @@ const createManager = (page, name, options = {}) => page.evaluate(async ([name, 
     window.managers[name] = createToastManager({ ...rest, viewport })
     return null
   } catch (error) {
-    return { isUiError: error instanceof UiError, name: error.name, category: error.category, code: error.code, message: error.message }
+    return { isYesteryearError: error instanceof YesteryearError, name: error.name, category: error.category, code: error.code, message: error.message }
   }
 }, [name, options])
 
 // Shows a toast and keeps its handle as window.toastRefs[name/id]. Returns { id } or { error }.
 const add = (page, name, options) => page.evaluate(async ([name, options]) => {
-  const { UiError } = await import('/index.js')
+  const { YesteryearError } = await import('/index.js')
   try {
     const ref = window.managers[name].add(options)
     window.toastRefs ??= {}
     window.toastRefs[`${name}/${ref.id}`] = ref
     return { id: ref.id }
   } catch (error) {
-    return { error: { isUiError: error instanceof UiError, category: error.category, code: error.code, message: error.message } }
+    return { error: { isYesteryearError: error instanceof YesteryearError, category: error.category, code: error.code, message: error.message } }
   }
 }, [name, options])
 
@@ -99,7 +99,7 @@ const destroy = (page, name) => page.evaluate(name => {
 }, name)
 
 const count = (page, selector) => page.evaluate(selector => document.querySelectorAll(selector).length, selector)
-const toastCount = page => count(page, '.ui-toast')
+const toastCount = page => count(page, '.y2-toast')
 const html = page => page.evaluate(() => document.documentElement.outerHTML)
 
 // The computed value of `property` for `token`, read from a probe element in the page's theme.
@@ -157,13 +157,13 @@ for (const engine of ENGINES) {
       const page = await openPage(browser)
       assert.equal(await createManager(page, 'm', { timeout: 400 }), null)
       await add(page, 'm', { title: 'Item saved' })
-      const rect = await page.evaluate(() => document.querySelector('.ui-toast').getBoundingClientRect().toJSON())
+      const rect = await page.evaluate(() => document.querySelector('.y2-toast').getBoundingClientRect().toJSON())
       // Trusted pointer input: the pointer enters the toast, whose timer pauses.
       await page.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2)
       await sleep(600)
       assert.equal(await toastCount(page), 1, 'the toast closed while the pointer hovered it')
       await page.mouse.move(400, 300)
-      assert.equal(await eventually(page, () => document.querySelectorAll('.ui-toast').length === 0), true, 'the toast stayed after the pointer left')
+      assert.equal(await eventually(page, () => document.querySelectorAll('.y2-toast').length === 0), true, 'the toast stayed after the pointer left')
       await page.context().close()
     })
 
@@ -171,11 +171,11 @@ for (const engine of ENGINES) {
       const page = await openPage(browser)
       assert.equal(await createManager(page, 'm', { timeout: 400 }), null)
       await add(page, 'm', { title: 'Item saved' })
-      await page.evaluate(() => document.querySelector('.ui-toast button[aria-label="Close"]').focus())
+      await page.evaluate(() => document.querySelector('.y2-toast button[aria-label="Close"]').focus())
       await sleep(600)
       assert.equal(await toastCount(page), 1, 'the toast closed while it held focus')
-      await page.evaluate(() => document.querySelector('.ui-toast button[aria-label="Close"]').blur())
-      assert.equal(await eventually(page, () => document.querySelectorAll('.ui-toast').length === 0), true, 'the toast stayed after the focus left')
+      await page.evaluate(() => document.querySelector('.y2-toast button[aria-label="Close"]').blur())
+      assert.equal(await eventually(page, () => document.querySelectorAll('.y2-toast').length === 0), true, 'the toast stayed after the focus left')
       await page.context().close()
     })
 
@@ -185,19 +185,19 @@ for (const engine of ENGINES) {
       const { id } = await add(page, 'm', { title: 'Item saved', timeout: 0 })
 
       assert.equal(await closeRef(page, 'm', id), null)
-      assert.equal(await eventually(page, () => document.querySelectorAll('.ui-toast').length === 0), true, 'the toast stayed after its ref closed it')
+      assert.equal(await eventually(page, () => document.querySelectorAll('.y2-toast').length === 0), true, 'the toast stayed after its ref closed it')
       assert.equal(await closeRef(page, 'm', id), null, 'closing an already closed toast raised')
 
       const error = await page.evaluate(async id => {
-        const { UiError } = await import('/index.js')
+        const { YesteryearError } = await import('/index.js')
         try {
           window.managers.m.close(id)
           return null
         } catch (caught) {
-          return { isUiError: caught instanceof UiError, category: caught.category, code: caught.code, message: caught.message }
+          return { isYesteryearError: caught instanceof YesteryearError, category: caught.category, code: caught.code, message: caught.message }
         }
       }, id)
-      assert.deepEqual({ ...error, message: undefined }, { isUiError: true, category: 'invalid-argument', code: 'toast/unknown-id', message: undefined })
+      assert.deepEqual({ ...error, message: undefined }, { isYesteryearError: true, category: 'invalid-argument', code: 'toast/unknown-id', message: undefined })
       assert.ok(error.message.length > 0)
       await page.context().close()
     })
@@ -208,18 +208,18 @@ for (const engine of ENGINES) {
       for (const title of ['One', 'Two', 'Three', 'Four']) {
         await add(page, 'm', { title, timeout: 0 })
       }
-      assert.equal(await count(page, '.ui-toast'), 4)
-      assert.equal(await count(page, '.ui-toast:not([hidden])'), 3, 'the limit showed fewer than three toasts')
-      assert.equal(await count(page, '.ui-toast[hidden]'), 1)
-      assert.equal(await page.evaluate(() => document.querySelector('.ui-toast[hidden] .ui-chrome-title').textContent), 'One', 'a toast other than the oldest waited')
-      assert.equal(await page.evaluate(() => document.querySelector('.ui-toast .ui-chrome-title').textContent), 'Four', 'the newest toast did not show')
+      assert.equal(await count(page, '.y2-toast'), 4)
+      assert.equal(await count(page, '.y2-toast:not([hidden])'), 3, 'the limit showed fewer than three toasts')
+      assert.equal(await count(page, '.y2-toast[hidden]'), 1)
+      assert.equal(await page.evaluate(() => document.querySelector('.y2-toast[hidden] .y2-chrome-title').textContent), 'One', 'a toast other than the oldest waited')
+      assert.equal(await page.evaluate(() => document.querySelector('.y2-toast .y2-chrome-title').textContent), 'Four', 'the newest toast did not show')
 
       // The Close button of the newest toast dismisses it, and the held toast appears.
-      await page.locator('.ui-toast:not([hidden])').first().getByRole('button', { name: 'Close' }).click()
+      await page.locator('.y2-toast:not([hidden])').first().getByRole('button', { name: 'Close' }).click()
       assert.equal(await eventually(page, () => {
-        const toasts = [...document.querySelectorAll('.ui-toast')]
+        const toasts = [...document.querySelectorAll('.y2-toast')]
         return toasts.length > 0 && toasts.every(toast => !toast.hidden) &&
-          toasts.some(toast => toast.querySelector('.ui-chrome-title').textContent === 'One')
+          toasts.some(toast => toast.querySelector('.y2-chrome-title').textContent === 'One')
       }), true, 'the held toast did not appear when one closed')
       await page.context().close()
     })
@@ -229,18 +229,18 @@ for (const engine of ENGINES) {
       assert.equal(await createManager(page, 'm', { limit: 0, timeout: 300 }), null)
       const { id } = await add(page, 'm', { title: 'Item saved' })
       assert.deepEqual(await page.evaluate(() => {
-        const toast = document.querySelector('.ui-toast')
-        return { hidden: toast?.hidden, title: toast.querySelector('.ui-chrome-title').textContent }
+        const toast = document.querySelector('.y2-toast')
+        return { hidden: toast?.hidden, title: toast.querySelector('.y2-chrome-title').textContent }
       }), { hidden: true, title: 'Item saved' })
 
       // The nominal timeout elapses: the toast was never shown, so its timer never started.
       await sleep(700)
-      assert.equal(await count(page, '.ui-toast'), 1, 'the held toast left the viewport when its timeout elapsed')
-      assert.equal(await count(page, '.ui-toast[hidden]'), 1, 'the held toast was shown')
+      assert.equal(await count(page, '.y2-toast'), 1, 'the held toast left the viewport when its timeout elapsed')
+      assert.equal(await count(page, '.y2-toast[hidden]'), 1, 'the held toast was shown')
 
       // It is still live: its reference closes it.
       assert.equal(await closeRef(page, 'm', id), null)
-      assert.equal(await count(page, '.ui-toast'), 0)
+      assert.equal(await count(page, '.y2-toast'), 0)
       await page.context().close()
     })
 
@@ -249,16 +249,16 @@ for (const engine of ENGINES) {
       assert.equal(await createManager(page, 'm', { limit: 0, timeout: 300 }), null)
       const first = await add(page, 'm', { title: 'First' })
       const second = await add(page, 'm', { title: 'Second' })
-      assert.equal(await count(page, '.ui-toast[hidden]'), 2)
+      assert.equal(await count(page, '.y2-toast[hidden]'), 2)
 
       // The first closes through its returned reference, exactly once.
       assert.equal(await closeRef(page, 'm', first.id), null)
       assert.equal(await closeRef(page, 'm', first.id), null, 'closing the first toast a second time raised')
-      assert.equal(await count(page, '.ui-toast'), 1)
+      assert.equal(await count(page, '.y2-toast'), 1)
 
       // Closing a held toast frees no slot: the second stays held, and its timer never starts.
       await sleep(700)
-      assert.equal(await count(page, '.ui-toast[hidden]'), 1, 'the second held toast left the viewport or was shown')
+      assert.equal(await count(page, '.y2-toast[hidden]'), 1, 'the second held toast left the viewport or was shown')
 
       // The manager's close closes it exactly once; a second call raises for the unknown id.
       const closed = await page.evaluate(async id => {
@@ -270,7 +270,7 @@ for (const engine of ENGINES) {
         }
       }, second.id)
       assert.equal(closed, null)
-      assert.equal(await count(page, '.ui-toast'), 0)
+      assert.equal(await count(page, '.y2-toast'), 0)
       const unknown = await page.evaluate(async id => {
         try {
           window.managers.m.close(id)
@@ -286,18 +286,18 @@ for (const engine of ENGINES) {
     test('zero-limit-destroy: destroy() removes every held node, and no later timeout mutates the manager', async () => {
       // A caller's viewport: the manager does not remove it, so a held node it failed to remove
       // stays observable.
-      const page = await openPage(browser, '<div class="ui-toast-viewport" id="own" role="region" aria-label="Notifications" tabindex="0"></div>')
+      const page = await openPage(browser, '<div class="y2-toast-viewport" id="own" role="region" aria-label="Notifications" tabindex="0"></div>')
       const pageErrors = []
       page.on('pageerror', error => pageErrors.push(error.message))
       assert.equal(await createManager(page, 'm', { viewport: '#own', limit: 0, timeout: 300 }), null)
       await add(page, 'm', { title: 'First' })
       await add(page, 'm', { title: 'Second' })
-      assert.equal(await count(page, '#own .ui-toast[hidden]'), 2)
+      assert.equal(await count(page, '#own .y2-toast[hidden]'), 2)
 
       assert.equal(await destroy(page, 'm'), null)
-      assert.equal(await count(page, '#own .ui-toast'), 0, "destroy() left a held toast in the caller's viewport")
+      assert.equal(await count(page, '#own .y2-toast'), 0, "destroy() left a held toast in the caller's viewport")
       await sleep(700)
-      assert.equal(await count(page, '#own .ui-toast'), 0, 'a timeout mutated the manager after destroy()')
+      assert.equal(await count(page, '#own .y2-toast'), 0, 'a timeout mutated the manager after destroy()')
       assert.deepEqual(pageErrors, [])
       await page.context().close()
     })
@@ -310,19 +310,19 @@ for (const engine of ENGINES) {
       // The second toast holds the first hidden; it stays until Close, so the release time is the
       // test's own.
       const second = await add(page, 'm', { title: 'Second', timeout: 0 })
-      assert.equal(await count(page, '.ui-toast[hidden]'), 1)
-      assert.equal(await page.evaluate(() => document.querySelector('.ui-toast[hidden] .ui-chrome-title').textContent), 'First')
+      assert.equal(await count(page, '.y2-toast[hidden]'), 1)
+      assert.equal(await page.evaluate(() => document.querySelector('.y2-toast[hidden] .y2-chrome-title').textContent), 'First')
 
       await sleep(400)
       assert.equal(await closeRef(page, 'm', second.id), null)
       // The first is shown again and its full 800 ms start here. Had its timer started at creation,
       // it would already be closing itself, hidden behind its exit transition.
       await sleep(350)
-      assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.ui-toast')].map(toast => ({
+      assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.y2-toast')].map(toast => ({
         hidden: toast.hidden,
-        title: toast.querySelector('.ui-chrome-title').textContent,
+        title: toast.querySelector('.y2-chrome-title').textContent,
       }))), [{ hidden: false, title: 'First' }], 'the released toast was not shown, or closed as if timed from creation')
-      assert.equal(await eventually(page, () => document.querySelectorAll('.ui-toast').length === 0, 2500), true, 'the released toast kept running past its full timeout')
+      assert.equal(await eventually(page, () => document.querySelectorAll('.y2-toast').length === 0, 2500), true, 'the released toast kept running past its full timeout')
       await page.context().close()
     })
 
@@ -332,34 +332,34 @@ for (const engine of ENGINES) {
         assert.equal(await createManager(page, 'm', { limit, timeout: 750 }), null)
         for (const title of ['One', 'Two', 'Three']) await add(page, 'm', { title })
         // The shown set is the newest `limit` toasts; the rest wait hidden, oldest first.
-        assert.equal(await count(page, '.ui-toast:not([hidden])'), limit, `limit ${limit} showed the wrong count`)
-        assert.equal(await count(page, '.ui-toast[hidden]'), 3 - limit, `limit ${limit} held the wrong count`)
+        assert.equal(await count(page, '.y2-toast:not([hidden])'), limit, `limit ${limit} showed the wrong count`)
+        assert.equal(await count(page, '.y2-toast[hidden]'), 3 - limit, `limit ${limit} held the wrong count`)
         if (limit === 1) {
-          assert.equal(await page.evaluate(() => document.querySelector('.ui-toast:not([hidden]) .ui-chrome-title').textContent), 'Three')
+          assert.equal(await page.evaluate(() => document.querySelector('.y2-toast:not([hidden]) .y2-chrome-title').textContent), 'Three')
 
           // The shown toast's timeout releases the held toasts one at a time, oldest first.
           assert.equal(await eventually(page, () => {
-            const shown = document.querySelector('.ui-toast:not([hidden])')
-            return document.querySelectorAll('.ui-toast').length === 2 &&
-              shown?.querySelector('.ui-chrome-title').textContent === 'One'
+            const shown = document.querySelector('.y2-toast:not([hidden])')
+            return document.querySelectorAll('.y2-toast').length === 2 &&
+              shown?.querySelector('.y2-chrome-title').textContent === 'One'
           }, 4000), true, `limit ${limit} did not release the oldest held toast`)
           assert.equal(await eventually(page, () => {
-            const shown = document.querySelector('.ui-toast:not([hidden])')
-            return document.querySelectorAll('.ui-toast').length === 1 &&
-              shown?.querySelector('.ui-chrome-title').textContent === 'Two'
+            const shown = document.querySelector('.y2-toast:not([hidden])')
+            return document.querySelectorAll('.y2-toast').length === 1 &&
+              shown?.querySelector('.y2-chrome-title').textContent === 'Two'
           }, 4000), true, `limit ${limit} did not release the next held toast`)
-          assert.equal(await eventually(page, () => document.querySelectorAll('.ui-toast').length === 0, 4000), true, `limit ${limit} did not drain the queue`)
+          assert.equal(await eventually(page, () => document.querySelectorAll('.y2-toast').length === 0, 4000), true, `limit ${limit} did not drain the queue`)
         } else {
           // At limit zero every toast is held, so nothing closes by itself.
           await sleep(1000)
-          assert.equal(await count(page, '.ui-toast[hidden]'), 3, 'limit 0 let a held toast close by itself')
+          assert.equal(await count(page, '.y2-toast[hidden]'), 3, 'limit 0 let a held toast close by itself')
         }
         await page.context().close()
       }
     })
 
     test('two-managers: two managers with different configuration keep their own viewports and toasts [LIB-13]', async () => {
-      const page = await openPage(browser, '<div class="ui-toast-viewport" id="own" role="region" aria-label="Notifications" tabindex="0"></div>')
+      const page = await openPage(browser, '<div class="y2-toast-viewport" id="own" role="region" aria-label="Notifications" tabindex="0"></div>')
       assert.equal(await createManager(page, 'first'), null)
       assert.equal(await createManager(page, 'second', { viewport: '#own', limit: 2, timeout: 0 }), null)
 
@@ -373,7 +373,7 @@ for (const engine of ENGINES) {
         created: window.managers.first.viewport.outerHTML,
         own: document.getElementById('own').textContent,
       }))
-      assert.match(viewports.created, /ui-toast-viewport/)
+      assert.match(viewports.created, /y2-toast-viewport/)
       assert.match(viewports.created, /First A/)
       assert.match(viewports.created, /First B/)
       assert.doesNotMatch(viewports.created, /One/)
@@ -381,41 +381,41 @@ for (const engine of ENGINES) {
       assert.doesNotMatch(viewports.own, /First/)
 
       // The second manager's own limit holds its third toast; the first manager's limit does not.
-      assert.equal(await page.evaluate(() => document.getElementById('own').querySelectorAll('.ui-toast:not([hidden])').length), 2)
-      assert.equal(await page.evaluate(() => window.managers.first.viewport.querySelectorAll('.ui-toast[hidden]').length), 0)
+      assert.equal(await page.evaluate(() => document.getElementById('own').querySelectorAll('.y2-toast:not([hidden])').length), 2)
+      assert.equal(await page.evaluate(() => window.managers.first.viewport.querySelectorAll('.y2-toast[hidden]').length), 0)
 
       // The created viewport is a named region reachable with Tab (D-05).
       assert.deepEqual(await page.evaluate(() => {
         const viewport = window.managers.first.viewport
         return [viewport.getAttribute('role'), viewport.getAttribute('aria-label'), viewport.getAttribute('tabindex')]
       }), ['region', 'Notifications', '0'])
-      assert.equal(await count(page, '.ui-toast-viewport'), 2, 'the managers shared a viewport')
+      assert.equal(await count(page, '.y2-toast-viewport'), 2, 'the managers shared a viewport')
       await page.context().close()
     })
 
     test('duplicate: a second createToastManager on one viewport raises invalid-state, and the first keeps control', async () => {
-      const page = await openPage(browser, '<div class="ui-toast-viewport" id="own" role="region" aria-label="Notifications" tabindex="0"></div>')
+      const page = await openPage(browser, '<div class="y2-toast-viewport" id="own" role="region" aria-label="Notifications" tabindex="0"></div>')
       assert.equal(await createManager(page, 'm', { viewport: '#own' }), null)
       const before = await html(page)
 
       const error = await createManager(page, 'second', { viewport: '#own' })
       assert.deepEqual(
         { ...error, message: undefined },
-        { isUiError: true, name: 'UiError', category: 'invalid-state', code: 'toast/already-enhanced', message: undefined },
+        { isYesteryearError: true, name: 'YesteryearError', category: 'invalid-state', code: 'toast/already-enhanced', message: undefined },
       )
       assert.ok(error.message.length > 0)
       assert.equal(await html(page), before, 'the failed creation changed the DOM')
 
       assert.equal((await add(page, 'm', { title: 'Item saved', timeout: 0 })).id, 1)
-      assert.equal(await count(page, '#own .ui-toast'), 1, 'the first manager lost control')
+      assert.equal(await count(page, '#own .y2-toast'), 1, 'the first manager lost control')
       await page.context().close()
     })
 
-    test('invalid-arguments: wrong options raise a UiError and change nothing', async () => {
+    test('invalid-arguments: wrong options raise a YesteryearError and change nothing', async () => {
       const page = await openPage(browser)
       const before = await html(page)
       const createErrors = await page.evaluate(async () => {
-        const { createToastManager, UiError } = await import('/index.js')
+        const { createToastManager, YesteryearError } = await import('/index.js')
         const cases = [
           [null, 'invalid-argument', 'toast/invalid-option'],
           ['yes', 'invalid-argument', 'toast/invalid-option'],
@@ -431,13 +431,13 @@ for (const engine of ENGINES) {
             createToastManager(options)
             return null
           } catch (error) {
-            return { isUiError: error instanceof UiError, category: error.category, code: error.code, message: error.message }
+            return { isYesteryearError: error instanceof YesteryearError, category: error.category, code: error.code, message: error.message }
           }
         })
       })
       for (const [index, error] of createErrors.entries()) {
         assert.deepEqual({ ...error, message: undefined }, {
-          isUiError: true,
+          isYesteryearError: true,
           category: ['invalid-argument', 'invalid-markup'][index > 5 ? 1 : 0],
           code: index > 5 ? 'toast/not-an-element' : 'toast/invalid-option',
           message: undefined,
@@ -449,7 +449,7 @@ for (const engine of ENGINES) {
       assert.equal(await createManager(page, 'm'), null)
       const afterCreate = await html(page)
       const addErrors = await page.evaluate(async () => {
-        const { UiError } = await import('/index.js')
+        const { YesteryearError } = await import('/index.js')
         const cases = [
           [{}, 'add needs a string title.'],
           [{ title: 42 }, 'add needs a string title.'],
@@ -464,13 +464,13 @@ for (const engine of ENGINES) {
             window.managers.m.add(options)
             return null
           } catch (error) {
-            return { isUiError: error instanceof UiError, category: error.category, code: error.code, message: error.message }
+            return { isYesteryearError: error instanceof YesteryearError, category: error.category, code: error.code, message: error.message }
           }
         })
       })
       for (const [index, error] of addErrors.entries()) {
         assert.deepEqual({ ...error, message: undefined }, {
-          isUiError: true,
+          isYesteryearError: true,
           category: 'invalid-argument',
           code: 'toast/invalid-toast',
           message: undefined,
@@ -513,14 +513,14 @@ for (const engine of ENGINES) {
       assert.equal(await destroy(page, 'made'), null)
       assert.equal(await page.evaluate(ids => ids.every(id => window.cleared.includes(id)), ids), true, 'destroy() left a timer running')
       assert.equal(await toastCount(page), 0, 'destroy() left a toast')
-      assert.equal(await count(page, '.ui-toast-viewport'), 0, 'destroy() left the created viewport')
+      assert.equal(await count(page, '.y2-toast-viewport'), 0, 'destroy() left the created viewport')
       assert.equal(await page.evaluate(() => Object.getOwnPropertySymbols(window.vp).length), 0, 'destroy() left the mark')
       await sleep(300)
       assert.deepEqual(pageErrors, [], 'a timer ran after destroy()')
 
       assert.equal(await destroy(page, 'made'), null, 'a second destroy() raised')
       const destroyed = await page.evaluate(async () => {
-        const { UiError } = await import('/index.js')
+        const { YesteryearError } = await import('/index.js')
         const results = []
         for (const run of [
           () => window.managers.made.add({ title: 'Late' }),
@@ -531,14 +531,14 @@ for (const engine of ENGINES) {
             run()
             results.push(null)
           } catch (error) {
-            results.push({ isUiError: error instanceof UiError, category: error.category, code: error.code, message: error.message })
+            results.push({ isYesteryearError: error instanceof YesteryearError, category: error.category, code: error.code, message: error.message })
           }
         }
         return results
       })
       for (const [index, error] of destroyed.entries()) {
         assert.deepEqual({ ...error, message: undefined }, {
-          isUiError: true,
+          isYesteryearError: true,
           category: 'invalid-state',
           code: 'toast/destroyed',
           message: undefined,
@@ -552,10 +552,10 @@ for (const engine of ENGINES) {
     })
 
     test('destroy-cleans: a manager on a caller\'s viewport empties it and leaves it as it was', async () => {
-      const page = await openPage(browser, '<div class="ui-toast-viewport" id="own" role="region" aria-label="Notifications" tabindex="0"></div>')
+      const page = await openPage(browser, '<div class="y2-toast-viewport" id="own" role="region" aria-label="Notifications" tabindex="0"></div>')
       assert.equal(await createManager(page, 'm', { viewport: '#own', timeout: 10000 }), null)
       await add(page, 'm', { title: 'Item saved' })
-      assert.equal(await count(page, '#own .ui-toast'), 1)
+      assert.equal(await count(page, '#own .y2-toast'), 1)
 
       assert.equal(await destroy(page, 'm'), null)
       const own = await page.evaluate(() => {
@@ -569,7 +569,7 @@ for (const engine of ENGINES) {
       })
       assert.equal(own.connected, true, 'destroy() removed the caller\'s viewport')
       assert.equal(own.children, 0, 'destroy() left a toast in the caller\'s viewport')
-      assert.deepEqual(own.attributes, [['class', 'ui-toast-viewport'], ['id', 'own'], ['role', 'region'], ['aria-label', 'Notifications'], ['tabindex', '0']])
+      assert.deepEqual(own.attributes, [['class', 'y2-toast-viewport'], ['id', 'own'], ['role', 'region'], ['aria-label', 'Notifications'], ['tabindex', '0']])
       assert.equal(own.symbols, 0, 'destroy() left the mark')
 
       assert.equal(await createManager(page, 'again', { viewport: '#own', timeout: 0 }), null)
@@ -581,14 +581,14 @@ for (const engine of ENGINES) {
       const page = await openPage(browser, '', { duration: '2s' })
       assert.equal(await createManager(page, 'm', { timeout: 0 }), null)
       await add(page, 'm', { title: 'Item saved' })
-      await page.locator('.ui-toast').getByRole('button', { name: 'Close' }).click()
+      await page.locator('.y2-toast').getByRole('button', { name: 'Close' }).click()
       // Chrome and WebKit keep the toast rendered while `display` transitions to none with
       // `allow-discrete`, so it is still there mid-fade; Firefox closes it without a fade (D-05),
       // and the manager has removed its node at once.
       if (engine !== 'firefox') {
         await sleep(250)
         const during = await page.evaluate(() => {
-          const toast = document.querySelector('.ui-toast')
+          const toast = document.querySelector('.y2-toast')
           const style = getComputedStyle(toast)
           return { hidden: toast.hidden, display: style.display, opacity: Number(style.opacity) }
         })
@@ -596,7 +596,7 @@ for (const engine of ENGINES) {
         assert.equal(during.display, 'block', 'the closing toast left the layout at once')
         assert.ok(during.opacity > 0 && during.opacity < 1, `the closing toast did not fade out (opacity ${during.opacity})`)
       }
-      assert.equal(await eventually(page, () => document.querySelectorAll('.ui-toast').length === 0, 7000), true, 'the closing toast stayed in the DOM')
+      assert.equal(await eventually(page, () => document.querySelectorAll('.y2-toast').length === 0, 7000), true, 'the closing toast stayed in the DOM')
       await page.context().close()
     })
 
@@ -678,7 +678,7 @@ for (const engine of ENGINES) {
           const active = document.activeElement
           return { class: active.className, role: active.getAttribute('role'), label: active.getAttribute('aria-label') }
         }),
-        { class: 'ui-toast-viewport', role: 'region', label: 'Notifications' },
+        { class: 'y2-toast-viewport', role: 'region', label: 'Notifications' },
       )
       await page.context().close()
     })

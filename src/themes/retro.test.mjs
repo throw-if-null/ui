@@ -97,11 +97,11 @@ const tokensOf = (page, selector = 'html') => page.evaluate(selector => {
     return style.color
   }
   const tokens = {
-    titlebar: read('--ui-color-titlebar'),
-    bg: read('--ui-color-bg'),
-    surface: read('--ui-color-surface'),
-    border: getComputedStyle(scope).getPropertyValue('--ui-border-width').trim(),
-    heading: getComputedStyle(scope).getPropertyValue('--ui-font-heading').trim(),
+    titlebar: read('--y2-color-titlebar'),
+    bg: read('--y2-color-bg'),
+    surface: read('--y2-color-surface'),
+    border: getComputedStyle(scope).getPropertyValue('--y2-border-width').trim(),
+    heading: getComputedStyle(scope).getPropertyValue('--y2-font-heading').trim(),
   }
   probe.remove()
   return tokens

@@ -1,39 +1,39 @@
-.ui-dialog {
+.y2-dialog {
   position: fixed;
   top: 50%;
   left: 50%;
-  z-index: var(--ui-z-overlay);
+  z-index: var(--y2-z-overlay);
   display: flex;
   flex-direction: column;
-  gap: var(--ui-space-4);
-  width: min(28rem, calc(100vw - 2 * var(--ui-space-4)));
-  max-height: calc(100dvh - 2 * var(--ui-space-4));
+  gap: var(--y2-space-4);
+  width: min(28rem, calc(100vw - 2 * var(--y2-space-4)));
+  max-height: calc(100dvh - 2 * var(--y2-space-4));
   overflow: auto;
-  padding: var(--ui-space-4);
+  padding: var(--y2-space-4);
   translate: -50% -50%;
   transition:
-    opacity var(--ui-duration),
-    scale var(--ui-duration);
+    opacity var(--y2-duration),
+    scale var(--y2-duration);
 }
 
 /* The native <dialog>. The browser's stylesheet centers a modal dialog with `inset: 0` and
    `margin: auto` and limits its width, which the position and size above replace. `display: flex`
    above would show a closed dialog, so a closed one is hidden again. */
-dialog.ui-dialog {
+dialog.y2-dialog {
   right: auto;
   bottom: auto;
   max-width: none;
   margin: 0;
 }
 
-dialog.ui-dialog:not([open]) {
+dialog.y2-dialog:not([open]) {
   display: none;
   opacity: 0;
   scale: 0.96;
 }
 
 @starting-style {
-  dialog.ui-dialog[open] {
+  dialog.y2-dialog[open] {
     opacity: 0;
     scale: 0.96;
   }
@@ -43,43 +43,43 @@ dialog.ui-dialog:not([open]) {
    without `overlay` removes it from the top layer at once, so there it closes without the
    transition (D-05). */
 @supports (overlay: auto) {
-  dialog.ui-dialog {
+  dialog.y2-dialog {
     transition:
-      opacity var(--ui-duration),
-      scale var(--ui-duration),
-      display var(--ui-duration) allow-discrete,
-      overlay var(--ui-duration) allow-discrete;
+      opacity var(--y2-duration),
+      scale var(--y2-duration),
+      display var(--y2-duration) allow-discrete,
+      overlay var(--y2-duration) allow-discrete;
   }
 }
 
 /* The page behind an open modal dialog does not scroll. */
-:root:has(dialog.ui-dialog:modal) {
+:root:has(dialog.y2-dialog:modal) {
   overflow: hidden;
 }
 
-.ui-dialog-header {
-  margin: calc(-1 * var(--ui-space-4)) calc(-1 * var(--ui-space-4)) 0;
-  padding-right: calc(var(--ui-control-height-sm) + 2 * var(--ui-space-2));
+.y2-dialog-header {
+  margin: calc(-1 * var(--y2-space-4)) calc(-1 * var(--y2-space-4)) 0;
+  padding-right: calc(var(--y2-control-height-sm) + 2 * var(--y2-space-2));
 }
 
 /* The close button sits over the title bar but outside it, so it sets the title bar's colors itself. */
-.ui-dialog-close {
+.y2-dialog-close {
   position: absolute;
-  top: var(--ui-space-1);
-  right: var(--ui-space-2);
-  color: var(--ui-color-titlebar-text);
-  --ui-color-surface-hover: var(--ui-color-titlebar-hover);
-  --ui-color-focus: var(--ui-color-titlebar-focus);
+  top: var(--y2-space-1);
+  right: var(--y2-space-2);
+  color: var(--y2-color-titlebar-text);
+  --y2-color-surface-hover: var(--y2-color-titlebar-hover);
+  --y2-color-focus: var(--y2-color-titlebar-focus);
 }
 
-.ui-dialog-description {
+.y2-dialog-description {
   margin: 0;
-  color: var(--ui-color-text-muted);
+  color: var(--y2-color-text-muted);
 }
 
-.ui-dialog-footer {
+.y2-dialog-footer {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: var(--ui-space-2);
+  gap: var(--y2-space-2);
 }

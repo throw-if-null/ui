@@ -22,7 +22,7 @@ export const Horizontal: Story = {
   render: () => `
     <div style="width: 240px">
       <p>Status</p>
-      <hr class="ui-separator">
+      <hr class="y2-separator">
       <p>Notes</p>
     </div>`,
   play: async ({ canvas, step }) => {
@@ -34,7 +34,7 @@ export const Horizontal: Story = {
       await expect(look.marginBottom).toBe('0px')
       await expect(look.height).toBe('1px')
       await expect(look.borderTopWidth).toBe('0px')
-      await expect(look.backgroundColor).toBe(resolve(separator, 'background-color', 'var(--ui-color-divider)'))
+      await expect(look.backgroundColor).toBe(resolve(separator, 'background-color', 'var(--y2-color-divider)'))
     })
   },
 }
@@ -43,7 +43,7 @@ export const Vertical: Story = {
   render: () => `
     <div style="display: flex; gap: 12px; height: 24px">
       <span>Areas</span>
-      <hr class="ui-separator" aria-orientation="vertical">
+      <hr class="y2-separator" aria-orientation="vertical">
       <span>Items</span>
     </div>`,
   play: async ({ canvas, step }) => {
@@ -55,7 +55,7 @@ export const Vertical: Story = {
       const look = getComputedStyle(separator)
       await expect(look.width).toBe('1px')
       await expect(look.borderLeftWidth).toBe('0px')
-      await expect(look.backgroundColor).toBe(resolve(separator, 'background-color', 'var(--ui-color-divider)'))
+      await expect(look.backgroundColor).toBe(resolve(separator, 'background-color', 'var(--y2-color-divider)'))
     })
   },
 }

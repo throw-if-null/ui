@@ -12,20 +12,20 @@ the dialog from its trigger button and closing it on a backdrop click.
 ## Markup
 
 ```html
-<button type="button" class="ui-button" data-variant="primary" commandfor="login" command="show-modal">Log in</button>
+<button type="button" class="y2-button" data-y2-variant="primary" commandfor="login" command="show-modal">Log in</button>
 
-<dialog class="ui-chrome ui-dialog" id="login" aria-labelledby="login-title" aria-describedby="login-description">
-  <div class="ui-chrome-titlebar ui-dialog-header">
-    <h2 class="ui-chrome-title" id="login-title">Login</h2>
+<dialog class="y2-chrome y2-dialog" id="login" aria-labelledby="login-title" aria-describedby="login-description">
+  <div class="y2-chrome-titlebar y2-dialog-header">
+    <h2 class="y2-chrome-title" id="login-title">Login</h2>
   </div>
-  <p class="ui-dialog-description" id="login-description">Enter your name to continue.</p>
-  <input class="ui-input" aria-label="Name">
+  <p class="y2-dialog-description" id="login-description">Enter your name to continue.</p>
+  <input class="y2-input" aria-label="Name">
   <form method="dialog">
-    <div class="ui-dialog-footer">
-      <button class="ui-button">Cancel</button>
-      <button type="button" class="ui-button" data-variant="primary">Enter</button>
+    <div class="y2-dialog-footer">
+      <button class="y2-button">Cancel</button>
+      <button type="button" class="y2-button" data-y2-variant="primary">Enter</button>
     </div>
-    <button class="ui-button ui-dialog-close" data-variant="ghost" data-size="icon-sm" aria-label="Close">
+    <button class="y2-button y2-dialog-close" data-y2-variant="ghost" data-y2-size="icon-sm" aria-label="Close">
       <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
         <path d="M4 4l8 8M12 4l-8 8"></path>
       </svg>
@@ -46,21 +46,21 @@ createDialog(document.getElementById('login'))
 `autofocus` on an element inside the dialog gives it the focus when the dialog opens:
 
 ```html
-<button type="button" class="ui-button" data-variant="primary" autofocus>Enter</button>
+<button type="button" class="y2-button" data-y2-variant="primary" autofocus>Enter</button>
 ```
 
 A dialog opened from another dialog: put its trigger, and the dialog, inside the first one, and create a controller
 for each.
 
 ```html
-<dialog class="ui-chrome ui-dialog" id="settings" aria-labelledby="settings-title">
-  <div class="ui-chrome-titlebar ui-dialog-header">
-    <h2 class="ui-chrome-title" id="settings-title">Settings</h2>
+<dialog class="y2-chrome y2-dialog" id="settings" aria-labelledby="settings-title">
+  <div class="y2-chrome-titlebar y2-dialog-header">
+    <h2 class="y2-chrome-title" id="settings-title">Settings</h2>
   </div>
-  <button type="button" class="ui-button" commandfor="login" command="show-modal">Log in</button>
-  <dialog class="ui-chrome ui-dialog" id="login" aria-labelledby="login-title">…</dialog>
+  <button type="button" class="y2-button" commandfor="login" command="show-modal">Log in</button>
+  <dialog class="y2-chrome y2-dialog" id="login" aria-labelledby="login-title">…</dialog>
   <form method="dialog">
-    <button class="ui-button ui-dialog-close" data-variant="ghost" data-size="icon-sm" aria-label="Close">…</button>
+    <button class="y2-button y2-dialog-close" data-y2-variant="ghost" data-y2-size="icon-sm" aria-label="Close">…</button>
   </form>
 </dialog>
 ```
@@ -72,17 +72,17 @@ for each.
     <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
   </thead>
   <tbody>
-    <tr><td>`ui-chrome ui-dialog`</td><td>`<dialog>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-chrome y2-dialog`</td><td>`<dialog>`</td><td></td><td></td><td>consumer</td></tr>
     <tr><td>`id`</td><td>`<dialog>`, named by the trigger's `commandfor`</td><td></td><td></td><td>consumer</td></tr>
     <tr><td>`aria-labelledby`</td><td>`<dialog>`</td><td>the `id` of the title</td><td></td><td>consumer</td></tr>
     <tr><td>`aria-describedby`</td><td>`<dialog>`</td><td>the `id` of the description</td><td></td><td>consumer</td></tr>
     <tr><td>`open`</td><td>`<dialog>`</td><td></td><td></td><td>browser: `showModal()` sets it, closing removes it</td></tr>
-    <tr><td>`ui-chrome-titlebar ui-dialog-header`</td><td>the first child of the dialog</td><td></td><td></td><td>consumer</td></tr>
-    <tr><td>`ui-chrome-title`</td><td>the heading in the title bar</td><td></td><td></td><td>consumer</td></tr>
-    <tr><td>`ui-dialog-description`</td><td>`<p>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-chrome-titlebar y2-dialog-header`</td><td>the first child of the dialog</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-chrome-title`</td><td>the heading in the title bar</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-dialog-description`</td><td>`<p>`</td><td></td><td></td><td>consumer</td></tr>
     <tr><td>`method`</td><td>`<form>` in the dialog</td><td>`dialog`</td><td></td><td>consumer</td></tr>
-    <tr><td>`ui-dialog-footer`</td><td>the row of buttons in the form</td><td></td><td></td><td>consumer</td></tr>
-    <tr><td>`ui-dialog-close`</td><td>the close `<button class="ui-button" data-variant="ghost" data-size="icon-sm">` in the form</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-dialog-footer`</td><td>the row of buttons in the form</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-dialog-close`</td><td>the close `<button class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm">` in the form</td><td></td><td></td><td>consumer</td></tr>
     <tr><td>`aria-label`</td><td>the close button</td><td>the name, such as `Close`</td><td></td><td>consumer</td></tr>
     <tr><td>`commandfor`</td><td>the trigger `<button>`</td><td>the `id` of the dialog</td><td></td><td>consumer</td></tr>
     <tr><td>`command`</td><td>the trigger `<button>`</td><td>`show-modal`</td><td></td><td>consumer</td></tr>
@@ -90,11 +90,11 @@ for each.
   </tbody>
 </table>
 
-- The backdrop is the dialog's `::backdrop`, in `--ui-color-overlay`.
+- The backdrop is the dialog's `::backdrop`, in `--y2-color-overlay`.
 - The close button takes the title bar's text, hover and focus colors.
 - The dialog and its backdrop take the tokens of the dialog's ancestors in the DOM, though the dialog shows in the
   top layer: inside a subtree with its own `data-palette` and `data-mode`, the dialog takes them.
-- While a modal `ui-dialog` is open, the page behind it does not scroll.
+- While a modal `y2-dialog` is open, the page behind it does not scroll.
 
 ## Accessible name and keyboard
 
@@ -134,7 +134,7 @@ dialog from its trigger without a script. The browsers at the support floor (D-0
   a backdrop click.
 - `handle.destroy()` removes the controller's listeners and leaves the dialog open or closed. A second call, also
   after a new controller was created for the dialog, does nothing.
-- The controller dispatches no `ui:` event. Listen for the dialog's `close` event to learn that it closed.
+- The controller dispatches no `y2:` event. Listen for the dialog's `close` event to learn that it closed.
 - The controller adds no attribute.
 
 <table>
@@ -196,5 +196,5 @@ The markup above replaces it.
   ancestors, and shows in the top layer.
 - The trigger gets no `aria-haspopup` or `aria-expanded`, which Base UI set.
 - CSS that reads `[data-open]`, `[data-starting-style]` or `[data-ending-style]` reads `[open]` and
-  `@starting-style` instead. `.ui-chrome-backdrop` is `::backdrop`.
+  `@starting-style` instead. `.y2-chrome-backdrop` is `::backdrop`.
 - A function as `className`, `render`, and Base UI's event details have no native equivalent.

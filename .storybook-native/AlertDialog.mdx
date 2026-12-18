@@ -13,17 +13,17 @@ The library closes the dialog and reports the user's choice; the destructive ope
 ## Markup
 
 ```html
-<button type="button" class="ui-button" data-variant="danger" commandfor="delete-item" command="show-modal">Open delete dialog</button>
+<button type="button" class="y2-button" data-y2-variant="danger" commandfor="delete-item" command="show-modal">Open delete dialog</button>
 
-<dialog role="alertdialog" class="ui-chrome ui-alert-dialog" id="delete-item" aria-labelledby="delete-item-title" aria-describedby="delete-item-description">
-  <div class="ui-chrome-titlebar ui-alert-dialog-header">
-    <h2 class="ui-chrome-title" id="delete-item-title">Delete this item?</h2>
+<dialog role="alertdialog" class="y2-chrome y2-alert-dialog" id="delete-item" aria-labelledby="delete-item-title" aria-describedby="delete-item-description">
+  <div class="y2-chrome-titlebar y2-alert-dialog-header">
+    <h2 class="y2-chrome-title" id="delete-item-title">Delete this item?</h2>
   </div>
-  <p class="ui-alert-dialog-description" id="delete-item-description">The item and its log are deleted for all users.</p>
+  <p class="y2-alert-dialog-description" id="delete-item-description">The item and its log are deleted for all users.</p>
   <form method="dialog">
-    <div class="ui-alert-dialog-footer">
-      <button class="ui-button" data-variant="secondary" value="cancel">Cancel</button>
-      <button class="ui-button" data-variant="danger" value="confirm">Delete item</button>
+    <div class="y2-alert-dialog-footer">
+      <button class="y2-button" data-y2-variant="secondary" value="cancel">Cancel</button>
+      <button class="y2-button" data-y2-variant="danger" value="confirm">Delete item</button>
     </div>
   </form>
 </dialog>
@@ -55,25 +55,25 @@ dialog.addEventListener('close', () => {
     <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
   </thead>
   <tbody>
-    <tr><td>`ui-chrome ui-alert-dialog`</td><td>`<dialog>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-chrome y2-alert-dialog`</td><td>`<dialog>`</td><td></td><td></td><td>consumer</td></tr>
     <tr><td>`role`</td><td>`<dialog>`</td><td>`alertdialog`</td><td></td><td>consumer; the controller requires it</td></tr>
     <tr><td>`id`</td><td>`<dialog>`, named by the trigger's `commandfor`</td><td></td><td></td><td>consumer</td></tr>
     <tr><td>`aria-labelledby`</td><td>`<dialog>`</td><td>the `id` of the title</td><td></td><td>consumer</td></tr>
     <tr><td>`aria-describedby`</td><td>`<dialog>`</td><td>the `id` of the description</td><td></td><td>consumer</td></tr>
     <tr><td>`open`</td><td>`<dialog>`</td><td></td><td></td><td>browser: `showModal()` sets it, closing removes it</td></tr>
     <tr><td>`returnValue`</td><td>`<dialog>`</td><td>`cancel`, `confirm`, or `""` after Escape</td><td>`""`</td><td>browser: set on each close</td></tr>
-    <tr><td>`ui-chrome-titlebar ui-alert-dialog-header`</td><td>the first child of the dialog</td><td></td><td></td><td>consumer</td></tr>
-    <tr><td>`ui-chrome-title`</td><td>the heading in the title bar</td><td></td><td></td><td>consumer</td></tr>
-    <tr><td>`ui-alert-dialog-description`</td><td>`<p>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-chrome-titlebar y2-alert-dialog-header`</td><td>the first child of the dialog</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-chrome-title`</td><td>the heading in the title bar</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-alert-dialog-description`</td><td>`<p>`</td><td></td><td></td><td>consumer</td></tr>
     <tr><td>`method`</td><td>`<form>` in the dialog</td><td>`dialog`</td><td></td><td>consumer</td></tr>
-    <tr><td>`ui-alert-dialog-footer`</td><td>the row of buttons in the form</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-alert-dialog-footer`</td><td>the row of buttons in the form</td><td></td><td></td><td>consumer</td></tr>
     <tr><td>`value`</td><td>each footer button</td><td>`cancel`, `confirm`</td><td></td><td>consumer</td></tr>
     <tr><td>`commandfor`</td><td>the trigger `<button>`</td><td>the `id` of the dialog</td><td></td><td>consumer</td></tr>
     <tr><td>`command`</td><td>the trigger `<button>`</td><td>`show-modal`</td><td></td><td>consumer</td></tr>
   </tbody>
 </table>
 
-- The backdrop is the dialog's `::backdrop`, in `--ui-color-overlay` (`window-chrome.css`).
+- The backdrop is the dialog's `::backdrop`, in `--y2-color-overlay` (`window-chrome.css`).
 - The dialog and its backdrop take the tokens of the dialog's ancestors in the DOM, though the dialog shows in the
   top layer.
 - While the dialog is open, the page behind it does not scroll.
@@ -115,7 +115,7 @@ support them.
 - When it is created, the controller finds each `<button>` whose `commandfor` is the dialog's `id` and whose
   `command` is `show-modal`, in any letter case, in the dialog's document or shadow root. A click on one opens the
   dialog with `showModal()`. Create the controller after its triggers are on the page.
-- The controller adds no close path of its own. A backdrop click closes nothing, and it dispatches no `ui:` event;
+- The controller adds no close path of its own. A backdrop click closes nothing, and it dispatches no `y2:` event;
   the dialog's `close` and `cancel` events report what happened. Listen for `close` and check `returnValue`.
 - `handle.destroy()` removes the controller's listeners and leaves the dialog open or closed. A second call, also
   after a new controller was created for the dialog, does nothing.
@@ -170,8 +170,8 @@ The markup above replaces it.
   `returnValue === 'confirm'`. The library closes and reports; it never deletes.
 - `AlertDialogTitle` and `AlertDialogDescription`: write their `id`s, and name them in the dialog's
   `aria-labelledby` and `aria-describedby`. Base UI generated them.
-- `AlertDialogAction`'s `variant="danger"` becomes `data-variant="danger"` on the button; `AlertDialogCancel`'s
-  default `secondary` becomes `data-variant="secondary"`. The buttons get `value="cancel"` and `value="confirm"`.
+- `AlertDialogAction`'s `variant="danger"` becomes `data-y2-variant="danger"` on the button; `AlertDialogCancel`'s
+  default `secondary` becomes `data-y2-variant="secondary"`. The buttons get `value="cancel"` and `value="confirm"`.
 - `AlertDialog`'s open state and `onOpenChange`: call `showModal()` and `close()` on the dialog, and listen for
   its `close` event.
 - The dialog is not moved to the end of `<body>`. It stays where it is in the markup, takes the theme of its
@@ -180,5 +180,5 @@ The markup above replaces it.
 - The close-button behavior is unchanged — a click outside still closes nothing — but the focus stays in the
   dialog where Base UI moved it to `<body>`.
 - CSS that reads `[data-open]`, `[data-starting-style]` or `[data-ending-style]` reads `[open]` and
-  `@starting-style` instead. `.ui-chrome-backdrop` is `::backdrop`.
+  `@starting-style` instead. `.y2-chrome-backdrop` is `::backdrop`.
 - A function as `className`, `render`, and Base UI's event details have no native equivalent.

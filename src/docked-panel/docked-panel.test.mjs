@@ -17,33 +17,33 @@ assert.ok(existsSync(join(DIST, 'index.js')), 'dist/index.js is missing: run `np
 const ORIGIN = 'http://ui.test'
 const ENGINES = (process.env.UI_ENGINES ?? 'chromium').split(',').map(name => name.trim())
 
-const CHEVRON = '<span class="ui-select-icon" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6l4 4 4-4"/></svg></span>'
-const INDICATOR = '<span class="ui-select-indicator" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3.5 8.5l3 3 6-7"/></svg></span>'
+const CHEVRON = '<span class="y2-select-icon" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6l4 4 4-4"/></svg></span>'
+const INDICATOR = '<span class="y2-select-indicator" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3.5 8.5l3 3 6-7"/></svg></span>'
 
-const panelMarkup = (body = '<button type="button" class="ui-button" id="inside">Inside</button>') => `
+const panelMarkup = (body = '<button type="button" class="y2-button" id="inside">Inside</button>') => `
   <div style="display: flex; height: 320px">
-    <section class="ui-chrome ui-docked-panel" data-side="left" aria-labelledby="item-2-title" id="panel" style="width: 280px">
-      <div class="ui-docked-panel-header">
-        <span class="ui-chrome-title" id="item-2-title">Item 2</span>
+    <section class="y2-chrome y2-docked-panel" data-y2-side="left" aria-labelledby="item-2-title" id="panel" style="width: 280px">
+      <div class="y2-docked-panel-header">
+        <span class="y2-chrome-title" id="item-2-title">Item 2</span>
       </div>
-      <div class="ui-scroll-area ui-docked-panel-body" tabindex="0">
-        <div class="ui-docked-panel-content">${body}</div>
+      <div class="y2-scroll-area y2-docked-panel-body" tabindex="0">
+        <div class="y2-docked-panel-content">${body}</div>
       </div>
     </section>
     <div style="flex: 1; padding: 16px">
-      <button type="button" class="ui-button" id="outside">Outside</button>
+      <button type="button" class="y2-button" id="outside">Outside</button>
     </div>
   </div>`
 
 const selectMarkup = `
-  <div class="ui-select-root">
-    <button type="button" class="ui-select-trigger" role="combobox" aria-haspopup="listbox" aria-controls="country-list" aria-label="Country" popovertarget="country-popup" id="country-trigger">
-      <span class="ui-select-value">Sweden</span>${CHEVRON}
+  <div class="y2-select-root">
+    <button type="button" class="y2-select-trigger" role="combobox" aria-haspopup="listbox" aria-controls="country-list" aria-label="Country" popovertarget="country-popup" id="country-trigger">
+      <span class="y2-select-value">Sweden</span>${CHEVRON}
     </button>
-    <div popover class="ui-chrome ui-select-popup" id="country-popup" role="presentation" tabindex="-1">
-      <div class="ui-select-list" role="listbox" id="country-list" aria-label="Country">
-        <div class="ui-select-item" role="option" aria-selected="true" data-value="SE" tabindex="0">${INDICATOR}<div class="ui-select-item-text">Sweden</div></div>
-        <div class="ui-select-item" role="option" aria-selected="false" data-value="GB" tabindex="-1">${INDICATOR}<div class="ui-select-item-text">United Kingdom</div></div>
+    <div popover class="y2-chrome y2-select-popup" id="country-popup" role="presentation" tabindex="-1">
+      <div class="y2-select-list" role="listbox" id="country-list" aria-label="Country">
+        <div class="y2-select-item" role="option" aria-selected="true" data-y2-value="SE" tabindex="0">${INDICATOR}<div class="y2-select-item-text">Sweden</div></div>
+        <div class="y2-select-item" role="option" aria-selected="false" data-y2-value="GB" tabindex="-1">${INDICATOR}<div class="y2-select-item-text">United Kingdom</div></div>
       </div>
     </div>
   </div>`
@@ -56,7 +56,7 @@ const pageHtml = body => `<!doctype html>
   <link rel="stylesheet" href="/styles.css">
   <script>
     window.closeRequests = []
-    document.addEventListener('ui:docked-panel-close-request', event => {
+    document.addEventListener('y2:docked-panel-close-request', event => {
       window.closeRequests.push({ reason: event.detail.reason, bubbles: event.bubbles, cancelable: event.cancelable, composed: event.composed })
     })
     window.escapeDefaultPrevented = null
@@ -84,28 +84,28 @@ async function openPage(browser, body) {
 
 function createDocked(page, selector, options) {
   return page.evaluate(async ([selector, options]) => {
-    const { createDockedPanel, UiError } = await import('/index.js')
+    const { createDockedPanel, YesteryearError } = await import('/index.js')
     const element = selector === null ? null : document.querySelector(selector)
     try {
       window.handles ??= {}
       window.handles[selector] = options === undefined ? createDockedPanel(element) : createDockedPanel(element, options)
       return null
     } catch (error) {
-      return { isUiError: error instanceof UiError, name: error.name, category: error.category, code: error.code, message: error.message }
+      return { isYesteryearError: error instanceof YesteryearError, name: error.name, category: error.category, code: error.code, message: error.message }
     }
   }, [selector, options])
 }
 
 function createSelect(page, selector, options) {
   return page.evaluate(async ([selector, options]) => {
-    const { createSelect, UiError } = await import('/index.js')
+    const { createSelect, YesteryearError } = await import('/index.js')
     const element = selector === null ? null : document.querySelector(selector)
     try {
       window.handles ??= {}
       window.handles[selector] = options === undefined ? createSelect(element) : createSelect(element, options)
       return null
     } catch (error) {
-      return { isUiError: error instanceof UiError, name: error.name, category: error.category, code: error.code, message: error.message }
+      return { isYesteryearError: error instanceof YesteryearError, name: error.name, category: error.category, code: error.code, message: error.message }
     }
   }, [selector, options])
 }
@@ -162,20 +162,20 @@ for (const engine of ENGINES) {
 
     test('sides: reduced motion turns the slide-in off, and without it back on', async () => {
       const page = await openPage(browser, panelMarkup())
-      const animationName = () => page.evaluate(() => getComputedStyle(document.querySelector('.ui-docked-panel')).animationName)
+      const animationName = () => page.evaluate(() => getComputedStyle(document.querySelector('.y2-docked-panel')).animationName)
 
       await page.emulateMedia({ reducedMotion: 'reduce' })
       assert.equal(await animationName(), 'none')
       await page.emulateMedia({ reducedMotion: null })
-      assert.equal(await animationName(), 'ui-__docked-panel-in-left')
+      assert.equal(await animationName(), 'y2-__docked-panel-in-left')
       await page.context().close()
     })
 
     test('lifecycle: two panels keep their own close requests [LIB-13]', async () => {
       const page = await openPage(browser, `
         <div style="display: flex; height: 320px; gap: 8px">
-          <section class="ui-chrome ui-docked-panel" data-side="left" aria-labelledby="t1" id="panel-a" style="width: 120px"><div class="ui-docked-panel-header"><span class="ui-chrome-title" id="t1">A</span></div><div class="ui-scroll-area ui-docked-panel-body" tabindex="0"><div class="ui-docked-panel-content"><button class="ui-button" id="inside-a">A</button></div></div></section>
-          <section class="ui-chrome ui-docked-panel" data-side="left" aria-labelledby="t2" id="panel-b" style="width: 120px"><div class="ui-docked-panel-header"><span class="ui-chrome-title" id="t2">B</span></div><div class="ui-scroll-area ui-docked-panel-body" tabindex="0"><div class="ui-docked-panel-content"><button class="ui-button" id="inside-b">B</button></div></div></section>
+          <section class="y2-chrome y2-docked-panel" data-y2-side="left" aria-labelledby="t1" id="panel-a" style="width: 120px"><div class="y2-docked-panel-header"><span class="y2-chrome-title" id="t1">A</span></div><div class="y2-scroll-area y2-docked-panel-body" tabindex="0"><div class="y2-docked-panel-content"><button class="y2-button" id="inside-a">A</button></div></div></section>
+          <section class="y2-chrome y2-docked-panel" data-y2-side="left" aria-labelledby="t2" id="panel-b" style="width: 120px"><div class="y2-docked-panel-header"><span class="y2-chrome-title" id="t2">B</span></div><div class="y2-scroll-area y2-docked-panel-body" tabindex="0"><div class="y2-docked-panel-content"><button class="y2-button" id="inside-b">B</button></div></div></section>
         </div>`)
       await createDocked(page, '#panel-a')
       await createDocked(page, '#panel-b')
@@ -192,7 +192,7 @@ for (const engine of ENGINES) {
       const page = await openPage(browser, panelMarkup())
       await createDocked(page, '#panel')
       const error = await createDocked(page, '#panel')
-      assert.deepEqual(error, { isUiError: true, name: 'UiError', category: 'invalid-state', code: 'docked-panel/already-enhanced', message: error?.message })
+      assert.deepEqual(error, { isYesteryearError: true, name: 'YesteryearError', category: 'invalid-state', code: 'docked-panel/already-enhanced', message: error?.message })
       // pressing Escape still works once
       await page.locator('#inside').focus()
       await page.keyboard.press('Escape')
@@ -201,16 +201,16 @@ for (const engine of ENGINES) {
     })
 
     test('lifecycle: invalid markup raises invalid-markup and changes nothing', async () => {
-      const page = await openPage(browser, '<div id="not-a-section" class="ui-docked-panel">x</div>')
+      const page = await openPage(browser, '<div id="not-a-section" class="y2-docked-panel">x</div>')
       const error = await createDocked(page, '#not-a-section')
-      assert.deepEqual(error, { isUiError: true, name: 'UiError', category: 'invalid-markup', code: 'docked-panel/not-a-section', message: error?.message })
+      assert.deepEqual(error, { isYesteryearError: true, name: 'YesteryearError', category: 'invalid-markup', code: 'docked-panel/not-a-section', message: error?.message })
       await page.context().close()
     })
 
     test('lifecycle: invalid options raise invalid-argument', async () => {
       const page = await openPage(browser, panelMarkup())
       const error = await createDocked(page, '#panel', 'bad')
-      assert.deepEqual(error, { isUiError: true, name: 'UiError', category: 'invalid-argument', code: 'docked-panel/invalid-option', message: error?.message })
+      assert.deepEqual(error, { isYesteryearError: true, name: 'YesteryearError', category: 'invalid-argument', code: 'docked-panel/invalid-option', message: error?.message })
       await page.context().close()
     })
 

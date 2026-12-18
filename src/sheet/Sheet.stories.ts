@@ -10,21 +10,21 @@ const closeGlyph = `<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stro
 // docs/migration/dom-baseline/components-sheet.html without what Base UI adds. The trigger opens
 // the sheet by its id, and the close button closes it through the form.
 const settingsSheet = (id: string, side: 'left' | 'right') => `
-  <button type="button" class="ui-button" data-variant="secondary" commandfor="${id}" command="show-modal">Open settings</button>
-  <dialog class="ui-chrome ui-sheet" data-side="${side}" id="${id}" aria-labelledby="${id}-title" aria-describedby="${id}-description">
-    <div class="ui-chrome-titlebar ui-sheet-header">
-      <h2 class="ui-chrome-title" id="${id}-title">Settings</h2>
+  <button type="button" class="y2-button" data-y2-variant="secondary" commandfor="${id}" command="show-modal">Open settings</button>
+  <dialog class="y2-chrome y2-sheet" data-y2-side="${side}" id="${id}" aria-labelledby="${id}-title" aria-describedby="${id}-description">
+    <div class="y2-chrome-titlebar y2-sheet-header">
+      <h2 class="y2-chrome-title" id="${id}-title">Settings</h2>
     </div>
-    <p class="ui-sheet-description" id="${id}-description">Display preferences for this browser.</p>
+    <p class="y2-sheet-description" id="${id}-description">Display preferences for this browser.</p>
     <div style="display: grid; gap: 8px; padding: 16px">
-      <label class="ui-label">Pin detail opacity</label>
-      <input class="ui-slider" type="range" value="80" aria-label="Pin detail opacity">
+      <label class="y2-label">Pin detail opacity</label>
+      <input class="y2-slider" type="range" value="80" aria-label="Pin detail opacity">
     </div>
-    <div class="ui-sheet-footer">
-      <button type="button" class="ui-button" data-variant="primary">Done</button>
+    <div class="y2-sheet-footer">
+      <button type="button" class="y2-button" data-y2-variant="primary">Done</button>
     </div>
     <form method="dialog">
-      <button class="ui-button ui-sheet-close" data-variant="ghost" data-size="icon-sm" aria-label="Close">
+      <button class="y2-button y2-sheet-close" data-y2-variant="ghost" data-y2-size="icon-sm" aria-label="Close">
         ${closeGlyph}
       </button>
     </form>
@@ -32,14 +32,14 @@ const settingsSheet = (id: string, side: 'left' | 'right') => `
 
 // A sheet named by its aria-label, without the close button (roach's two sheets).
 const labeledSheet = `
-  <button type="button" class="ui-button" data-variant="secondary" commandfor="filters" command="show-modal">Filters</button>
-  <dialog class="ui-chrome ui-sheet" data-side="right" id="filters" aria-label="Filters">
-    <div class="ui-chrome-titlebar ui-sheet-header">
-      <h2 class="ui-chrome-title">Filters</h2>
+  <button type="button" class="y2-button" data-y2-variant="secondary" commandfor="filters" command="show-modal">Filters</button>
+  <dialog class="y2-chrome y2-sheet" data-y2-side="right" id="filters" aria-label="Filters">
+    <div class="y2-chrome-titlebar y2-sheet-header">
+      <h2 class="y2-chrome-title">Filters</h2>
     </div>
-    <p class="ui-sheet-description">Narrow the list below.</p>
-    <div class="ui-sheet-footer">
-      <button type="button" class="ui-button" data-variant="primary">Apply</button>
+    <p class="y2-sheet-description">Narrow the list below.</p>
+    <div class="y2-sheet-footer">
+      <button type="button" class="y2-button" data-y2-variant="primary">Apply</button>
     </div>
   </dialog>`
 
@@ -63,17 +63,17 @@ async function clickSheetAt(sheet: HTMLElement, clientX: number, clientY: number
 }
 
 // The duration of the slide-in, read off a probe so that the assertion survives a theme that
-// changes --ui-duration: the transition uses calc(2 * var(--ui-duration)).
+// changes --y2-duration: the transition uses calc(2 * var(--y2-duration)).
 const twoDurations = () => {
   const probe = document.createElement('span')
-  probe.style.transitionDuration = 'calc(2 * var(--ui-duration))'
+  probe.style.transitionDuration = 'calc(2 * var(--y2-duration))'
   document.body.append(probe)
   const duration = getComputedStyle(probe).transitionDuration
   probe.remove()
   return duration
 }
 
-// The entry slide lasts 2 * --ui-duration; the geometry steps measure after it has finished.
+// The entry slide lasts 2 * --y2-duration; the geometry steps measure after it has finished.
 const slideFinished = () => Promise.all(document.getAnimations().map(animation => animation.finished.catch(() => {})))
 
 const meta = {
@@ -95,14 +95,14 @@ export const OpenRight: Story = {
       await expect(box.bottom).toBe(document.documentElement.clientHeight)
       await expect(box.right).toBe(document.documentElement.clientWidth)
       const style = getComputedStyle(sheet)
-      // The border-width rules use --ui-border-width, so the assertion reads it off the sheet.
-      await expect(style.borderLeftWidth).toBe(style.getPropertyValue('--ui-border-width'))
+      // The border-width rules use --y2-border-width, so the assertion reads it off the sheet.
+      await expect(style.borderLeftWidth).toBe(style.getPropertyValue('--y2-border-width'))
       await expect(style.borderRightWidth).toBe('0px')
     })
 
     await step('sheet-sides: it slides in from the right, over twice the duration token', async () => {
-      // The slide is the first transition of the sheet; the probe reads calc(2 * var(--ui-duration))
-      // as a computed duration, so the assertion survives a theme that changes --ui-duration.
+      // The slide is the first transition of the sheet; the probe reads calc(2 * var(--y2-duration))
+      // as a computed duration, so the assertion survives a theme that changes --y2-duration.
       const style = getComputedStyle(sheet)
       await expect(style.transitionProperty.split(', ')[0]).toBe('translate')
       await expect(style.transitionDuration.split(', ')[0]).toBe(twoDurations())
@@ -122,13 +122,13 @@ export const OpenLeft: Story = {
       await expect(box.bottom).toBe(document.documentElement.clientHeight)
       await expect(box.left).toBe(0)
       const style = getComputedStyle(sheet)
-      await expect(style.borderRightWidth).toBe(style.getPropertyValue('--ui-border-width'))
+      await expect(style.borderRightWidth).toBe(style.getPropertyValue('--y2-border-width'))
       await expect(style.borderLeftWidth).toBe('0px')
     })
 
     await step('sheet-sides: it slides in from the left, over twice the duration token', async () => {
-      // The slide is the first transition of the sheet; the probe reads calc(2 * var(--ui-duration))
-      // as a computed duration, so the assertion survives a theme that changes --ui-duration.
+      // The slide is the first transition of the sheet; the probe reads calc(2 * var(--y2-duration))
+      // as a computed duration, so the assertion survives a theme that changes --y2-duration.
       const style = getComputedStyle(sheet)
       await expect(style.transitionProperty.split(', ')[0]).toBe('translate')
       await expect(style.transitionDuration.split(', ')[0]).toBe(twoDurations())
@@ -146,7 +146,7 @@ export const NamedByLabel: Story = {
 
     await step('sheet-named-by-label: there is no close button and no close form', async () => {
       const sheet = screen.getByRole('dialog', { name: 'Filters' })
-      await expect(sheet.querySelector('.ui-sheet-close')).toBeNull()
+      await expect(sheet.querySelector('.y2-sheet-close')).toBeNull()
       await expect(sheet.querySelector('form[method="dialog"]')).toBeNull()
     })
   },

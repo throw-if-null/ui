@@ -32,7 +32,7 @@
       "criterion": "single-trigger",
       "file": "src/tooltip/Tooltip.stories.ts",
       "find": "render: () => pinTooltip('pin-tip', 'Place pin (P)'),",
-      "replace": "render: () => pinTooltip('pin-tip', 'Place pin (P)') + '<button type=\"button\" class=\"ui-button\">Pin</button>',",
+      "replace": "render: () => pinTooltip('pin-tip', 'Place pin (P)') + '<button type=\"button\" class=\"y2-button\">Pin</button>',",
       "test": "shows"
     },
     {
@@ -236,10 +236,10 @@
       "test": "node-placement-scroll"
     },
     {
-      "id": "positioning-data-side",
+      "id": "positioning-data-y2-side",
       "criterion": "the positioning reports the final side",
       "file": "src/positioning/positioning.ts",
-      "find": "    popup.dataset.side = placed\n",
+      "find": "    popup.dataset.y2Side = placed\n",
       "replace": "",
       "test": "node-two-config"
     },
@@ -255,15 +255,15 @@
       "id": "css-popover-position-broken",
       "criterion": "the native tooltip is a fixed-positioned popover the coordinates place",
       "file": "src/tooltip/tooltip.css",
-      "find": ".ui-tooltip[popover] {\n  position: fixed;\n  inset: auto;\n  left: 0;\n  top: 0;\n  margin: 0;",
-      "replace": ".ui-tooltip[popover] {\n  position: static;\n  inset: auto;\n  left: 0;\n  top: 0;\n  margin: 0;",
+      "find": ".y2-tooltip[popover] {\n  position: fixed;\n  inset: auto;\n  left: 0;\n  top: 0;\n  margin: 0;",
+      "replace": ".y2-tooltip[popover] {\n  position: static;\n  inset: auto;\n  left: 0;\n  top: 0;\n  margin: 0;",
       "test": "node-page-scroll"
     },
     {
       "id": "css-reduced-motion-removed",
       "criterion": "reduced-motion",
       "file": "src/tooltip/tooltip.css",
-      "find": "@media (prefers-reduced-motion: reduce) {\n  .ui-tooltip[popover] {\n    transition: none;\n  }\n}\n",
+      "find": "@media (prefers-reduced-motion: reduce) {\n  .y2-tooltip[popover] {\n    transition: none;\n  }\n}\n",
       "replace": "",
       "test": "node-reduced-motion"
     },

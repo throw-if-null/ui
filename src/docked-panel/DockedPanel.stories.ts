@@ -8,25 +8,25 @@ const closeGlyph = `<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stro
   <path d="M4 4l8 8M12 4l-8 8"></path>
 </svg>`
 
-const closeButton = `<button type="button" class="ui-button" data-variant="ghost" data-size="icon-sm" aria-label="Close">
+const closeButton = `<button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" aria-label="Close">
   ${closeGlyph}
 </button>`
 
 // The legacy stories' long list, taller than the row: the body scrolls it.
 const log = (count: number) =>
-  Array.from({ length: count }, (_, i) => `<p class="ui-text">Log entry ${i + 1}</p>`).join('')
+  Array.from({ length: count }, (_, i) => `<p class="y2-text">Log entry ${i + 1}</p>`).join('')
 
 // The panel in a 320px high row, next to the content it is docked beside. The consumer sets the
 // row's height and the panel's width; the panel takes the row's height.
 const layout = (side: 'left' | 'right', body: string, titlebar = '') => `
     <div style="display: flex; flex-direction: ${side === 'right' ? 'row-reverse' : 'row'}; height: 320px">
-      <section class="ui-chrome ui-docked-panel" data-side="${side}" aria-labelledby="item-2-title" style="width: 280px">
-        <div class="ui-docked-panel-header">
-          <span class="ui-chrome-title" id="item-2-title">Item 2</span>
+      <section class="y2-chrome y2-docked-panel" data-y2-side="${side}" aria-labelledby="item-2-title" style="width: 280px">
+        <div class="y2-docked-panel-header">
+          <span class="y2-chrome-title" id="item-2-title">Item 2</span>
           ${titlebar}
         </div>
-        <div class="ui-scroll-area ui-docked-panel-body" tabindex="0">
-          <div class="ui-docked-panel-content">${body}</div>
+        <div class="y2-scroll-area y2-docked-panel-body" tabindex="0">
+          <div class="y2-docked-panel-content">${body}</div>
         </div>
       </section>
       <div style="flex: 1; padding: 16px">Map</div>
@@ -43,7 +43,7 @@ export const Left: Story = {
   render: () => layout('left', log(30)),
   play: async ({ canvas, step }) => {
     const panel = canvas.getByRole('region', { name: 'Item 2' })
-    const body = panel.querySelector('.ui-docked-panel-body')!
+    const body = panel.querySelector('.y2-docked-panel-body')!
 
     await step('fills-parent: the panel is 320 px high in the 320 px row', async () => {
       await expect(panel.getBoundingClientRect().height).toBe(320)
@@ -56,21 +56,21 @@ export const Left: Story = {
 
     await step('sides: the outline is on the inner edge and the parent edge has none', async () => {
       const style = getComputedStyle(panel)
-      // The border-width rules use --ui-border-width, so the assertion reads it off the panel.
-      await expect(style.borderRightWidth).toBe(style.getPropertyValue('--ui-border-width'))
+      // The border-width rules use --y2-border-width, so the assertion reads it off the panel.
+      await expect(style.borderRightWidth).toBe(style.getPropertyValue('--y2-border-width'))
       await expect(style.borderLeftWidth).toBe('0px')
     })
 
     await step('sides: it slides in from the left, over twice the duration token', async () => {
-      // The probe reads calc(2 * var(--ui-duration)) as a computed duration, so the assertion
-      // survives a theme that changes --ui-duration.
+      // The probe reads calc(2 * var(--y2-duration)) as a computed duration, so the assertion
+      // survives a theme that changes --y2-duration.
       const probe = document.createElement('span')
-      probe.style.animationDuration = 'calc(2 * var(--ui-duration))'
+      probe.style.animationDuration = 'calc(2 * var(--y2-duration))'
       document.body.append(probe)
       const twoDurations = getComputedStyle(probe).animationDuration
       probe.remove()
       const style = getComputedStyle(panel)
-      await expect(style.animationName).toBe('ui-__docked-panel-in-left')
+      await expect(style.animationName).toBe('y2-__docked-panel-in-left')
       await expect(style.animationDuration).toBe(twoDurations)
     })
   },
@@ -83,25 +83,25 @@ export const Right: Story = {
 
     await step('sides: the outline is on the inner edge and the parent edge has none', async () => {
       const style = getComputedStyle(panel)
-      await expect(style.borderLeftWidth).toBe(style.getPropertyValue('--ui-border-width'))
+      await expect(style.borderLeftWidth).toBe(style.getPropertyValue('--y2-border-width'))
       await expect(style.borderRightWidth).toBe('0px')
     })
 
     await step('sides: it slides in from the right, over twice the duration token', async () => {
       const probe = document.createElement('span')
-      probe.style.animationDuration = 'calc(2 * var(--ui-duration))'
+      probe.style.animationDuration = 'calc(2 * var(--y2-duration))'
       document.body.append(probe)
       const twoDurations = getComputedStyle(probe).animationDuration
       probe.remove()
       const style = getComputedStyle(panel)
-      await expect(style.animationName).toBe('ui-__docked-panel-in-right')
+      await expect(style.animationName).toBe('y2-__docked-panel-in-right')
       await expect(style.animationDuration).toBe(twoDurations)
     })
   },
 }
 
 export const ClosesWithButtonAndEscape: Story = {
-  render: () => layout('left', '<button type="button" class="ui-button">Inside</button>', closeButton),
+  render: () => layout('left', '<button type="button" class="y2-button">Inside</button>', closeButton),
   play: async ({ canvas, step }) => {
     const title = canvas.getByText('Item 2')
     const close = canvas.getByRole('button', { name: 'Close' })
@@ -122,21 +122,21 @@ export const ClosesWithButtonAndEscape: Story = {
 }
 
 const selectMarkup = `
-  <div class="ui-select-root">
-    <button type="button" class="ui-select-trigger" role="combobox" aria-haspopup="listbox" aria-controls="country-list" aria-label="Country" popovertarget="country-popup" id="country-trigger">
-      <span class="ui-select-value">Sweden</span>
+  <div class="y2-select-root">
+    <button type="button" class="y2-select-trigger" role="combobox" aria-haspopup="listbox" aria-controls="country-list" aria-label="Country" popovertarget="country-popup" id="country-trigger">
+      <span class="y2-select-value">Sweden</span>
     </button>
-    <div popover class="ui-chrome ui-select-popup" id="country-popup" role="presentation" tabindex="-1">
-      <div class="ui-select-list" role="listbox" id="country-list" aria-label="Country">
-        <div class="ui-select-item" role="option" aria-selected="true" data-value="SE" tabindex="0"><div class="ui-select-item-text">Sweden</div></div>
-        <div class="ui-select-item" role="option" aria-selected="false" data-value="GB" tabindex="-1"><div class="ui-select-item-text">United Kingdom</div></div>
+    <div popover class="y2-chrome y2-select-popup" id="country-popup" role="presentation" tabindex="-1">
+      <div class="y2-select-list" role="listbox" id="country-list" aria-label="Country">
+        <div class="y2-select-item" role="option" aria-selected="true" data-y2-value="SE" tabindex="0"><div class="y2-select-item-text">Sweden</div></div>
+        <div class="y2-select-item" role="option" aria-selected="false" data-y2-value="GB" tabindex="-1"><div class="y2-select-item-text">United Kingdom</div></div>
       </div>
     </div>
   </div>`
 
 function renderEscapePanel(): HTMLElement {
   const root = document.createElement('div')
-  root.innerHTML = layout('left', '<button type="button" class="ui-button" id="inside">Inside</button>')
+  root.innerHTML = layout('left', '<button type="button" class="y2-button" id="inside">Inside</button>')
   createDockedPanel(root.querySelector('section')!)
   return root
 }
@@ -147,7 +147,7 @@ export const EscapeRequestsClose: Story = {
     const panel = canvas.getByRole('region', { name: 'Item 2' })
     const inside = canvas.getByRole('button', { name: 'Inside' })
     const requests = fn()
-    panel.addEventListener('ui:docked-panel-close-request', requests)
+    panel.addEventListener('y2:docked-panel-close-request', requests)
 
     await step('escape-requests-close: Escape inside the panel emits one close request', async () => {
       inside.focus()
@@ -174,7 +174,7 @@ export const EscapeInPopupClosesPopupOnly: Story = {
     const panel = canvas.getByRole('region', { name: 'Item 2' })
     const trigger = canvas.getByRole('combobox', { name: 'Country' })
     const requests = fn()
-    panel.addEventListener('ui:docked-panel-close-request', requests)
+    panel.addEventListener('y2:docked-panel-close-request', requests)
 
     await step('escape-in-popup-closes-popup-only: Escape closes the listbox only', async () => {
       await userEvent.click(trigger)

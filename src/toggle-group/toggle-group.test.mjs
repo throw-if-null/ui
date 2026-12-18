@@ -1,4 +1,4 @@
-// Feature: the native ToggleGroup controller. Boundary: createToggleGroup and UiError, imported
+// Feature: the native ToggleGroup controller. Boundary: createToggleGroup and YesteryearError, imported
 // from the native entry in dist/ as a consumer imports them, controlling stand-ins for a
 // group and its toggles, because Node has no DOM. Run `npm run build` first.
 //
@@ -17,7 +17,7 @@ const NATIVE = fileURLToPath(new URL('../../dist/', import.meta.url))
 
 assert.ok(existsSync(join(NATIVE, 'index.js')), 'dist/index.js is missing: run `npm run build` first')
 
-const { createToggleGroup, UiError } = await import(new URL('../../dist/index.js', import.meta.url).href)
+const { createToggleGroup, YesteryearError } = await import(new URL('../../dist/index.js', import.meta.url).href)
 
 // The parts of an element that a controller can change: its attributes, its own properties and its
 // listeners. `listeners` lists the types of the listeners added and not removed yet, either by
@@ -125,7 +125,7 @@ class FakeButton extends FakeElement {
 const toggleButton = (text, { pressed, value = text.toLowerCase(), ...attributes } = {}) =>
   new FakeButton('button', {
     type: 'button',
-    class: 'ui-button ui-toggle',
+    class: 'y2-button y2-toggle',
     'aria-pressed': pressed ? 'true' : 'false',
     value,
     ...attributes,
@@ -149,18 +149,18 @@ const press = (element, key) => {
 }
 const focusEvent = element => element.dispatchEvent(new Event('focus'))
 
-// The `detail` of each ui:toggle-group-change on `group`, from a listener that `listeners` does not
+// The `detail` of each y2:toggle-group-change on `group`, from a listener that `listeners` does not
 // list, so that `listeners` lists only the controller's.
 function changes(group) {
   const details = []
-  EventTarget.prototype.addEventListener.call(group, 'ui:toggle-group-change', event => details.push(event.detail))
+  EventTarget.prototype.addEventListener.call(group, 'y2:toggle-group-change', event => details.push(event.detail))
   return details
 }
 
 // Every observable part of one change event, so that the D-01 event shape is asserted in full.
 function observed(group) {
   const seen = []
-  EventTarget.prototype.addEventListener.call(group, 'ui:toggle-group-change', event => seen.push({
+  EventTarget.prototype.addEventListener.call(group, 'y2:toggle-group-change', event => seen.push({
     customEvent: event instanceof CustomEvent,
     target: event.target,
     detail: event.detail,
@@ -171,9 +171,9 @@ function observed(group) {
   return seen
 }
 
-function assertUiError(run, category, code) {
+function assertYesteryearError(run, category, code) {
   assert.throws(run, error => {
-    assert.ok(error instanceof UiError, `expected a UiError, got ${error}`)
+    assert.ok(error instanceof YesteryearError, `expected a YesteryearError, got ${error}`)
     assert.equal(error.category, category)
     assert.equal(error.code, code)
     assert.match(error.message, /\S/)
@@ -393,7 +393,7 @@ test('lifecycle: a second createToggleGroup raises invalid-state, and the first 
   const first = createToggleGroup(group)
   const before = traces(group)
 
-  assertUiError(() => createToggleGroup(group), 'invalid-state', 'toggle-group/already-enhanced')
+  assertYesteryearError(() => createToggleGroup(group), 'invalid-state', 'toggle-group/already-enhanced')
 
   assert.deepEqual(traces(group), before)
   const details = changes(group)
@@ -408,23 +408,23 @@ test('lifecycle: invalid markup or options raise invalid-markup or invalid-argum
     ['a group without role', new FakeGroup([toggleButton('New')]), 'toggle-group/not-a-group'],
     ['a group without toggles', new FakeGroup([], { role: 'group' }), 'toggle-group/without-toggle'],
     ['a group of plain buttons', statusGroup([new FakeElement('button', { type: 'button' })]), 'toggle-group/without-toggle'],
-    ['a toggle without aria-pressed', statusGroup([new FakeElement('button', { type: 'button', class: 'ui-button ui-toggle', value: 'new' })]), 'toggle-group/invalid-pressed'],
+    ['a toggle without aria-pressed', statusGroup([new FakeElement('button', { type: 'button', class: 'y2-button y2-toggle', value: 'new' })]), 'toggle-group/invalid-pressed'],
     ['a toggle with aria-pressed="mixed"', statusGroup([toggleButton('New', { pressed: true }), toggleButton('Sold', { 'aria-pressed': 'mixed' })]), 'toggle-group/invalid-pressed'],
-    ['a toggle without value', statusGroup([new FakeElement('button', { type: 'button', class: 'ui-button ui-toggle', 'aria-pressed': 'false' })]), 'toggle-group/invalid-value'],
+    ['a toggle without value', statusGroup([new FakeElement('button', { type: 'button', class: 'y2-button y2-toggle', 'aria-pressed': 'false' })]), 'toggle-group/invalid-value'],
     ['a toggle with an empty value', statusGroup([toggleButton('New', { value: '' })]), 'toggle-group/invalid-value'],
   ]
   for (const [name, group, code] of cases) {
     const before = group && traces(group)
-    assertUiError(() => createToggleGroup(group), 'invalid-markup', code)
+    assertYesteryearError(() => createToggleGroup(group), 'invalid-markup', code)
     if (group) assert.deepEqual(traces(group), before, name)
   }
 
   const group = statusGroup([toggleButton('New')])
   const before = traces(group)
   const category = 'invalid-argument'
-  assertUiError(() => createToggleGroup(group, null), category, 'toggle-group/invalid-option')
-  assertUiError(() => createToggleGroup(group, 'yes'), category, 'toggle-group/invalid-option')
-  assertUiError(() => createToggleGroup(group, { multiple: 'yes' }), category, 'toggle-group/invalid-option')
+  assertYesteryearError(() => createToggleGroup(group, null), category, 'toggle-group/invalid-option')
+  assertYesteryearError(() => createToggleGroup(group, 'yes'), category, 'toggle-group/invalid-option')
+  assertYesteryearError(() => createToggleGroup(group, { multiple: 'yes' }), category, 'toggle-group/invalid-option')
   assert.deepEqual(traces(group), before)
 
   // None of the failed calls marked the group as enhanced.
@@ -445,7 +445,7 @@ test('lifecycle: destroy() leaves no listener, timer, mark or added attribute, a
   // While the controller lives, each toggle has its listeners, the toggles carry the roving
   // tabindex and the disabled of the disabled group, and the group carries the mark of D-08.
   assert.notDeepEqual(live.toggles[0].listeners, [])
-  assert.deepEqual(live.group.properties.filter(key => !before.group.properties.includes(key)), ['Symbol(@throw-if-null/ui:toggle-group)'])
+  assert.deepEqual(live.group.properties.filter(key => !before.group.properties.includes(key)), ['Symbol(@throw-if-null/yesteryear:toggle-group)'])
   assert.deepEqual(live.toggles.map(toggle => toggle.attributes.map(([name]) => name)), [
     [...before.toggles[0].attributes.map(([name]) => name), 'tabindex', 'disabled'],
     [...before.toggles[1].attributes.map(([name]) => name), 'tabindex', 'disabled'],
@@ -476,7 +476,7 @@ test('lifecycle: a destroyed handle raises invalid-state, and a second destroy()
   handle.destroy()
   const after = { group: traces(group), toggles: group.children.map(toggle => traces(toggle)) }
 
-  assertUiError(() => handle.value, 'invalid-state', 'toggle-group/destroyed')
+  assertYesteryearError(() => handle.value, 'invalid-state', 'toggle-group/destroyed')
   handle.destroy()
 
   assert.deepEqual({ group: traces(group), toggles: group.children.map(toggle => traces(toggle)) }, after)
@@ -496,8 +496,8 @@ test('lifecycle: after destroy(), createToggleGroup on the same group returns a 
 
   assert.deepEqual(handle.value, [])
   assert.deepEqual(details, [{ value: ['contacted'] }, { value: [] }])
-  assertUiError(() => old.value, 'invalid-state', 'toggle-group/destroyed')
-  assertUiError(() => createToggleGroup(group), 'invalid-state', 'toggle-group/already-enhanced')
+  assertYesteryearError(() => old.value, 'invalid-state', 'toggle-group/destroyed')
+  assertYesteryearError(() => createToggleGroup(group), 'invalid-state', 'toggle-group/already-enhanced')
 })
 
 test('the declarations type the handle, the event and its detail for a consumer', () => {
@@ -512,12 +512,12 @@ test('the declarations type the handle, the event and its detail for a consumer'
     createToggleGroup(group)
     createToggleGroup(group, { multiple: false })
 
-    group.addEventListener('ui:toggle-group-change', event => {
+    group.addEventListener('y2:toggle-group-change', event => {
       const detail: ToggleGroupChangeDetail = event.detail
       const now: string[] = event.detail.value
       void [detail, now]
     })
-    document.addEventListener('ui:toggle-group-change', event => {
+    document.addEventListener('y2:toggle-group-change', event => {
       const now: string[] = event.detail.value
       void now
     })

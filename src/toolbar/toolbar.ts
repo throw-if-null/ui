@@ -1,5 +1,5 @@
 import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'
-import { UiError } from '../ui-error/ui-error.js'
+import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'
 
 /** Controls one toolbar. `createToolbar` returns it. */
 export interface ToolbarHandle {
@@ -26,7 +26,7 @@ export interface ToolbarOptions {
  * the items' `tabindex` only; their own state, such as a toggle's `aria-pressed`, stays theirs. It
  * composes with the other controllers on the same button.
  *
- * Raises a `UiError` and leaves the toolbar as it was:
+ * Raises a `YesteryearError` and leaves the toolbar as it was:
  *
  * - `invalid-markup` `toolbar/not-a-toolbar`: `root` has no `role="toolbar"`.
  * - `invalid-markup` `toolbar/without-item`: `root` holds no `<button>`.
@@ -37,15 +37,15 @@ export interface ToolbarOptions {
  */
 export function createToolbar(root: Element, options: ToolbarOptions = {}): ToolbarHandle {
   if ((root as Element | null | undefined)?.getAttribute?.('role') !== 'toolbar') {
-    throw new UiError('invalid-markup', 'toolbar/not-a-toolbar', 'createToolbar needs an element with role="toolbar".')
+    throw new YesteryearError('invalid-markup', 'toolbar/not-a-toolbar', 'createToolbar needs an element with role="toolbar".')
   }
   if (typeof options !== 'object' || options === null) {
-    throw new UiError('invalid-argument', 'toolbar/invalid-option', 'The options of createToolbar must be an object.')
+    throw new YesteryearError('invalid-argument', 'toolbar/invalid-option', 'The options of createToolbar must be an object.')
   }
 
   const items = [...(root as Element).querySelectorAll('button')]
   if (items.length === 0) {
-    throw new UiError('invalid-markup', 'toolbar/without-item', 'A toolbar needs at least one <button>.')
+    throw new YesteryearError('invalid-markup', 'toolbar/without-item', 'A toolbar needs at least one <button>.')
   }
 
   const isNativeDisabled = (item: Element) => item.hasAttribute('disabled')

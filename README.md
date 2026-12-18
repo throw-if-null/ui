@@ -1,4 +1,4 @@
-# @throw-if-null/ui
+# @throw-if-null/yesteryear
 
 Design tokens, themes and framework-free HTML components for throw-if-null projects. The markup is
 plain HTML, the stylesheet styles it, and small controllers add the few interaction patterns HTML
@@ -31,7 +31,7 @@ The package is private and published to GitHub Packages.
 3. Install the package.
 
    ```bash
-   npm install @throw-if-null/ui
+   npm install @throw-if-null/yesteryear
    ```
 
 ## Use
@@ -39,11 +39,11 @@ The package is private and published to GitHub Packages.
 Write the markup, link the stylesheet once, and import only the controllers the page needs:
 
 ```html
-<button type="button" class="ui-button">Save</button>
-<button type="button" class="ui-button ui-toggle" aria-pressed="false">Hide sold</button>
+<button type="button" class="y2-button">Save</button>
+<button type="button" class="y2-button y2-toggle" aria-pressed="false">Hide sold</button>
 <script type="module">
-  import { createToggle } from '@throw-if-null/ui/components/toggle'
-  createToggle(document.querySelector('.ui-toggle'))
+  import { createToggle } from '@throw-if-null/yesteryear/components/toggle'
+  createToggle(document.querySelector('.y2-toggle'))
 </script>
 ```
 
@@ -65,7 +65,7 @@ Write the markup, link the stylesheet once, and import only the controllers the 
   | `data-palette` | `teal`, `blue`, `lavender`, `orange`, `brown` | `teal` |
   | `data-mode` | `light`, `dark` | `light` |
 
-  The two axes must be on the same element, because the `--ui-color-*` tokens resolve their palette
+  The two axes must be on the same element, because the `--y2-color-*` tokens resolve their palette
   values on the element that declares them.
 
   ```html
@@ -83,23 +83,23 @@ Write the markup, link the stylesheet once, and import only the controllers the 
 
 ### Cascade layers and Tailwind
 
-All package CSS is in the cascade layer `ui`. Unlayered CSS in the consuming project overrides it.
-A project that also uses layers must declare `ui` before the layer that should win. With Tailwind
+All package CSS is in the cascade layer `y2`. Unlayered CSS in the consuming project overrides it.
+A project that also uses layers must declare `y2` before the layer that should win. With Tailwind
 v4, put this first in the main stylesheet so that utility classes override component styles:
 
 ```css
-@layer theme, base, ui, components, utilities;
+@layer theme, base, y2, components, utilities;
 @import "tailwindcss";
-@import "@throw-if-null/ui/styles.css";
+@import "@throw-if-null/yesteryear/styles.css";
 ```
 
 ## Tokens and themes
 
-Tokens are CSS custom properties with the `--ui-` prefix, in two layers:
+Tokens are CSS custom properties with the `--y2-` prefix, in two layers:
 
-- **Palette** (`--ui-palette-*`): raw values. The palettes define them.
-- **Semantic** (`--ui-color-*`, `--ui-border-width`, `--ui-radius*`, `--ui-shadow*`, `--ui-font-*`,
-  `--ui-space-*`, `--ui-control-height*`, `--ui-icon-size`, `--ui-duration`, `--ui-z-*`): what
+- **Palette** (`--y2-palette-*`): raw values. The palettes define them.
+- **Semantic** (`--y2-color-*`, `--y2-border-width`, `--y2-radius*`, `--y2-shadow*`, `--y2-font-*`,
+  `--y2-space-*`, `--y2-control-height*`, `--y2-icon-size`, `--y2-duration`, `--y2-z-*`): what
   components read. Components never read a palette value.
 
 Retro is the only theme ([D-39](docs/decisions/D-39-retro-is-the-only-theme.md)): its teal
@@ -124,7 +124,7 @@ The markup-only families need no JavaScript: `Button`, `Input`, `InputGroup`, `L
   filled-track pseudo-element; the range itself needs no script.
 - `createToastManager` creates the viewport and toasts; `createToggle`, `createToggleGroup`,
   `createToolbar` and `createTooltip` own one interaction each.
-- DockedPanel's `createDockedPanel` turns Escape inside the panel into a `ui:docked-panel-close-request`.
+- DockedPanel's `createDockedPanel` turns Escape inside the panel into a `y2:docked-panel-close-request`.
 
 Each family's page in the Storybook documents its markup, attributes, keyboard, no-JS behavior,
 controller and browser caveats. [`docs/migration/guide.md`](docs/migration/guide.md) maps the 0.7 React
@@ -132,16 +132,16 @@ exports to this markup.
 
 ## Contract
 
-- The public API is the exports of `src/index.ts`, the `./components/*` subpaths, `@throw-if-null/ui/styles.css`,
+- The public API is the exports of `src/index.ts`, the `./components/*` subpaths, `@throw-if-null/yesteryear/styles.css`,
   the semantic token names, and the `data-palette` and `data-mode` values. The documented
-  `ui-*` classes, configuration attributes and custom properties — the ones each component page's
+  `y2-*` classes, configuration attributes and custom properties — the ones each component page's
   Classes and attributes table lists — are public too: changing one afterwards is a deliberate
   contract revision, with a changeset and a migration note. Undocumented classes, internal custom
-  properties and keyframe names carry the `ui-__` marker and may change in any release; palette token
+  properties and keyframe names carry the `y2-__` marker and may change in any release; palette token
   names are internal
   ([D-38](docs/decisions/D-38-public-classes-and-the-private-marker.md)).
 - Versions follow semver.
-- A controller validates its element, markup and options and raises a `UiError` with a `category` and a
+- A controller validates its element, markup and options and raises a `YesteryearError` with a `category` and a
   `code` ([D-07](docs/decisions/D-07-error-model.md)). The consumer renders the error; the library
   never does.
 - Trust: the consumer supplies the markup, and the controllers validate what they are given. The
@@ -465,5 +465,5 @@ hand. While `main` releases 0.x, a 0.x fix follows the steps above.
    `npm run release` builds the package and runs `changeset publish`. Without `--tag legacy`,
    Changesets publishes under `latest`, and `latest` moves from 1.x to the 0.x fix.
 
-6. Check the dist-tags with `npm view @throw-if-null/ui dist-tags`: `latest` names the 1.x version
+6. Check the dist-tags with `npm view @throw-if-null/yesteryear dist-tags`: `latest` names the 1.x version
    and `legacy` the new 0.x version.

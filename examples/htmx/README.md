@@ -11,7 +11,7 @@ family as it lands; today that is Toggle and Dialog, the two controllers in `src
   whose controlled descendants change; the outer swap replaces a container holding a Dialog and its
   trigger; the out-of-band swap replaces a widget in place.
 - **cleanup-destroys**: a swap removes enhanced elements only after their handles are destroyed.
-  The destroyed toggle ignores clicks and dispatches no `ui:toggle-change`; the destroyed dialog
+  The destroyed toggle ignores clicks and dispatches no `y2:toggle-change`; the destroyed dialog
   does not open through its trigger.
 - **history-restore**: navigating back to a htmx snapshot restores fresh elements that are enhanced
   again, carry the snapshot's state, work, and raise no `invalid-state` error. The mark of a

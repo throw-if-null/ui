@@ -39,5 +39,5 @@ export type { ToolbarHandle, ToolbarOptions } from './toolbar/toolbar.js'
 export { createTooltip, createTooltipGroup } from './tooltip/tooltip.js'
 export type { TooltipGroup, TooltipGroupOptions, TooltipHandle, TooltipOptions, TooltipPlacement } from './tooltip/tooltip.js'
 
-export { UiError } from './ui-error/ui-error.js'
-export type { UiErrorCategory, UiErrorCode } from './ui-error/ui-error.js'
+export { YesteryearError } from './yesteryear-error/yesteryear-error.js'
+export type { YesteryearErrorCategory, YesteryearErrorCode } from './yesteryear-error/yesteryear-error.js'

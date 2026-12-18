@@ -132,16 +132,16 @@
       "id": "import-sets-global",
       "criterion": "Nothing runs on import",
       "file": "src/toolbar/toolbar.ts",
-      "find": "import { UiError } from '../ui-error/ui-error.js'\n",
-      "replace": "import { UiError } from '../ui-error/ui-error.js'\n;(globalThis as unknown as Record<string, unknown>).uiToolbars = []\n",
+      "find": "import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'\n",
+      "replace": "import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'\n;(globalThis as unknown as Record<string, unknown>).uiToolbars = []\n",
       "test": "node-import-global"
     },
     {
       "id": "import-logs",
       "criterion": "Importing the entry writes nothing",
       "file": "src/toolbar/toolbar.ts",
-      "find": "import { UiError } from '../ui-error/ui-error.js'\n",
-      "replace": "import { UiError } from '../ui-error/ui-error.js'\nconsole.log('toolbar')\n",
+      "find": "import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'\n",
+      "replace": "import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'\nconsole.log('toolbar')\n",
       "test": "node-import-handler"
     }
   ]

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { ComponentPropsWithoutRef } from 'react'
-import { createDialog } from '@throw-if-null/ui'
+import { createDialog } from '@throw-if-null/yesteryear'
 
 interface Props {
   id: string
@@ -27,23 +27,23 @@ export function UiDialog({ id, title, description }: Props) {
 
   return (
     <>
-      <button type="button" className="ui-button" {...invoker}>
+      <button type="button" className="y2-button" {...invoker}>
         Open dialog
       </button>
       <dialog
         ref={dialogRef}
         id={id}
-        className="ui-chrome ui-dialog"
+        className="y2-chrome y2-dialog"
         aria-labelledby={`${id}-title`}
         aria-describedby={`${id}-description`}
       >
-        <div className="ui-chrome-titlebar ui-dialog-header">
-          <h2 className="ui-chrome-title" id={`${id}-title`}>{title}</h2>
+        <div className="y2-chrome-titlebar y2-dialog-header">
+          <h2 className="y2-chrome-title" id={`${id}-title`}>{title}</h2>
         </div>
-        <p className="ui-dialog-description" id={`${id}-description`}>{description}</p>
+        <p className="y2-dialog-description" id={`${id}-description`}>{description}</p>
         <form method="dialog">
-          <div className="ui-dialog-footer">
-            <button className="ui-button">Cancel</button>
+          <div className="y2-dialog-footer">
+            <button className="y2-button">Cancel</button>
           </div>
         </form>
       </dialog>

@@ -129,8 +129,8 @@
       "id": "shows-viewport-not-fixed",
       "criterion": "shows-window",
       "file": "src/toast/toast.css",
-      "find": ".ui-toast-viewport {\n  position: fixed;\n  right: var(--ui-space-4);",
-      "replace": ".ui-toast-viewport {\n  right: var(--ui-space-4);",
+      "find": ".y2-toast-viewport {\n  position: fixed;\n  right: var(--y2-space-4);",
+      "replace": ".y2-toast-viewport {\n  right: var(--y2-space-4);",
       "test": "shows"
     },
     {
@@ -145,8 +145,8 @@
       "id": "error-type-attribute",
       "criterion": "error-persists",
       "file": "src/toast/toast.ts",
-      "find": "      if (type !== undefined) {\n        element.setAttribute('data-type', type)",
-      "replace": "      if (false) {\n        element.setAttribute('data-type', type)",
+      "find": "      if (type !== undefined) {\n        element.setAttribute('data-y2-type', type)",
+      "replace": "      if (false) {\n        element.setAttribute('data-y2-type', type)",
       "test": "error"
     },
     {
@@ -161,8 +161,8 @@
       "id": "error-danger-colors",
       "criterion": "error-persists",
       "file": "src/toast/toast.css",
-      "find": ".ui-toast[data-type=\"error\"] > .ui-chrome-titlebar {\n  background-color: var(--ui-color-danger);\n  color: var(--ui-color-danger-text);\n",
-      "replace": ".ui-toast[data-type=\"error\"] > .ui-chrome-titlebar {\n",
+      "find": ".y2-toast[data-y2-type=\"error\"] > .y2-chrome-titlebar {\n  background-color: var(--y2-color-danger);\n  color: var(--y2-color-danger-text);\n",
+      "replace": ".y2-toast[data-y2-type=\"error\"] > .y2-chrome-titlebar {\n",
       "test": "error"
     },
     {
@@ -311,7 +311,7 @@
     },
     {
       "id": "invalid-option-limit",
-      "criterion": "Invalid arguments raise through UiError and leave the DOM unchanged",
+      "criterion": "Invalid arguments raise through YesteryearError and leave the DOM unchanged",
       "file": "src/toast/toast.ts",
       "find": "  if (!(Number.isInteger(limit) && limit >= 0)) {",
       "replace": "  if (false) {",
@@ -319,7 +319,7 @@
     },
     {
       "id": "invalid-option-timeout",
-      "criterion": "Invalid arguments raise through UiError and leave the DOM unchanged",
+      "criterion": "Invalid arguments raise through YesteryearError and leave the DOM unchanged",
       "file": "src/toast/toast.ts",
       "find": "  if (!isTimeout(defaultTimeout)) {",
       "replace": "  if (false) {",
@@ -327,7 +327,7 @@
     },
     {
       "id": "invalid-markup-viewport",
-      "criterion": "Invalid arguments raise through UiError and leave the DOM unchanged",
+      "criterion": "Invalid arguments raise through YesteryearError and leave the DOM unchanged",
       "file": "src/toast/toast.ts",
       "find": "  if (viewport !== undefined && !isElement(viewport)) {",
       "replace": "  if (viewport !== undefined && !isElement(viewport) && false) {",
@@ -335,7 +335,7 @@
     },
     {
       "id": "invalid-toast-title",
-      "criterion": "Invalid arguments raise through UiError and leave the DOM unchanged",
+      "criterion": "Invalid arguments raise through YesteryearError and leave the DOM unchanged",
       "file": "src/toast/toast.ts",
       "find": "      if (typeof titleText !== 'string') {",
       "replace": "      if (false) {",
@@ -343,7 +343,7 @@
     },
     {
       "id": "invalid-toast-description",
-      "criterion": "Invalid arguments raise through UiError and leave the DOM unchanged",
+      "criterion": "Invalid arguments raise through YesteryearError and leave the DOM unchanged",
       "file": "src/toast/toast.ts",
       "find": "      if (description !== undefined && typeof description !== 'string') {",
       "replace": "      if (false) {",
@@ -351,7 +351,7 @@
     },
     {
       "id": "invalid-toast-type",
-      "criterion": "Invalid arguments raise through UiError and leave the DOM unchanged",
+      "criterion": "Invalid arguments raise through YesteryearError and leave the DOM unchanged",
       "file": "src/toast/toast.ts",
       "find": "      if (type !== undefined && type !== 'error') {",
       "replace": "      if (false) {",
@@ -359,7 +359,7 @@
     },
     {
       "id": "invalid-toast-priority",
-      "criterion": "Invalid arguments raise through UiError and leave the DOM unchanged",
+      "criterion": "Invalid arguments raise through YesteryearError and leave the DOM unchanged",
       "file": "src/toast/toast.ts",
       "find": "      if (priority !== undefined && priority !== 'high') {",
       "replace": "      if (priority !== undefined && priority !== 'high' && false) {",
@@ -367,7 +367,7 @@
     },
     {
       "id": "invalid-toast-timeout",
-      "criterion": "Invalid arguments raise through UiError and leave the DOM unchanged",
+      "criterion": "Invalid arguments raise through YesteryearError and leave the DOM unchanged",
       "file": "src/toast/toast.ts",
       "find": "      if (timeout !== undefined && !isTimeout(timeout)) {",
       "replace": "      if (false) {",
@@ -377,8 +377,8 @@
       "id": "close-unknown-id",
       "criterion": "close raises for an id no live toast has",
       "file": "src/toast/toast.ts",
-      "find": "throw new UiError('invalid-argument', 'toast/unknown-id', `No live toast of this manager has the id ${id}.`)",
-      "replace": "throw new UiError('invalid-argument', 'toast/not-this-id', `No live toast of this manager has the id ${id}.`)",
+      "find": "throw new YesteryearError('invalid-argument', 'toast/unknown-id', `No live toast of this manager has the id ${id}.`)",
+      "replace": "throw new YesteryearError('invalid-argument', 'toast/not-this-id', `No live toast of this manager has the id ${id}.`)",
       "test": "close"
     },
     {
@@ -386,7 +386,7 @@
       "criterion": "Closing an already closed toast does nothing",
       "file": "src/toast/toast.ts",
       "find": "        close() {\n          lifecycle.assertLive()\n          closeToast(record)\n        },",
-      "replace": "        close() {\n          lifecycle.assertLive()\n          if (record.closed) throw new UiError('invalid-state', 'toast/destroyed', 'This toast is closed already.')\n          closeToast(record)\n        },",
+      "replace": "        close() {\n          lifecycle.assertLive()\n          if (record.closed) throw new YesteryearError('invalid-state', 'toast/destroyed', 'This toast is closed already.')\n          closeToast(record)\n        },",
       "test": "close"
     },
     {
@@ -433,15 +433,15 @@
       "id": "destroyed-handle-unchecked",
       "criterion": "A destroyed handle raises invalid-state",
       "file": "src/controller-lifecycle/controller-lifecycle.ts",
-      "find": "    assertLive() {\n      if (destroyed) {\n        throw new UiError('invalid-state', `${component}/destroyed`, `This ${component} controller is destroyed.`)\n      }\n    },",
-      "replace": "    assertLive() {\n      if (false) {\n        throw new UiError('invalid-state', `${component}/destroyed`, `This ${component} controller is destroyed.`)\n      }\n    },",
+      "find": "    assertLive() {\n      if (destroyed) {\n        throw new YesteryearError('invalid-state', `${component}/destroyed`, `This ${component} controller is destroyed.`)\n      }\n    },",
+      "replace": "    assertLive() {\n      if (false) {\n        throw new YesteryearError('invalid-state', `${component}/destroyed`, `This ${component} controller is destroyed.`)\n      }\n    },",
       "test": "destroy-created"
     },
     {
       "id": "exit-no-hidden-rule",
       "criterion": "A closing toast gets hidden, fades out and is then removed",
       "file": "src/toast/toast.css",
-      "find": ".ui-toast[hidden] {\n  opacity: 0;\n  translate: 0 var(--ui-space-3);\n  transition:\n    opacity calc(2 * var(--ui-duration)),\n    translate calc(2 * var(--ui-duration)) ease-out,\n    display calc(2 * var(--ui-duration)) allow-discrete;\n}",
+      "find": ".y2-toast[hidden] {\n  opacity: 0;\n  translate: 0 var(--y2-space-3);\n  transition:\n    opacity calc(2 * var(--y2-duration)),\n    translate calc(2 * var(--y2-duration)) ease-out,\n    display calc(2 * var(--y2-duration)) allow-discrete;\n}",
       "replace": "",
       "test": "exit"
     },

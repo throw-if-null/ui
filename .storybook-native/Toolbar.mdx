@@ -12,21 +12,21 @@ buttons keep their own state and behavior; the toolbar only moves focus.
 ## Markup
 
 ```html
-<div role="toolbar" class="ui-chrome ui-toolbar" aria-label="Map tools" aria-orientation="horizontal">
-  <button type="button" class="ui-button ui-toggle" data-variant="ghost" data-size="icon" aria-label="Place pin" aria-pressed="false" aria-describedby="place-pin-tip">
+<div role="toolbar" class="y2-chrome y2-toolbar" aria-label="Map tools" aria-orientation="horizontal">
+  <button type="button" class="y2-button y2-toggle" data-y2-variant="ghost" data-y2-size="icon" aria-label="Place pin" aria-pressed="false" aria-describedby="place-pin-tip">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">…</svg>
   </button>
-  <button type="button" class="ui-button ui-toggle" data-variant="ghost" data-size="icon" aria-label="Draw area" aria-pressed="false" aria-describedby="draw-area-tip">
+  <button type="button" class="y2-button y2-toggle" data-y2-variant="ghost" data-y2-size="icon" aria-label="Draw area" aria-pressed="false" aria-describedby="draw-area-tip">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">…</svg>
   </button>
 </div>
 
-<div id="place-pin-tip" popover="manual" class="ui-tooltip" role="tooltip">Place pin (P)</div>
-<div id="draw-area-tip" popover="manual" class="ui-tooltip" role="tooltip">Draw area (D)</div>
+<div id="place-pin-tip" popover="manual" class="y2-tooltip" role="tooltip">Place pin (P)</div>
+<div id="draw-area-tip" popover="manual" class="y2-tooltip" role="tooltip">Draw area (D)</div>
 ```
 
 ```js
-for (const button of toolbar.querySelectorAll('button.ui-toggle')) createToggle(button)
+for (const button of toolbar.querySelectorAll('button.y2-toggle')) createToggle(button)
 const group = createTooltipGroup({ delay: 0 })
 for (const button of toolbar.querySelectorAll('button[aria-describedby]')) createTooltip(button, { group })
 createToolbar(toolbar)
@@ -52,7 +52,7 @@ createToolbar(toolbar)
     <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
   </thead>
   <tbody>
-    <tr><td>`ui-chrome ui-toolbar`</td><td>the toolbar `<div>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-chrome y2-toolbar`</td><td>the toolbar `<div>`</td><td></td><td></td><td>consumer</td></tr>
     <tr><td>`role`</td><td>the toolbar `<div>`</td><td>`toolbar`</td><td></td><td>consumer</td></tr>
     <tr><td>`aria-label`</td><td>the toolbar `<div>`</td><td>the toolbar's name</td><td></td><td>consumer; the toolbar must be named</td></tr>
     <tr><td>`aria-orientation`</td><td>the toolbar `<div>`</td><td>`horizontal` or `vertical`</td><td>`horizontal`</td><td>consumer</td></tr>
@@ -97,7 +97,7 @@ own `tabindex` and every one is tabbable.
 - The handle has one method:
   - `handle.destroy()`: removes the controller's listeners and the `tabindex` attributes it added,
     and lets the root be enhanced again. A second call does nothing.
-- The controller dispatches no `ui:` event (D-24): the toolbar owns no state of its own, and every
+- The controller dispatches no `y2:` event (D-24): the toolbar owns no state of its own, and every
   state change belongs to the composed control.
 - The controller adds `tabindex` to each item and nothing else. It never writes `aria-pressed`,
   `aria-describedby` or any other attribute a composed controller owns.

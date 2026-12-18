@@ -128,12 +128,12 @@ for (const engine of ENGINES) {
         assert.equal(counts.loadedDialog, 1, 'the outer swap enhanced its dialog more than once')
         assert.equal(counts.swappedToggle, 1, 'the swapped toggle of the out-of-band fragment was enhanced more than once')
         assert.equal(counts.oobReplacement, 1, 'the out-of-band swap enhanced its toggle more than once')
-        assert.deepEqual(counts.errors, [], 'enhancement raised a UiError, so an element was enhanced twice or has wrong markup')
+        assert.deepEqual(counts.errors, [], 'enhancement raised a YesteryearError, so an element was enhanced twice or has wrong markup')
 
         // The inserted components work.
         await page.evaluate(() => {
           window.changes = []
-          document.getElementById('slot-toggle').addEventListener('ui:toggle-change', event => window.changes.push(event.detail))
+          document.getElementById('slot-toggle').addEventListener('y2:toggle-change', event => window.changes.push(event.detail))
         })
         await page.click('#slot-toggle')
         assert.equal(await page.getAttribute('#slot-toggle', 'aria-pressed'), 'true')
@@ -179,10 +179,10 @@ for (const engine of ENGINES) {
           const oob = destroyed('initial-oob-toggle')
           const dialog = destroyed('initial-dialog')
           let toggleChange = null
-          toggle.element.addEventListener('ui:toggle-change', event => { toggleChange = event.detail })
+          toggle.element.addEventListener('y2:toggle-change', event => { toggleChange = event.detail })
           toggle.element.click()
           let oobChange = null
-          oob.element.addEventListener('ui:toggle-change', event => { oobChange = event.detail })
+          oob.element.addEventListener('y2:toggle-change', event => { oobChange = event.detail })
           oob.element.click()
           window.uiTest.initialTrigger.click()
           return {
@@ -207,9 +207,9 @@ for (const engine of ENGINES) {
         assert.equal(report.oobConnected, false, 'the out-of-band swap did not remove the toggle')
         assert.equal(report.dialogConnected, false, 'the outer swap did not remove the dialog')
         assert.equal(report.togglePressed, 'false', 'the destroyed toggle still reacted to a click')
-        assert.equal(report.toggleChange, null, 'the destroyed toggle still dispatched ui:toggle-change')
+        assert.equal(report.toggleChange, null, 'the destroyed toggle still dispatched y2:toggle-change')
         assert.equal(report.oobPressed, 'false', 'the destroyed toggle still reacted to a click')
-        assert.equal(report.oobChange, null, 'the destroyed toggle still dispatched ui:toggle-change')
+        assert.equal(report.oobChange, null, 'the destroyed toggle still dispatched y2:toggle-change')
         assert.equal(report.dialogOpen, false, 'the destroyed dialog still opened through its trigger')
         assert.deepEqual(report.errors, [])
         assert.deepEqual(pageErrors, [])
@@ -251,7 +251,7 @@ for (const engine of ENGINES) {
           const enhanced = window.htmxUi.enhanced.filter(entry => entry.kind === 'toggle' && entry.id === 'initial-toggle')
           const pressedAtRestore = enhanced[1].element.getAttribute('aria-pressed')
           let change = null
-          document.getElementById('initial-toggle').addEventListener('ui:toggle-change', event => { change = event.detail })
+          document.getElementById('initial-toggle').addEventListener('y2:toggle-change', event => { change = event.detail })
           document.getElementById('initial-toggle').click()
           return {
             enhancements: enhanced.length,
@@ -271,7 +271,7 @@ for (const engine of ENGINES) {
         assert.equal(report.pageTwoDestroyedBeforeRestore, true, 'the restore removed page two while its toggle handle was live')
         assert.equal(report.pressedAfterClick, 'false', 'the restored toggle did not react to a click')
         assert.deepEqual(report.change, { pressed: false })
-        assert.deepEqual(report.errors, [], 'the restore raised a UiError, so an element was enhanced twice or has wrong markup')
+        assert.deepEqual(report.errors, [], 'the restore raised a YesteryearError, so an element was enhanced twice or has wrong markup')
         assert.equal(new URL(page.url()).pathname, `${MOUNT}index.html`)
         assert.deepEqual(pageErrors, [])
         await context.close()

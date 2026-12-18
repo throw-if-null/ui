@@ -1,22 +1,22 @@
-.ui-separator {
+.y2-separator {
   flex-shrink: 0;
   border: none;
-  background-color: var(--ui-color-divider);
+  background-color: var(--y2-color-divider);
 }
 
 /* A horizontal separator: an <hr>, whose orientation is implicit. Only a vertical one carries
    aria-orientation="vertical". */
-.ui-separator:not([aria-orientation="vertical"]) {
+.y2-separator:not([aria-orientation="vertical"]) {
   width: 100%;
   height: 1px;
 }
 
-.ui-separator[aria-orientation="vertical"] {
+.y2-separator[aria-orientation="vertical"] {
   align-self: stretch;
   width: 1px;
 }
 
 /* The browser stylesheet gives <hr> a 0.5em margin, which the separator resets. */
-hr.ui-separator {
+hr.y2-separator {
   margin: 0;
 }

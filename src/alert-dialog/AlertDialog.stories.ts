@@ -7,17 +7,17 @@ import { createAlertDialog } from '../index.js'
 // activated. The result line shows that value and the number of deletions, so Cancel and Delete
 // stay distinguishable after the dialog closes.
 const deleteDialog = (id: string) => `
-  <button type="button" class="ui-button" data-variant="danger" commandfor="${id}" command="show-modal">Open delete dialog</button>
+  <button type="button" class="y2-button" data-y2-variant="danger" commandfor="${id}" command="show-modal">Open delete dialog</button>
   <p role="status" data-result>No result yet.</p>
-  <dialog role="alertdialog" class="ui-chrome ui-alert-dialog" id="${id}" aria-labelledby="${id}-title" aria-describedby="${id}-description">
-    <div class="ui-chrome-titlebar ui-alert-dialog-header">
-      <h2 class="ui-chrome-title" id="${id}-title">Delete this item?</h2>
+  <dialog role="alertdialog" class="y2-chrome y2-alert-dialog" id="${id}" aria-labelledby="${id}-title" aria-describedby="${id}-description">
+    <div class="y2-chrome-titlebar y2-alert-dialog-header">
+      <h2 class="y2-chrome-title" id="${id}-title">Delete this item?</h2>
     </div>
-    <p class="ui-alert-dialog-description" id="${id}-description">The item and its log are deleted for all users.</p>
+    <p class="y2-alert-dialog-description" id="${id}-description">The item and its log are deleted for all users.</p>
     <form method="dialog">
-      <div class="ui-alert-dialog-footer">
-        <button class="ui-button" data-variant="secondary" value="cancel">Cancel</button>
-        <button class="ui-button" data-variant="danger" value="confirm">Delete item</button>
+      <div class="y2-alert-dialog-footer">
+        <button class="y2-button" data-y2-variant="secondary" value="cancel">Cancel</button>
+        <button class="y2-button" data-y2-variant="danger" value="confirm">Delete item</button>
       </div>
     </form>
   </dialog>`

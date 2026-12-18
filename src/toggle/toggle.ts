@@ -1,7 +1,7 @@
 import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'
-import { UiError } from '../ui-error/ui-error.js'
+import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'
 
-/** The `detail` of the `ui:toggle-change` event. */
+/** The `detail` of the `y2:toggle-change` event. */
 export interface ToggleChangeDetail {
   /** Whether the toggle is pressed after the change. */
   readonly pressed: boolean
@@ -9,7 +9,7 @@ export interface ToggleChangeDetail {
 
 declare global {
   interface GlobalEventHandlersEventMap {
-    'ui:toggle-change': CustomEvent<ToggleChangeDetail>
+    'y2:toggle-change': CustomEvent<ToggleChangeDetail>
   }
 }
 
@@ -32,11 +32,11 @@ export interface ToggleHandle {
 /**
  * Makes a `<button>` with `aria-pressed="true"` or `aria-pressed="false"` a toggle. Each click on it,
  * including the click a browser dispatches for Enter and Space, flips `aria-pressed` and then
- * dispatches `ui:toggle-change` on the button. The event bubbles, is not cancelable and is not
+ * dispatches `y2:toggle-change` on the button. The event bubbles, is not cancelable and is not
  * composed. A disabled button receives no click. The controller adds no attribute, and it writes
  * `aria-pressed` until `destroy()`.
  *
- * Raises a `UiError` and leaves the element as it was:
+ * Raises a `YesteryearError` and leaves the element as it was:
  *
  * - `invalid-markup` `toggle/not-a-button`: `root` is not a `<button>`.
  * - `invalid-state` `toggle/already-enhanced`: `root` already has a toggle controller.
@@ -47,11 +47,11 @@ export interface ToggleHandle {
  */
 export function createToggle(root: Element): ToggleHandle {
   if ((root as Element | null | undefined)?.localName !== 'button') {
-    throw new UiError('invalid-markup', 'toggle/not-a-button', 'createToggle needs a <button> element.')
+    throw new YesteryearError('invalid-markup', 'toggle/not-a-button', 'createToggle needs a <button> element.')
   }
   const initial = root.getAttribute('aria-pressed')
   if (initial !== 'true' && initial !== 'false') {
-    throw new UiError('invalid-markup', 'toggle/invalid-pressed', 'A toggle needs aria-pressed="true" or aria-pressed="false".')
+    throw new YesteryearError('invalid-markup', 'toggle/invalid-pressed', 'A toggle needs aria-pressed="true" or aria-pressed="false".')
   }
   const lifecycle = createControllerLifecycle(root, 'toggle')
   const isPressed = () => root.getAttribute('aria-pressed') === 'true'
@@ -60,7 +60,7 @@ export function createToggle(root: Element): ToggleHandle {
   root.addEventListener('click', () => {
     const pressed = !isPressed()
     write(pressed)
-    root.dispatchEvent(new CustomEvent<ToggleChangeDetail>('ui:toggle-change', { bubbles: true, detail: { pressed } }))
+    root.dispatchEvent(new CustomEvent<ToggleChangeDetail>('y2:toggle-change', { bubbles: true, detail: { pressed } }))
   }, { signal: lifecycle.signal })
 
   return {
@@ -71,7 +71,7 @@ export function createToggle(root: Element): ToggleHandle {
     setPressed(pressed) {
       lifecycle.assertLive()
       if (typeof pressed !== 'boolean') {
-        throw new UiError('invalid-argument', 'toggle/not-a-boolean', 'setPressed takes true or false.')
+        throw new YesteryearError('invalid-argument', 'toggle/not-a-boolean', 'setPressed takes true or false.')
       }
       write(pressed)
     },

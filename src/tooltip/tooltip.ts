@@ -1,5 +1,5 @@
 import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'
-import { UiError } from '../ui-error/ui-error.js'
+import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'
 import { positionPopup } from '../positioning/positioning.js'
 import type { PopupPlacement, PopupPosition } from '../positioning/positioning.js'
 
@@ -63,7 +63,7 @@ export interface TooltipHandle {
 }
 
 /** Marks an object a `createTooltipGroup` call created, so `createTooltip` can accept only those. */
-const GROUP_MARK = Symbol.for('@throw-if-null/ui:tooltip-group')
+const GROUP_MARK = Symbol.for('@throw-if-null/yesteryear:tooltip-group')
 /** The tooltip of a group that is shown, if any; the slot the group's instant-open rule reads. */
 const GROUP_CURRENT = Symbol('tooltip-group-current')
 
@@ -81,20 +81,20 @@ const isNonNegativeNumber = (value: unknown): value is number =>
  * it needs no `destroy()`. It is a plain object, so two groups are independent and a caller that
  * keeps no reference to one collects it.
  *
- * Raises a `UiError` before it returns anything:
+ * Raises a `YesteryearError` before it returns anything:
  * - `invalid-argument` `tooltip/invalid-option`: `options` is not an object, or `delay` or
  *   `closeDelay` is not a number of ms `0` or more.
  */
 export function createTooltipGroup(options: TooltipGroupOptions = {}): TooltipGroup {
   if (typeof options !== 'object' || options === null) {
-    throw new UiError('invalid-argument', 'tooltip/invalid-option', 'The options of createTooltipGroup must be an object.')
+    throw new YesteryearError('invalid-argument', 'tooltip/invalid-option', 'The options of createTooltipGroup must be an object.')
   }
   const { delay = 600, closeDelay = 0 } = options
   if (!isNonNegativeNumber(delay)) {
-    throw new UiError('invalid-argument', 'tooltip/invalid-option', 'delay must be a number of ms, 0 or more.')
+    throw new YesteryearError('invalid-argument', 'tooltip/invalid-option', 'delay must be a number of ms, 0 or more.')
   }
   if (!isNonNegativeNumber(closeDelay)) {
-    throw new UiError('invalid-argument', 'tooltip/invalid-option', 'closeDelay must be a number of ms, 0 or more.')
+    throw new YesteryearError('invalid-argument', 'tooltip/invalid-option', 'closeDelay must be a number of ms, 0 or more.')
   }
   const group: TooltipGroupRecord = { delay, closeDelay, [GROUP_CURRENT]: null }
   Object.defineProperty(group, GROUP_MARK, { value: true })
@@ -115,11 +115,11 @@ export function createTooltipGroup(options: TooltipGroupOptions = {}): TooltipGr
  * controller never writes. The tooltip is positioned by the controller while it is open; the markup
  * sets no position.
  *
- * It raises no `ui:` event: the vocabulary of D-24 has `change` for state the controller owns and
+ * It raises no `y2:` event: the vocabulary of D-24 has `change` for state the controller owns and
  * `close-request` for a close it does not perform, and a tooltip's show and hide are neither — a
  * visual description has no state a caller reads back and every close is the controller's own.
  *
- * Raises a `UiError` before it changes anything:
+ * Raises a `YesteryearError` before it changes anything:
  *
  * - `invalid-markup` `tooltip/not-a-button`: `trigger` is not a `<button>`.
  * - `invalid-argument` `tooltip/invalid-option`: `options` is not an object, `delay` or `closeDelay`
@@ -133,30 +133,30 @@ export function createTooltipGroup(options: TooltipGroupOptions = {}): TooltipGr
 export function createTooltip(trigger: HTMLButtonElement, options: TooltipOptions = {}): TooltipHandle {
   // The type tag rather than instanceof, so that a trigger from another window passes too.
   if (Object.prototype.toString.call(trigger) !== '[object HTMLButtonElement]') {
-    throw new UiError('invalid-markup', 'tooltip/not-a-button', 'createTooltip needs a <button> element as the trigger.')
+    throw new YesteryearError('invalid-markup', 'tooltip/not-a-button', 'createTooltip needs a <button> element as the trigger.')
   }
   if (typeof options !== 'object' || options === null) {
-    throw new UiError('invalid-argument', 'tooltip/invalid-option', 'The options of createTooltip must be an object.')
+    throw new YesteryearError('invalid-argument', 'tooltip/invalid-option', 'The options of createTooltip must be an object.')
   }
   const { group, delay, closeDelay, placement = 'top', sideOffset = 6 } = options
   if (delay !== undefined && !isNonNegativeNumber(delay)) {
-    throw new UiError('invalid-argument', 'tooltip/invalid-option', 'delay must be a number of ms, 0 or more.')
+    throw new YesteryearError('invalid-argument', 'tooltip/invalid-option', 'delay must be a number of ms, 0 or more.')
   }
   if (closeDelay !== undefined && !isNonNegativeNumber(closeDelay)) {
-    throw new UiError('invalid-argument', 'tooltip/invalid-option', 'closeDelay must be a number of ms, 0 or more.')
+    throw new YesteryearError('invalid-argument', 'tooltip/invalid-option', 'closeDelay must be a number of ms, 0 or more.')
   }
   if (!PLACEMENTS.includes(placement)) {
-    throw new UiError('invalid-argument', 'tooltip/invalid-option', `placement is ${JSON.stringify(placement)}; use one of ${PLACEMENTS.join(', ')}.`)
+    throw new YesteryearError('invalid-argument', 'tooltip/invalid-option', `placement is ${JSON.stringify(placement)}; use one of ${PLACEMENTS.join(', ')}.`)
   }
   if (!isNonNegativeNumber(sideOffset)) {
-    throw new UiError('invalid-argument', 'tooltip/invalid-option', 'sideOffset must be a number of px, 0 or more.')
+    throw new YesteryearError('invalid-argument', 'tooltip/invalid-option', 'sideOffset must be a number of px, 0 or more.')
   }
   if (group !== undefined && (typeof group !== 'object' || group === null || !Object.hasOwn(group, GROUP_MARK))) {
-    throw new UiError('invalid-argument', 'tooltip/invalid-option', 'group must be a createTooltipGroup result.')
+    throw new YesteryearError('invalid-argument', 'tooltip/invalid-option', 'group must be a createTooltipGroup result.')
   }
   const describedBy = trigger.getAttribute('aria-describedby')
   if (describedBy === null || describedBy.trim() === '') {
-    throw new UiError('invalid-markup', 'tooltip/not-a-trigger', 'A tooltip trigger needs an aria-describedby that names the tooltip.')
+    throw new YesteryearError('invalid-markup', 'tooltip/not-a-trigger', 'A tooltip trigger needs an aria-describedby that names the tooltip.')
   }
   const root = trigger.getRootNode()
   // A document and a shadow root have getElementById; a tree that is not in the page yet, such as a
@@ -167,7 +167,7 @@ export function createTooltip(trigger: HTMLButtonElement, options: TooltipOption
       : (root as ParentNode).querySelector(`#${CSS.escape(id)}`)
   const tooltip = describedBy.trim().split(/\s+/).map(byId).find(part => part !== null && part.hasAttribute('popover') && 'showPopover' in part) ?? null
   if (tooltip === null) {
-    throw new UiError('invalid-markup', 'tooltip/no-tooltip', `No element with a popover attribute sits at the ids the trigger's aria-describedby (${describedBy.trim()}) lists.`)
+    throw new YesteryearError('invalid-markup', 'tooltip/no-tooltip', `No element with a popover attribute sits at the ids the trigger's aria-describedby (${describedBy.trim()}) lists.`)
   }
   const tooltipElement = tooltip as HTMLElement
   const groupRecord = group === undefined ? null : (group as TooltipGroupRecord)
@@ -256,7 +256,7 @@ export function createTooltip(trigger: HTMLButtonElement, options: TooltipOption
     for (const property of ['left', 'top', '--available-height', '--anchor-width', '--transform-origin']) {
       tooltipElement.style.removeProperty(property)
     }
-    tooltipElement.removeAttribute('data-side')
+    tooltipElement.removeAttribute('data-y2-side')
     tooltipElement.removeAttribute('data-align')
     // removeProperty leaves an empty style attribute, which the browser serializes as style="".
     if (tooltipElement.getAttribute('style') === '') tooltipElement.removeAttribute('style')

@@ -1,91 +1,91 @@
-.ui-slider {
+.y2-slider {
   width: 100%;
 }
 
 /* :disabled on the <input type="range">. */
-.ui-slider:disabled {
+.y2-slider:disabled {
   opacity: 0.5;
 }
 
 /* The input is the slider: it is the track, and the thumb overflows it by half its height on each
    side, which the block margin leaves room for. */
-input.ui-slider {
+input.y2-slider {
   appearance: none;
   box-sizing: border-box;
-  height: calc(0.5rem + 2 * var(--ui-border-width));
+  height: calc(0.5rem + 2 * var(--y2-border-width));
   padding: 0;
-  margin-block: var(--ui-space-2);
-  border: var(--ui-border-width) solid var(--ui-color-border);
-  border-radius: var(--ui-radius-sm);
-  background-color: var(--ui-color-track);
-  /* The filled part of the track. A consumer's explicit --ui-slider-fill overrides the fill the
-     createSlider controller synchronizes into --ui-slider-sync; with neither set the gradient is
+  margin-block: var(--y2-space-2);
+  border: var(--y2-border-width) solid var(--y2-color-border);
+  border-radius: var(--y2-radius-sm);
+  background-color: var(--y2-color-track);
+  /* The filled part of the track. A consumer's explicit --y2-slider-fill overrides the fill the
+     createSlider controller synchronizes into --y2-slider-sync; with neither set the gradient is
      invalid at computed-value time and paints nothing, leaving the fill to the engine: Firefox's
      live ::-moz-range-progress below, or none where the engine has no live filled track. */
-  --ui-__slider-gradient: linear-gradient(
+  --y2-__slider-gradient: linear-gradient(
     to right,
-    var(--ui-color-accent) 0 var(--ui-slider-fill, var(--ui-slider-sync)),
-    var(--ui-color-track) var(--ui-slider-fill, var(--ui-slider-sync)) 100%
+    var(--y2-color-accent) 0 var(--y2-slider-fill, var(--y2-slider-sync)),
+    var(--y2-color-track) var(--y2-slider-fill, var(--y2-slider-sync)) 100%
   );
-  background-image: var(--ui-__slider-gradient);
+  background-image: var(--y2-__slider-gradient);
 }
 
-input.ui-slider::-webkit-slider-runnable-track {
+input.y2-slider::-webkit-slider-runnable-track {
   background: transparent;
 }
 
-input.ui-slider::-webkit-slider-thumb {
+input.y2-slider::-webkit-slider-thumb {
   appearance: none;
   box-sizing: border-box;
   width: 1rem;
   height: 1rem;
-  border: var(--ui-border-width) solid var(--ui-color-border);
-  border-radius: var(--ui-radius-sm);
-  background-color: var(--ui-color-surface-raised);
-  box-shadow: var(--ui-shadow-pressed);
+  border: var(--y2-border-width) solid var(--y2-color-border);
+  border-radius: var(--y2-radius-sm);
+  background-color: var(--y2-color-surface-raised);
+  box-shadow: var(--y2-shadow-pressed);
   margin-top: calc((0.5rem - 1rem) / 2);
 }
 
-input.ui-slider::-moz-range-track {
+input.y2-slider::-moz-range-track {
   background: transparent;
   /* Firefox's default track is a thin band; the gradient above fills the input's whole height, so
      the track and the progress match it. */
   height: 0.5rem;
 }
 
-input.ui-slider::-moz-range-thumb {
+input.y2-slider::-moz-range-thumb {
   box-sizing: border-box;
   width: 1rem;
   height: 1rem;
-  border: var(--ui-border-width) solid var(--ui-color-border);
-  border-radius: var(--ui-radius-sm);
-  background-color: var(--ui-color-surface-raised);
-  box-shadow: var(--ui-shadow-pressed);
+  border: var(--y2-border-width) solid var(--y2-color-border);
+  border-radius: var(--y2-radius-sm);
+  background-color: var(--y2-color-surface-raised);
+  box-shadow: var(--y2-shadow-pressed);
 }
 
 /* Firefox's live filled track, which follows the range's value without a script. A percentage
-   substituted for a color is invalid at computed-value time, so an explicit --ui-slider-fill or
-   the controller's --ui-slider-sync turns the progress transparent and the gradient above paints
+   substituted for a color is invalid at computed-value time, so an explicit --y2-slider-fill or
+   the controller's --y2-slider-sync turns the progress transparent and the gradient above paints
    the fill. The height matches the gradient's, the input's content box. */
-input.ui-slider::-moz-range-progress {
-  background-color: var(--ui-slider-fill, var(--ui-slider-sync, var(--ui-color-accent)));
-  border-radius: calc(var(--ui-radius-sm) - var(--ui-border-width));
+input.y2-slider::-moz-range-progress {
+  background-color: var(--y2-slider-fill, var(--y2-slider-sync, var(--y2-color-accent)));
+  border-radius: calc(var(--y2-radius-sm) - var(--y2-border-width));
   height: 0.5rem;
 }
 
 /* The focus ring sits on the input itself, which is the whole slider. */
-.ui-slider:focus-visible {
-  outline: 2px solid var(--ui-color-focus);
+.y2-slider:focus-visible {
+  outline: 2px solid var(--y2-color-focus);
   outline-offset: 2px;
 }
 
 /* In right-to-left writing the minimum is at the right end, where the browser also puts the thumb,
    so the fill runs from the right. :dir() follows the inherited direction. Firefox mirrors its
    progress pseudo-element itself. */
-.ui-slider:dir(rtl) {
-  --ui-__slider-gradient: linear-gradient(
+.y2-slider:dir(rtl) {
+  --y2-__slider-gradient: linear-gradient(
     to left,
-    var(--ui-color-accent) 0 var(--ui-slider-fill, var(--ui-slider-sync)),
-    var(--ui-color-track) var(--ui-slider-fill, var(--ui-slider-sync)) 100%
+    var(--y2-color-accent) 0 var(--y2-slider-fill, var(--y2-slider-sync)),
+    var(--y2-color-track) var(--y2-slider-fill, var(--y2-slider-sync)) 100%
   );
 }

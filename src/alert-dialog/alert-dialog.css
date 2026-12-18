@@ -1,39 +1,39 @@
-.ui-alert-dialog {
+.y2-alert-dialog {
   position: fixed;
   top: 50%;
   left: 50%;
-  z-index: var(--ui-z-overlay);
+  z-index: var(--y2-z-overlay);
   display: flex;
   flex-direction: column;
-  gap: var(--ui-space-4);
-  width: min(26rem, calc(100vw - 2 * var(--ui-space-4)));
-  max-height: calc(100dvh - 2 * var(--ui-space-4));
+  gap: var(--y2-space-4);
+  width: min(26rem, calc(100vw - 2 * var(--y2-space-4)));
+  max-height: calc(100dvh - 2 * var(--y2-space-4));
   overflow: auto;
-  padding: var(--ui-space-4);
+  padding: var(--y2-space-4);
   translate: -50% -50%;
   transition:
-    opacity var(--ui-duration),
-    scale var(--ui-duration);
+    opacity var(--y2-duration),
+    scale var(--y2-duration);
 }
 
 /* The native <dialog>. The browser's stylesheet centers a modal dialog with `inset: 0` and
    `margin: auto` and limits its width, which the position and size above replace. `display: flex`
    above would show a closed dialog, so a closed one is hidden again. */
-dialog.ui-alert-dialog {
+dialog.y2-alert-dialog {
   right: auto;
   bottom: auto;
   max-width: none;
   margin: 0;
 }
 
-dialog.ui-alert-dialog:not([open]) {
+dialog.y2-alert-dialog:not([open]) {
   display: none;
   opacity: 0;
   scale: 0.96;
 }
 
 @starting-style {
-  dialog.ui-alert-dialog[open] {
+  dialog.y2-alert-dialog[open] {
     opacity: 0;
     scale: 0.96;
   }
@@ -43,32 +43,32 @@ dialog.ui-alert-dialog:not([open]) {
    without `overlay` removes it from the top layer at once, so there it closes without the
    transition (D-05). */
 @supports (overlay: auto) {
-  dialog.ui-alert-dialog {
+  dialog.y2-alert-dialog {
     transition:
-      opacity var(--ui-duration),
-      scale var(--ui-duration),
-      display var(--ui-duration) allow-discrete,
-      overlay var(--ui-duration) allow-discrete;
+      opacity var(--y2-duration),
+      scale var(--y2-duration),
+      display var(--y2-duration) allow-discrete,
+      overlay var(--y2-duration) allow-discrete;
   }
 }
 
 /* The page behind an open modal alert dialog does not scroll. */
-:root:has(dialog.ui-alert-dialog:modal) {
+:root:has(dialog.y2-alert-dialog:modal) {
   overflow: hidden;
 }
 
-.ui-alert-dialog-header {
-  margin: calc(-1 * var(--ui-space-4)) calc(-1 * var(--ui-space-4)) 0;
+.y2-alert-dialog-header {
+  margin: calc(-1 * var(--y2-space-4)) calc(-1 * var(--y2-space-4)) 0;
 }
 
-.ui-alert-dialog-description {
+.y2-alert-dialog-description {
   margin: 0;
-  color: var(--ui-color-text-muted);
+  color: var(--y2-color-text-muted);
 }
 
-.ui-alert-dialog-footer {
+.y2-alert-dialog-footer {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: var(--ui-space-2);
+  gap: var(--y2-space-2);
 }

@@ -9,10 +9,10 @@
  * tokens in src/tokens/tokens.css (D-39); this file holds only the color axes:
  *
  * - data-palette: teal (the default), blue, lavender, orange or brown. A palette sets the
- *   --ui-palette-* values below.
- * - data-mode: light (the default) or dark. A mode maps the palette values to the --ui-color-*
+ *   --y2-palette-* values below.
+ * - data-mode: light (the default) or dark. A mode maps the palette values to the --y2-color-*
  *   tokens.
- * They must be on the same element because the --ui-color-* tokens resolve their palette values
+ * They must be on the same element because the --y2-color-* tokens resolve their palette values
  * on the element that declares them.
  *
  * In every palette and mode, text meets WCAG AA contrast (4.5:1) on every surface it is used on,
@@ -23,105 +23,105 @@
 [data-mode="dark"] {
   color-scheme: dark;
 
-  --ui-color-bg: var(--ui-palette-neutral-950);
-  --ui-color-surface: var(--ui-palette-neutral-900);
-  --ui-color-surface-raised: var(--ui-palette-neutral-850);
-  --ui-color-surface-sunken: var(--ui-palette-neutral-950);
-  --ui-color-surface-hover: var(--ui-palette-neutral-800);
-  --ui-color-text: var(--ui-palette-neutral-100);
-  --ui-color-text-muted: var(--ui-palette-neutral-400);
-  --ui-color-border: var(--ui-palette-neutral-500);
-  --ui-color-divider: var(--ui-palette-neutral-700);
-  --ui-color-focus: var(--ui-palette-purple-300);
-  --ui-color-highlight: var(--ui-palette-primary-dark);
-  --ui-color-highlight-text: var(--ui-palette-neutral-100);
-  --ui-color-overlay: rgb(0 0 0 / 0.5);
-  --ui-color-tooltip: var(--ui-palette-neutral-100);
-  --ui-color-tooltip-text: var(--ui-palette-neutral-800);
-  --ui-color-track: var(--ui-palette-neutral-950);
+  --y2-color-bg: var(--y2-palette-neutral-950);
+  --y2-color-surface: var(--y2-palette-neutral-900);
+  --y2-color-surface-raised: var(--y2-palette-neutral-850);
+  --y2-color-surface-sunken: var(--y2-palette-neutral-950);
+  --y2-color-surface-hover: var(--y2-palette-neutral-800);
+  --y2-color-text: var(--y2-palette-neutral-100);
+  --y2-color-text-muted: var(--y2-palette-neutral-400);
+  --y2-color-border: var(--y2-palette-neutral-500);
+  --y2-color-divider: var(--y2-palette-neutral-700);
+  --y2-color-focus: var(--y2-palette-purple-300);
+  --y2-color-highlight: var(--y2-palette-primary-dark);
+  --y2-color-highlight-text: var(--y2-palette-neutral-100);
+  --y2-color-overlay: rgb(0 0 0 / 0.5);
+  --y2-color-tooltip: var(--y2-palette-neutral-100);
+  --y2-color-tooltip-text: var(--y2-palette-neutral-800);
+  --y2-color-track: var(--y2-palette-neutral-950);
 }
 
 /* Slate-blue title bars, amber accents. */
 [data-palette="blue"] {
-  --ui-palette-neutral-50: #f2f9ff;
-  --ui-palette-neutral-100: #eaf1f8;
-  --ui-palette-neutral-200: #e0e7ee;
-  --ui-palette-neutral-300: #dce2e9;
-  --ui-palette-neutral-400: #acb2b9;
-  --ui-palette-neutral-500: #81878d;
-  --ui-palette-neutral-600: #5d6369;
-  --ui-palette-neutral-700: #41464c;
-  --ui-palette-neutral-800: #2f3439;
-  --ui-palette-neutral-850: #272c31;
-  --ui-palette-neutral-900: #1f2329;
-  --ui-palette-neutral-950: #151a1f;
-  --ui-palette-primary: #335e89;
-  --ui-palette-primary-light: #d0e0f2;
-  --ui-palette-primary-dark: #263c54;
-  --ui-palette-accent: #edb65c;
-  --ui-palette-accent-hover: #f4ca84;
+  --y2-palette-neutral-50: #f2f9ff;
+  --y2-palette-neutral-100: #eaf1f8;
+  --y2-palette-neutral-200: #e0e7ee;
+  --y2-palette-neutral-300: #dce2e9;
+  --y2-palette-neutral-400: #acb2b9;
+  --y2-palette-neutral-500: #81878d;
+  --y2-palette-neutral-600: #5d6369;
+  --y2-palette-neutral-700: #41464c;
+  --y2-palette-neutral-800: #2f3439;
+  --y2-palette-neutral-850: #272c31;
+  --y2-palette-neutral-900: #1f2329;
+  --y2-palette-neutral-950: #151a1f;
+  --y2-palette-primary: #335e89;
+  --y2-palette-primary-light: #d0e0f2;
+  --y2-palette-primary-dark: #263c54;
+  --y2-palette-accent: #edb65c;
+  --y2-palette-accent-hover: #f4ca84;
 }
 
 /* Violet title bars, rose accents. */
 [data-palette="lavender"] {
-  --ui-palette-neutral-50: #f8f6ff;
-  --ui-palette-neutral-100: #f0eef9;
-  --ui-palette-neutral-200: #e7e5ef;
-  --ui-palette-neutral-300: #e2e0ea;
-  --ui-palette-neutral-400: #b1afb9;
-  --ui-palette-neutral-500: #86858e;
-  --ui-palette-neutral-600: #626169;
-  --ui-palette-neutral-700: #46444c;
-  --ui-palette-neutral-800: #33323a;
-  --ui-palette-neutral-850: #2c2a32;
-  --ui-palette-neutral-900: #232229;
-  --ui-palette-neutral-950: #1a181f;
-  --ui-palette-primary: #675793;
-  --ui-palette-primary-light: #e3dbf4;
-  --ui-palette-primary-dark: #3e3656;
-  --ui-palette-accent: #efa1b2;
-  --ui-palette-accent-hover: #f6b7c4;
+  --y2-palette-neutral-50: #f8f6ff;
+  --y2-palette-neutral-100: #f0eef9;
+  --y2-palette-neutral-200: #e7e5ef;
+  --y2-palette-neutral-300: #e2e0ea;
+  --y2-palette-neutral-400: #b1afb9;
+  --y2-palette-neutral-500: #86858e;
+  --y2-palette-neutral-600: #626169;
+  --y2-palette-neutral-700: #46444c;
+  --y2-palette-neutral-800: #33323a;
+  --y2-palette-neutral-850: #2c2a32;
+  --y2-palette-neutral-900: #232229;
+  --y2-palette-neutral-950: #1a181f;
+  --y2-palette-primary: #675793;
+  --y2-palette-primary-light: #e3dbf4;
+  --y2-palette-primary-dark: #3e3656;
+  --y2-palette-accent: #efa1b2;
+  --y2-palette-accent-hover: #f6b7c4;
 }
 
 /* Orange title bars with dark text, teal accents. */
 [data-palette="orange"] {
-  --ui-palette-neutral-50: #fdf7ef;
-  --ui-palette-neutral-100: #f6efe8;
-  --ui-palette-neutral-200: #ece5de;
-  --ui-palette-neutral-300: #e7e0d9;
-  --ui-palette-neutral-400: #b6b0a9;
-  --ui-palette-neutral-500: #8b857f;
-  --ui-palette-neutral-600: #67615b;
-  --ui-palette-neutral-700: #4a443f;
-  --ui-palette-neutral-800: #37322d;
-  --ui-palette-neutral-850: #2f2a25;
-  --ui-palette-neutral-900: #27221d;
-  --ui-palette-neutral-950: #1d1914;
-  --ui-palette-primary: #e88f44;
-  --ui-palette-primary-light: #f7dcc3;
-  --ui-palette-primary-dark: #513721;
-  --ui-palette-on-primary: var(--ui-palette-neutral-800);
-  --ui-palette-accent: #67bdb2;
-  --ui-palette-accent-hover: #89cdc3;
+  --y2-palette-neutral-50: #fdf7ef;
+  --y2-palette-neutral-100: #f6efe8;
+  --y2-palette-neutral-200: #ece5de;
+  --y2-palette-neutral-300: #e7e0d9;
+  --y2-palette-neutral-400: #b6b0a9;
+  --y2-palette-neutral-500: #8b857f;
+  --y2-palette-neutral-600: #67615b;
+  --y2-palette-neutral-700: #4a443f;
+  --y2-palette-neutral-800: #37322d;
+  --y2-palette-neutral-850: #2f2a25;
+  --y2-palette-neutral-900: #27221d;
+  --y2-palette-neutral-950: #1d1914;
+  --y2-palette-primary: #e88f44;
+  --y2-palette-primary-light: #f7dcc3;
+  --y2-palette-primary-dark: #513721;
+  --y2-palette-on-primary: var(--y2-palette-neutral-800);
+  --y2-palette-accent: #67bdb2;
+  --y2-palette-accent-hover: #89cdc3;
 }
 
 /* Brown title bars, mustard accents. */
 [data-palette="brown"] {
-  --ui-palette-neutral-50: #fff6ed;
-  --ui-palette-neutral-100: #f8eee5;
-  --ui-palette-neutral-200: #eee4dc;
-  --ui-palette-neutral-300: #e9dfd7;
-  --ui-palette-neutral-400: #b8afa7;
-  --ui-palette-neutral-500: #8d847c;
-  --ui-palette-neutral-600: #696059;
-  --ui-palette-neutral-700: #4c443d;
-  --ui-palette-neutral-800: #39322b;
-  --ui-palette-neutral-850: #312a23;
-  --ui-palette-neutral-900: #28211b;
-  --ui-palette-neutral-950: #1f1812;
-  --ui-palette-primary: #724f37;
-  --ui-palette-primary-light: #efdac6;
-  --ui-palette-primary-dark: #4b3726;
-  --ui-palette-accent: #ddbe5f;
-  --ui-palette-accent-hover: #e8cf83;
+  --y2-palette-neutral-50: #fff6ed;
+  --y2-palette-neutral-100: #f8eee5;
+  --y2-palette-neutral-200: #eee4dc;
+  --y2-palette-neutral-300: #e9dfd7;
+  --y2-palette-neutral-400: #b8afa7;
+  --y2-palette-neutral-500: #8d847c;
+  --y2-palette-neutral-600: #696059;
+  --y2-palette-neutral-700: #4c443d;
+  --y2-palette-neutral-800: #39322b;
+  --y2-palette-neutral-850: #312a23;
+  --y2-palette-neutral-900: #28211b;
+  --y2-palette-neutral-950: #1f1812;
+  --y2-palette-primary: #724f37;
+  --y2-palette-primary-light: #efdac6;
+  --y2-palette-primary-dark: #4b3726;
+  --y2-palette-accent: #ddbe5f;
+  --y2-palette-accent-hover: #e8cf83;
 }

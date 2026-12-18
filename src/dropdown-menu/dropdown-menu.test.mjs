@@ -30,101 +30,101 @@ const ENGINES = (process.env.UI_ENGINES ?? 'chromium').split(',').map(name => na
 // real buttons; Archive is disabled. "Add country…", Copy and Cut share no letter except through
 // Copy and Cut, which the typeahead cycles between.
 const menuMarkup = (id, label = 'Sweden', triggerStyle = '') => `
-  <button type="button" class="ui-button" data-variant="ghost" popovertarget="${id}" aria-haspopup="menu" id="${id}-trigger"${triggerStyle ? ` style="${triggerStyle}"` : ''}>${label}</button>
-  <div popover class="ui-chrome ui-menu" id="${id}" role="menu" tabindex="-1" aria-label="Country">
-    <button type="button" class="ui-menu-item" role="menuitem" id="${id}-add">Add country…</button>
-    <button type="button" class="ui-menu-item" role="menuitem" id="${id}-copy">Copy</button>
-    <button type="button" class="ui-menu-item" role="menuitem" id="${id}-cut">Cut</button>
-    <button type="button" class="ui-menu-item" role="menuitem" id="${id}-archive" disabled>Archive</button>
-    <div class="ui-menu-separator" role="separator"></div>
-    <button type="button" class="ui-menu-item" role="menuitem" id="${id}-paste">Paste</button>
+  <button type="button" class="y2-button" data-y2-variant="ghost" popovertarget="${id}" aria-haspopup="menu" id="${id}-trigger"${triggerStyle ? ` style="${triggerStyle}"` : ''}>${label}</button>
+  <div popover class="y2-chrome y2-menu" id="${id}" role="menu" tabindex="-1" aria-label="Country">
+    <button type="button" class="y2-menu-item" role="menuitem" id="${id}-add">Add country…</button>
+    <button type="button" class="y2-menu-item" role="menuitem" id="${id}-copy">Copy</button>
+    <button type="button" class="y2-menu-item" role="menuitem" id="${id}-cut">Cut</button>
+    <button type="button" class="y2-menu-item" role="menuitem" id="${id}-archive" disabled>Archive</button>
+    <div class="y2-menu-separator" role="separator"></div>
+    <button type="button" class="y2-menu-item" role="menuitem" id="${id}-paste">Paste</button>
   </div>`
 
 // A menu of thirty items, taller than the space under its trigger in the test viewport.
 const tallMenu = id => `
-  <button type="button" class="ui-button" data-variant="ghost" popovertarget="${id}" aria-haspopup="menu" id="${id}-trigger">Actions</button>
-  <div popover class="ui-chrome ui-menu" id="${id}" role="menu" tabindex="-1" aria-label="Actions">
-    ${Array.from({ length: 30 }, (_, i) => `<button type="button" class="ui-menu-item" role="menuitem" id="${id}-i${i}">Item ${i}</button>`).join('\n')}
+  <button type="button" class="y2-button" data-y2-variant="ghost" popovertarget="${id}" aria-haspopup="menu" id="${id}-trigger">Actions</button>
+  <div popover class="y2-chrome y2-menu" id="${id}" role="menu" tabindex="-1" aria-label="Actions">
+    ${Array.from({ length: 30 }, (_, i) => `<button type="button" class="y2-menu-item" role="menuitem" id="${id}-i${i}">Item ${i}</button>`).join('\n')}
   </div>`
 
 // The legacy radio menu: a `<div role="group">` of `role="menuitemradio"` items, each with a value
 // and an initial aria-checked, carrying the radio mark and dot.
 const radioMenuMarkup = (id, label = 'Sweden') => `
-  <button type="button" class="ui-button" data-variant="ghost" popovertarget="${id}" aria-haspopup="menu" id="${id}-trigger">${label}</button>
-  <div popover class="ui-chrome ui-menu" id="${id}" role="menu" tabindex="-1" aria-label="Country">
+  <button type="button" class="y2-button" data-y2-variant="ghost" popovertarget="${id}" aria-haspopup="menu" id="${id}-trigger">${label}</button>
+  <div popover class="y2-chrome y2-menu" id="${id}" role="menu" tabindex="-1" aria-label="Country">
     <div role="group">
-      <button type="button" class="ui-menu-item" role="menuitemradio" aria-checked="true" value="Sweden" id="${id}-sweden">
-        <span class="ui-menu-radio-mark" aria-hidden="true"><span class="ui-menu-radio-dot"></span></span>Sweden
+      <button type="button" class="y2-menu-item" role="menuitemradio" aria-checked="true" value="Sweden" id="${id}-sweden">
+        <span class="y2-menu-radio-mark" aria-hidden="true"><span class="y2-menu-radio-dot"></span></span>Sweden
       </button>
-      <button type="button" class="ui-menu-item" role="menuitemradio" aria-checked="false" value="United Kingdom" id="${id}-uk">
-        <span class="ui-menu-radio-mark" aria-hidden="true"><span class="ui-menu-radio-dot"></span></span>United Kingdom
+      <button type="button" class="y2-menu-item" role="menuitemradio" aria-checked="false" value="United Kingdom" id="${id}-uk">
+        <span class="y2-menu-radio-mark" aria-hidden="true"><span class="y2-menu-radio-dot"></span></span>United Kingdom
       </button>
     </div>
-    <div class="ui-menu-separator" role="separator"></div>
-    <button type="button" class="ui-menu-item" role="menuitem" id="${id}-add">Add country…</button>
+    <div class="y2-menu-separator" role="separator"></div>
+    <button type="button" class="y2-menu-item" role="menuitem" id="${id}-add">Add country…</button>
   </div>`
 
 // Two independent radio groups in one menu, as the legacy markup supports.
 const radioGroupsMarkup = id => `
-  <button type="button" class="ui-button" data-variant="ghost" popovertarget="${id}" aria-haspopup="menu" id="${id}-trigger">Settings</button>
-  <div popover class="ui-chrome ui-menu" id="${id}" role="menu" tabindex="-1" aria-label="Settings">
+  <button type="button" class="y2-button" data-y2-variant="ghost" popovertarget="${id}" aria-haspopup="menu" id="${id}-trigger">Settings</button>
+  <div popover class="y2-chrome y2-menu" id="${id}" role="menu" tabindex="-1" aria-label="Settings">
     <div role="group">
-      <button type="button" class="ui-menu-item" role="menuitemradio" aria-checked="true" value="Sweden" id="${id}-a-sweden">Sweden</button>
-      <button type="button" class="ui-menu-item" role="menuitemradio" aria-checked="false" value="United Kingdom" id="${id}-a-uk">United Kingdom</button>
+      <button type="button" class="y2-menu-item" role="menuitemradio" aria-checked="true" value="Sweden" id="${id}-a-sweden">Sweden</button>
+      <button type="button" class="y2-menu-item" role="menuitemradio" aria-checked="false" value="United Kingdom" id="${id}-a-uk">United Kingdom</button>
     </div>
-    <div class="ui-menu-separator" role="separator"></div>
+    <div class="y2-menu-separator" role="separator"></div>
     <div role="group">
-      <button type="button" class="ui-menu-item" role="menuitemradio" aria-checked="true" value="Light" id="${id}-b-light">Light</button>
-      <button type="button" class="ui-menu-item" role="menuitemradio" aria-checked="false" value="Dark" id="${id}-b-dark">Dark</button>
+      <button type="button" class="y2-menu-item" role="menuitemradio" aria-checked="true" value="Light" id="${id}-b-light">Light</button>
+      <button type="button" class="y2-menu-item" role="menuitemradio" aria-checked="false" value="Dark" id="${id}-b-dark">Dark</button>
     </div>
   </div>`
 
-const outsideButton = '<button type="button" class="ui-button" id="outside">Outside</button>'
+const outsideButton = '<button type="button" class="y2-button" id="outside">Outside</button>'
 
 // A trigger pinned against the bottom edge, with too little space below to hold any menu.
 const flipTrigger = `
-  <button type="button" class="ui-button" data-variant="ghost" popovertarget="menu" aria-haspopup="menu" id="menu-trigger" style="position: absolute; bottom: 12px; left: 24px">Sweden</button>
-  <div popover class="ui-chrome ui-menu" id="menu" role="menu" tabindex="-1" aria-label="Country">
-    <button type="button" class="ui-menu-item" role="menuitem" id="menu-add">Add country…</button>
+  <button type="button" class="y2-button" data-y2-variant="ghost" popovertarget="menu" aria-haspopup="menu" id="menu-trigger" style="position: absolute; bottom: 12px; left: 24px">Sweden</button>
+  <div popover class="y2-chrome y2-menu" id="menu" role="menu" tabindex="-1" aria-label="Country">
+    <button type="button" class="y2-menu-item" role="menuitem" id="menu-add">Add country…</button>
   </div>`
 
 // A trigger pinned against the right edge, start-aligned with a menu wider than the space left.
 const shiftTrigger = `
-  <button type="button" class="ui-button" data-variant="ghost" popovertarget="menu" aria-haspopup="menu" id="menu-trigger" style="position: absolute; right: 12px; top: 160px; width: 240px">Sweden</button>
-  <div popover class="ui-chrome ui-menu" id="menu" role="menu" tabindex="-1" aria-label="Country" style="min-width: 320px">
-    <button type="button" class="ui-menu-item" role="menuitem" id="menu-add">Add country…</button>
+  <button type="button" class="y2-button" data-y2-variant="ghost" popovertarget="menu" aria-haspopup="menu" id="menu-trigger" style="position: absolute; right: 12px; top: 160px; width: 240px">Sweden</button>
+  <div popover class="y2-chrome y2-menu" id="menu" role="menu" tabindex="-1" aria-label="Country" style="min-width: 320px">
+    <button type="button" class="y2-menu-item" role="menuitem" id="menu-add">Add country…</button>
   </div>`
 
 // A trigger pinned against the top edge, for a top placement that must flip down.
 const topTrigger = `
-  <button type="button" class="ui-button" data-variant="ghost" popovertarget="menu" aria-haspopup="menu" id="menu-trigger" style="position: absolute; top: 8px; left: 24px">Sweden</button>
-  <div popover class="ui-chrome ui-menu" id="menu" role="menu" tabindex="-1" aria-label="Country">
-    ${Array.from({ length: 30 }, (_, i) => `<button type="button" class="ui-menu-item" role="menuitem" id="menu-i${i}">Item ${i}</button>`).join('\n')}
+  <button type="button" class="y2-button" data-y2-variant="ghost" popovertarget="menu" aria-haspopup="menu" id="menu-trigger" style="position: absolute; top: 8px; left: 24px">Sweden</button>
+  <div popover class="y2-chrome y2-menu" id="menu" role="menu" tabindex="-1" aria-label="Country">
+    ${Array.from({ length: 30 }, (_, i) => `<button type="button" class="y2-menu-item" role="menuitem" id="menu-i${i}">Item ${i}</button>`).join('\n')}
   </div>`
 
 // The trigger inside a scrollable container, so that a scroll of the container moves it.
 const scroller = (id, label) => `
-  <div id="scroller" style="height: 200px; overflow: auto; border: var(--ui-border-width) solid var(--ui-color-border)">
+  <div id="scroller" style="height: 200px; overflow: auto; border: var(--y2-border-width) solid var(--y2-color-border)">
     <div style="height: 600px; padding: 8px">
       <div style="height: 120px"></div>
-      <button type="button" class="ui-button" data-variant="ghost" popovertarget="${id}" aria-haspopup="menu" id="${id}-trigger">${label}</button>
+      <button type="button" class="y2-button" data-y2-variant="ghost" popovertarget="${id}" aria-haspopup="menu" id="${id}-trigger">${label}</button>
     </div>
   </div>`
 
 const scrollerMenu = `
   ${scroller('menu', 'Sweden')}
-  <div popover class="ui-chrome ui-menu" id="menu" role="menu" tabindex="-1" aria-label="Country">
-    <button type="button" class="ui-menu-item" role="menuitem" id="menu-add">Add country…</button>
+  <div popover class="y2-chrome y2-menu" id="menu" role="menu" tabindex="-1" aria-label="Country">
+    <button type="button" class="y2-menu-item" role="menuitem" id="menu-add">Add country…</button>
   </div>`
 
 // The markup of the wrong-markup cases.
 const brokenTriggers = `
-  <div id="not-a-button" class="ui-menu">not a trigger</div>
-  <button type="button" class="ui-button" id="no-haspopup">Sweden</button>
-  <button type="button" class="ui-button" id="wrong-haspopup" aria-haspopup="dialog" popovertarget="menu">Sweden</button>
-  <button type="button" class="ui-button" id="no-target" aria-haspopup="menu">Sweden</button>
-  <button type="button" class="ui-button" id="missing-target" aria-haspopup="menu" popovertarget="missing">Sweden</button>
-  <button type="button" class="ui-button" id="plain-target" aria-haspopup="menu" popovertarget="not-a-popover">Sweden</button>
+  <div id="not-a-button" class="y2-menu">not a trigger</div>
+  <button type="button" class="y2-button" id="no-haspopup">Sweden</button>
+  <button type="button" class="y2-button" id="wrong-haspopup" aria-haspopup="dialog" popovertarget="menu">Sweden</button>
+  <button type="button" class="y2-button" id="no-target" aria-haspopup="menu">Sweden</button>
+  <button type="button" class="y2-button" id="missing-target" aria-haspopup="menu" popovertarget="missing">Sweden</button>
+  <button type="button" class="y2-button" id="plain-target" aria-haspopup="menu" popovertarget="not-a-popover">Sweden</button>
   <div id="not-a-popover">not a popover</div>
   ${menuMarkup('menu')}`
 
@@ -146,7 +146,7 @@ const pageHtml = (body, { viewport } = {}) => `<!doctype html>
     document.addEventListener('click', event => {
       if (event.target.closest?.('button[role="menuitem"]')) window.itemClicks++
     })
-    document.addEventListener('ui:dropdown-menu-change', event => {
+    document.addEventListener('y2:dropdown-menu-change', event => {
       window.changeEvents.push({ value: event.detail.value })
     })
     window.escapeDefaultPrevented = null
@@ -181,18 +181,18 @@ async function openPage(browser, body, { viewport = { width: 800, height: 600 } 
   return page
 }
 
-// Creates a controller in the page and keeps its handle as window.handles[id]. Returns the UiError
+// Creates a controller in the page and keeps its handle as window.handles[id]. Returns the YesteryearError
 // it raises, as plain data, or null.
 function create(page, selector, options) {
   return page.evaluate(async ([selector, options]) => {
-    const { createDropdownMenu, UiError } = await import('/index.js')
+    const { createDropdownMenu, YesteryearError } = await import('/index.js')
     const element = selector === null ? null : document.querySelector(selector)
     try {
       window.handles ??= {}
       window.handles[selector] = options === undefined ? createDropdownMenu(element) : createDropdownMenu(element, options)
       return null
     } catch (error) {
-      return { isUiError: error instanceof UiError, name: error.name, category: error.category, code: error.code, message: error.message }
+      return { isYesteryearError: error instanceof YesteryearError, name: error.name, category: error.category, code: error.code, message: error.message }
     }
   }, [selector, options])
 }
@@ -222,7 +222,7 @@ const geometry = (page, selector) => page.evaluate(elementSelector => {
     bottom: rect.bottom,
     width: rect.width,
     height: rect.height,
-    side: element.dataset.side ?? null,
+    side: element.dataset.y2Side ?? null,
     align: element.dataset.align ?? null,
     availableHeight: style.getPropertyValue('--available-height').trim(),
     anchorWidth: style.getPropertyValue('--anchor-width').trim(),
@@ -439,7 +439,7 @@ for (const engine of ENGINES) {
       const trigger = await geometry(page, '#menu-trigger')
       assert.ok(menu.bottom <= trigger.top + 0.5, `the menu bottom ${menu.bottom} is not above the trigger top ${trigger.top}`)
       assert.ok(menu.bottom <= menu.innerHeight - 8 + 0.5, `the menu bottom ${menu.bottom} overflows the viewport`)
-      assert.equal(menu.side, 'top', `data-side is ${menu.side}`)
+      assert.equal(menu.side, 'top', `data-y2-side is ${menu.side}`)
       assert.equal(menu.align, 'start')
       assert.ok(Math.abs(parseFloat(menu.availableHeight) - Math.round(trigger.top - 6 - 8)) <= 1, `--available-height is ${menu.availableHeight}`)
       assert.equal(menu.origin, 'bottom left', 'the transform origin is not the trigger-facing corner')
@@ -456,7 +456,7 @@ for (const engine of ENGINES) {
 
       const menu = await geometry(page, '#menu')
       const trigger = await geometry(page, '#menu-trigger')
-      assert.equal(menu.side, 'bottom', `data-side is ${menu.side}`)
+      assert.equal(menu.side, 'bottom', `data-y2-side is ${menu.side}`)
       assert.ok(menu.top >= trigger.bottom + 5.5, `the menu top ${menu.top} is not below the trigger bottom ${trigger.bottom}`)
       assert.ok(menu.bottom <= menu.innerHeight - 8 + 0.5, `the menu bottom ${menu.bottom} overflows the viewport`)
       await page.context().close()
@@ -595,7 +595,7 @@ for (const engine of ENGINES) {
       const error = await create(page, '#menu-trigger', {})
       assert.deepEqual(
         { ...error, message: undefined },
-        { isUiError: true, name: 'UiError', category: 'invalid-state', code: 'dropdown-menu/already-enhanced', message: undefined },
+        { isYesteryearError: true, name: 'YesteryearError', category: 'invalid-state', code: 'dropdown-menu/already-enhanced', message: undefined },
       )
       assert.ok(error.message.length > 0)
       assert.deepEqual(await listeners(page, engine, listenerTargets('menu-trigger', 'menu')), once)
@@ -629,7 +629,7 @@ for (const engine of ENGINES) {
         const error = await create(page, selector, options)
         assert.deepEqual(
           { ...error, message: undefined },
-          { isUiError: true, name: 'UiError', category: code === 'dropdown-menu/invalid-option' ? 'invalid-argument' : 'invalid-markup', code, message: undefined },
+          { isYesteryearError: true, name: 'YesteryearError', category: code === 'dropdown-menu/invalid-option' ? 'invalid-argument' : 'invalid-markup', code, message: undefined },
           `createDropdownMenu(${JSON.stringify(selector)}, ${JSON.stringify(options)})`,
         )
         assert.ok(error.message.length > 0)
@@ -782,11 +782,11 @@ for (const engine of ENGINES) {
           void window.handles['#menu-trigger'].value
           return null
         } catch (error) {
-          const { UiError } = await import('/index.js')
-          return { isUiError: error instanceof UiError, name: error.name, category: error.category, code: error.code }
+          const { YesteryearError } = await import('/index.js')
+          return { isYesteryearError: error instanceof YesteryearError, name: error.name, category: error.category, code: error.code }
         }
       })
-      assert.deepEqual(error, { isUiError: true, name: 'UiError', category: 'invalid-state', code: 'dropdown-menu/destroyed' })
+      assert.deepEqual(error, { isYesteryearError: true, name: 'YesteryearError', category: 'invalid-state', code: 'dropdown-menu/destroyed' })
       await page.context().close()
     })
 
@@ -796,7 +796,7 @@ for (const engine of ENGINES) {
       const error = await create(page, '#menu-trigger', { closeOnClick: 'yes' })
       assert.deepEqual(
         { ...error, message: undefined },
-        { isUiError: true, name: 'UiError', category: 'invalid-argument', code: 'dropdown-menu/invalid-option', message: undefined },
+        { isYesteryearError: true, name: 'YesteryearError', category: 'invalid-argument', code: 'dropdown-menu/invalid-option', message: undefined },
       )
       assert.ok(error.message.length > 0)
       assert.equal(await html(page), initial, 'a failed call changed the markup')

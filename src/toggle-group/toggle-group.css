@@ -1,5 +1,5 @@
-.ui-toggle-group {
+.y2-toggle-group {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--ui-space-1);
+  gap: var(--y2-space-1);
 }

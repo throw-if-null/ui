@@ -183,7 +183,7 @@
       "id": "initial-label-not-written",
       "criterion": "shows-label",
       "file": "src/select/select.ts",
-      "find": "  const valueSpan = trigger.querySelector<HTMLElement>('.ui-select-value')\n  const initial = selectedOptions[0]\n  if (valueSpan && initial) valueSpan.textContent = labelOf(initial)\n",
+      "find": "  const valueSpan = trigger.querySelector<HTMLElement>('.y2-select-value')\n  const initial = selectedOptions[0]\n  if (valueSpan && initial) valueSpan.textContent = labelOf(initial)\n",
       "replace": "",
       "test": "node-shows-label"
     },
@@ -191,8 +191,8 @@
       "id": "handle-value-first-option",
       "criterion": "shows-label",
       "file": "src/select/select.ts",
-      "find": "  const valueOf = () => selectedOption()?.getAttribute('data-value') ?? null",
-      "replace": "  const valueOf = () => options_[0].getAttribute('data-value')",
+      "find": "  const valueOf = () => selectedOption()?.getAttribute('data-y2-value') ?? null",
+      "replace": "  const valueOf = () => options_[0].getAttribute('data-y2-value')",
       "test": "node-shows-label"
     },
     {
@@ -223,7 +223,7 @@
       "id": "change-never-dispatched",
       "criterion": "select-closes",
       "file": "src/select/select.ts",
-      "find": "    if (changed) {\n      trigger.dispatchEvent(new CustomEvent<SelectChangeDetail>('ui:select-change', { bubbles: true, detail: { value: nextValue } }))\n    }",
+      "find": "    if (changed) {\n      trigger.dispatchEvent(new CustomEvent<SelectChangeDetail>('y2:select-change', { bubbles: true, detail: { value: nextValue } }))\n    }",
       "replace": "    void changed",
       "test": "node-select-closes"
     },
@@ -247,32 +247,32 @@
       "id": "change-not-bubbling",
       "criterion": "select-closes",
       "file": "src/select/select.ts",
-      "find": "'ui:select-change', { bubbles: true, detail: { value: nextValue } }",
-      "replace": "'ui:select-change', { bubbles: false, detail: { value: nextValue } }",
+      "find": "'y2:select-change', { bubbles: true, detail: { value: nextValue } }",
+      "replace": "'y2:select-change', { bubbles: false, detail: { value: nextValue } }",
       "test": "node-select-closes"
     },
     {
       "id": "change-cancelable",
       "criterion": "select-closes",
       "file": "src/select/select.ts",
-      "find": "'ui:select-change', { bubbles: true, detail: { value: nextValue } }",
-      "replace": "'ui:select-change', { bubbles: true, cancelable: true, detail: { value: nextValue } }",
+      "find": "'y2:select-change', { bubbles: true, detail: { value: nextValue } }",
+      "replace": "'y2:select-change', { bubbles: true, cancelable: true, detail: { value: nextValue } }",
       "test": "node-select-closes"
     },
     {
       "id": "change-composed",
       "criterion": "select-closes",
       "file": "src/select/select.ts",
-      "find": "'ui:select-change', { bubbles: true, detail: { value: nextValue } }",
-      "replace": "'ui:select-change', { bubbles: true, composed: true, detail: { value: nextValue } }",
+      "find": "'y2:select-change', { bubbles: true, detail: { value: nextValue } }",
+      "replace": "'y2:select-change', { bubbles: true, composed: true, detail: { value: nextValue } }",
       "test": "node-select-closes"
     },
     {
       "id": "change-dispatched-on-popup",
       "criterion": "select-closes",
       "file": "src/select/select.ts",
-      "find": "      trigger.dispatchEvent(new CustomEvent<SelectChangeDetail>('ui:select-change',",
-      "replace": "      popup.dispatchEvent(new CustomEvent<SelectChangeDetail>('ui:select-change',",
+      "find": "      trigger.dispatchEvent(new CustomEvent<SelectChangeDetail>('y2:select-change',",
+      "replace": "      popup.dispatchEvent(new CustomEvent<SelectChangeDetail>('y2:select-change',",
       "test": "node-select-closes"
     },
     {
@@ -280,7 +280,7 @@
       "criterion": "rich-options",
       "file": "src/select/select.test.mjs",
       "find": "${optionMarkup(`${id}-red`, 'red', 'Red', { swatch: true })}",
-      "replace": "<div class=\"ui-select-item\" role=\"option\" aria-selected=\"false\" data-value=\"red\" id=\"${id}-red\">${INDICATOR}<div class=\"ui-select-item-text\"><span aria-hidden=\"true\">Red</span></div></div>",
+      "replace": "<div class=\"y2-select-item\" role=\"option\" aria-selected=\"false\" data-y2-value=\"red\" id=\"${id}-red\">${INDICATOR}<div class=\"y2-select-item-text\"><span aria-hidden=\"true\">Red</span></div></div>",
       "test": "node-rich-options"
     },
     {
@@ -288,7 +288,7 @@
       "criterion": "select-closes",
       "file": "src/select/select.ts",
       "find": "  const labelOf = (option: HTMLElement) => (option.textContent ?? '').trim()",
-      "replace": "  const labelOf = (option: HTMLElement) => option.getAttribute('data-value') ?? ''",
+      "replace": "  const labelOf = (option: HTMLElement) => option.getAttribute('data-y2-value') ?? ''",
       "test": "node-select-closes"
     },
     {
@@ -555,23 +555,23 @@
       "id": "value-label-cross-trigger",
       "criterion": "two selects keep their own state [LIB-13]",
       "file": "src/select/select.ts",
-      "find": "    const valueSpan = trigger.querySelector<HTMLElement>('.ui-select-value')\n    if (valueSpan) valueSpan.textContent = labelOf(option)",
-      "replace": "    const valueSpan = document.querySelector<HTMLElement>('.ui-select-value')\n    if (valueSpan) valueSpan.textContent = labelOf(option)",
+      "find": "    const valueSpan = trigger.querySelector<HTMLElement>('.y2-select-value')\n    if (valueSpan) valueSpan.textContent = labelOf(option)",
+      "replace": "    const valueSpan = document.querySelector<HTMLElement>('.y2-select-value')\n    if (valueSpan) valueSpan.textContent = labelOf(option)",
       "test": "node-lib-13"
     },
     {
       "id": "handle-value-cross-trigger",
       "criterion": "two selects keep their own state [LIB-13]",
       "file": "src/select/select.ts",
-      "find": "  const valueOf = () => selectedOption()?.getAttribute('data-value') ?? null",
-      "replace": "  const valueOf = () => document.querySelector('[aria-selected=\"true\"]')?.getAttribute('data-value') ?? null",
+      "find": "  const valueOf = () => selectedOption()?.getAttribute('data-y2-value') ?? null",
+      "replace": "  const valueOf = () => document.querySelector('[aria-selected=\"true\"]')?.getAttribute('data-y2-value') ?? null",
       "test": "node-lib-13"
     },
     {
       "id": "css-focus-rule-removed",
       "criterion": "the highlight styles the focused option (D-13)",
       "file": "src/select/select.css",
-      "find": ".ui-select-item:focus {\n  background-color: var(--ui-color-highlight);\n  color: var(--ui-color-highlight-text);\n}\n\n",
+      "find": ".y2-select-item:focus {\n  background-color: var(--y2-color-highlight);\n  color: var(--y2-color-highlight-text);\n}\n\n",
       "replace": "",
       "test": "node-keyboard-navigate"
     },
@@ -579,7 +579,7 @@
       "id": "css-disabled-rule-removed",
       "criterion": "the disabled option renders at half opacity",
       "file": "src/select/select.css",
-      "find": ".ui-select-item[aria-disabled=\"true\"] {\n  opacity: 0.5;\n}\n\n",
+      "find": ".y2-select-item[aria-disabled=\"true\"] {\n  opacity: 0.5;\n}\n\n",
       "replace": "",
       "test": "node-styles"
     },
@@ -587,7 +587,7 @@
       "id": "css-indicator-show-removed",
       "criterion": "the indicator shows only in the selected option",
       "file": "src/select/select.css",
-      "find": ".ui-select-item[aria-selected=\"true\"] .ui-select-indicator {\n  display: flex;\n}\n\n",
+      "find": ".y2-select-item[aria-selected=\"true\"] .y2-select-indicator {\n  display: flex;\n}\n\n",
       "replace": "",
       "test": "node-styles"
     },
@@ -595,15 +595,15 @@
       "id": "css-indicator-always-shown",
       "criterion": "the indicator shows only in the selected option",
       "file": "src/select/select.css",
-      "find": ".ui-select-indicator {\n  grid-column: 1;\n  display: none;\n}",
-      "replace": ".ui-select-indicator {\n  grid-column: 1;\n  display: flex;\n}",
+      "find": ".y2-select-indicator {\n  grid-column: 1;\n  display: none;\n}",
+      "replace": ".y2-select-indicator {\n  grid-column: 1;\n  display: flex;\n}",
       "test": "node-styles"
     },
     {
       "id": "css-placeholder-rule-removed",
       "criterion": "placeholder",
       "file": "src/select/select.css",
-      "find": ".ui-select-root:not(:has(.ui-select-item[aria-selected=\"true\"])) .ui-select-value {\n  color: var(--ui-color-text-muted);\n}\n\n",
+      "find": ".y2-select-root:not(:has(.y2-select-item[aria-selected=\"true\"])) .y2-select-value {\n  color: var(--y2-color-text-muted);\n}\n\n",
       "replace": "",
       "test": "node-placeholder"
     },
@@ -611,8 +611,8 @@
       "id": "css-min-width-removed",
       "criterion": "placement",
       "file": "src/select/select.css",
-      "find": ".ui-select-popup {\n  min-width: var(--anchor-width);\n",
-      "replace": ".ui-select-popup {\n",
+      "find": ".y2-select-popup {\n  min-width: var(--anchor-width);\n",
+      "replace": ".y2-select-popup {\n",
       "test": "node-placement-end"
     },
     {
@@ -627,8 +627,8 @@
       "id": "duplicate-wrong-category",
       "criterion": "Duplicate enhancement raises invalid-state",
       "file": "src/controller-lifecycle/controller-lifecycle.ts",
-      "find": "new UiError('invalid-state', `${component}/already-enhanced`",
-      "replace": "new UiError('invalid-argument', `${component}/already-enhanced`",
+      "find": "new YesteryearError('invalid-state', `${component}/already-enhanced`",
+      "replace": "new YesteryearError('invalid-argument', `${component}/already-enhanced`",
       "test": "node-duplicate"
     },
     {
@@ -707,7 +707,7 @@
       "id": "invalid-value-check",
       "criterion": "Invalid markup raises invalid-markup",
       "file": "src/select/select.ts",
-      "find": "    if (!option.getAttribute('data-value')) {",
+      "find": "    if (!option.getAttribute('data-y2-value')) {",
       "replace": "    if (false) {",
       "test": "node-invalid-markup"
     },
@@ -715,7 +715,7 @@
       "id": "invalid-duplicate-value",
       "criterion": "Invalid markup raises invalid-markup",
       "file": "src/select/select.ts",
-      "find": "    if (values.has(option.getAttribute('data-value') ?? '')) {",
+      "find": "    if (values.has(option.getAttribute('data-y2-value') ?? '')) {",
       "replace": "    if (false) {",
       "test": "node-invalid-markup"
     },
@@ -784,10 +784,10 @@
       "test": "node-destroy"
     },
     {
-      "id": "destroy-data-side-kept",
+      "id": "destroy-data-y2-side-kept",
       "criterion": "After destroy() no added attribute remains",
       "file": "src/select/select.ts",
-      "find": "    popup.removeAttribute('data-side')\n    popup.removeAttribute('data-align')\n",
+      "find": "    popup.removeAttribute('data-y2-side')\n    popup.removeAttribute('data-align')\n",
       "replace": "",
       "test": "node-destroy"
     },
@@ -827,8 +827,8 @@
       "id": "native-tier-unstyled",
       "criterion": "native-tier-styled",
       "file": "src/select/select.css",
-      "find": ".ui-select-trigger,\nselect.ui-select {\n  box-sizing: border-box;",
-      "replace": ".ui-select-trigger {\n  box-sizing: border-box;",
+      "find": ".y2-select-trigger,\nselect.y2-select {\n  box-sizing: border-box;",
+      "replace": ".y2-select-trigger {\n  box-sizing: border-box;",
       "test": "node-native-tier"
     },
     {
@@ -859,8 +859,8 @@
       "id": "select-input-marker-dropped",
       "criterion": "class-contract: every styled selector is documented or marked internal",
       "file": "src/select/select.css",
-      "find": ".ui-__select-input {",
-      "replace": ".ui-select-input {",
+      "find": ".y2-__select-input {",
+      "replace": ".y2-select-input {",
       "test": "class-contract"
     }
   ]

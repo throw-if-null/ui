@@ -1,55 +1,55 @@
 /* The manager lists the newest toast first, so column-reverse puts it nearest the corner. */
-.ui-toast-viewport {
+.y2-toast-viewport {
   position: fixed;
-  right: var(--ui-space-4);
-  bottom: var(--ui-space-4);
-  z-index: var(--ui-z-toast);
+  right: var(--y2-space-4);
+  bottom: var(--y2-space-4);
+  z-index: var(--y2-z-toast);
   display: flex;
   flex-direction: column-reverse;
-  gap: var(--ui-space-2);
-  width: min(22rem, calc(100vw - 2 * var(--ui-space-4)));
+  gap: var(--y2-space-2);
+  width: min(22rem, calc(100vw - 2 * var(--y2-space-4)));
   pointer-events: none;
 }
 
-.ui-toast {
+.y2-toast {
   overflow: hidden;
   pointer-events: auto;
   translate: var(--toast-swipe-movement-x, 0) var(--toast-swipe-movement-y, 0);
   transition:
-    opacity calc(2 * var(--ui-duration)),
-    translate calc(2 * var(--ui-duration)) ease-out;
+    opacity calc(2 * var(--y2-duration)),
+    translate calc(2 * var(--y2-duration)) ease-out;
 }
 
 /* The manager marks a closing toast and a toast held over the limit with hidden: a closing
    toast keeps rendering until its exit transition ends, with `display` waiting for it; a held
    toast was never rendered, so no transition runs and it stays out of the layout. When a held
    toast is shown, it fades in from these values. */
-.ui-toast[hidden] {
+.y2-toast[hidden] {
   opacity: 0;
-  translate: 0 var(--ui-space-3);
+  translate: 0 var(--y2-space-3);
   transition:
-    opacity calc(2 * var(--ui-duration)),
-    translate calc(2 * var(--ui-duration)) ease-out,
-    display calc(2 * var(--ui-duration)) allow-discrete;
+    opacity calc(2 * var(--y2-duration)),
+    translate calc(2 * var(--y2-duration)) ease-out,
+    display calc(2 * var(--y2-duration)) allow-discrete;
 }
 
 /* A newly shown toast fades in from these values. */
 @starting-style {
-  .ui-toast:not([hidden]) {
+  .y2-toast:not([hidden]) {
     opacity: 0;
-    translate: 0 var(--ui-space-3);
+    translate: 0 var(--y2-space-3);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ui-toast[hidden] {
+  .y2-toast[hidden] {
     transition: none;
   }
 }
 
 /* Native only: the manager's announcement regions are presentation for screen readers and are
    never shown. Fixed positioning keeps them out of the viewport's flex layout. */
-.ui-toast-announce {
+.y2-toast-announce {
   position: fixed;
   top: 0;
   left: 0;
@@ -63,15 +63,15 @@
   clip-path: inset(50%);
 }
 
-.ui-toast-description {
+.y2-toast-description {
   margin: 0;
-  padding: var(--ui-space-3);
+  padding: var(--y2-space-3);
   overflow-wrap: anywhere;
 }
 
 /* The title bar's focus color can fail contrast on the danger color, so focus uses its text color. */
-.ui-toast[data-type="error"] > .ui-chrome-titlebar {
-  background-color: var(--ui-color-danger);
-  color: var(--ui-color-danger-text);
-  --ui-color-focus: var(--ui-color-danger-text);
+.y2-toast[data-y2-type="error"] > .y2-chrome-titlebar {
+  background-color: var(--y2-color-danger);
+  color: var(--y2-color-danger-text);
+  --y2-color-focus: var(--y2-color-danger-text);
 }

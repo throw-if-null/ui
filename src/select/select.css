@@ -1,132 +1,132 @@
-.ui-select-trigger,
-select.ui-select {
+.y2-select-trigger,
+select.y2-select {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--ui-space-2);
+  gap: var(--y2-space-2);
   min-width: 8rem;
-  height: var(--ui-control-height);
-  padding: 0 var(--ui-space-2) 0 var(--ui-space-3);
-  border: var(--ui-border-width) solid var(--ui-color-border);
-  border-radius: var(--ui-radius-sm);
-  background-color: var(--ui-color-surface-sunken);
-  color: var(--ui-color-text);
-  box-shadow: var(--ui-shadow-sm);
-  font-family: var(--ui-font-body);
-  font-size: var(--ui-font-size-sm);
+  height: var(--y2-control-height);
+  padding: 0 var(--y2-space-2) 0 var(--y2-space-3);
+  border: var(--y2-border-width) solid var(--y2-color-border);
+  border-radius: var(--y2-radius-sm);
+  background-color: var(--y2-color-surface-sunken);
+  color: var(--y2-color-text);
+  box-shadow: var(--y2-shadow-sm);
+  font-family: var(--y2-font-body);
+  font-size: var(--y2-font-size-sm);
   cursor: pointer;
   user-select: none;
 }
 
-.ui-select-trigger:hover,
-select.ui-select:hover {
-  background-color: var(--ui-color-surface-hover);
+.y2-select-trigger:hover,
+select.y2-select:hover {
+  background-color: var(--y2-color-surface-hover);
 }
 
-.ui-select-trigger:focus-visible,
-select.ui-select:focus-visible {
-  outline: 2px solid var(--ui-color-focus);
+.y2-select-trigger:focus-visible,
+select.y2-select:focus-visible {
+  outline: 2px solid var(--y2-color-focus);
   outline-offset: 2px;
 }
 
-.ui-select-trigger:disabled,
-select.ui-select:disabled {
+.y2-select-trigger:disabled,
+select.y2-select:disabled {
   cursor: not-allowed;
   opacity: 0.5;
 }
 
-.ui-select-value {
+.y2-select-value {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.ui-select-icon {
+.y2-select-icon {
   display: flex;
   flex-shrink: 0;
 }
 
-.ui-select-icon svg {
-  width: var(--ui-icon-size);
-  height: var(--ui-icon-size);
+.y2-select-icon svg {
+  width: var(--y2-icon-size);
+  height: var(--y2-icon-size);
 }
 
-.ui-select-popup {
+.y2-select-popup {
   min-width: var(--anchor-width);
   max-height: var(--available-height);
   overflow-y: auto;
-  padding: var(--ui-space-1);
+  padding: var(--y2-space-1);
   outline: none;
   transform-origin: var(--transform-origin);
   transition:
-    opacity var(--ui-duration),
-    scale var(--ui-duration);
+    opacity var(--y2-duration),
+    scale var(--y2-duration);
 }
 
-.ui-select-list {
+.y2-select-list {
   outline: none;
 }
 
-.ui-select-item {
+.y2-select-item {
   display: grid;
-  grid-template-columns: var(--ui-icon-size) 1fr;
+  grid-template-columns: var(--y2-icon-size) 1fr;
   align-items: center;
-  gap: var(--ui-space-2);
-  padding: var(--ui-space-1) var(--ui-space-2);
-  border-radius: var(--ui-radius-sm);
+  gap: var(--y2-space-2);
+  padding: var(--y2-space-1) var(--y2-space-2);
+  border-radius: var(--y2-radius-sm);
   cursor: default;
   outline: none;
   user-select: none;
 }
 
-.ui-select-item:focus {
-  background-color: var(--ui-color-highlight);
-  color: var(--ui-color-highlight-text);
+.y2-select-item:focus {
+  background-color: var(--y2-color-highlight);
+  color: var(--y2-color-highlight-text);
 }
 
-.ui-select-item[aria-disabled="true"] {
+.y2-select-item[aria-disabled="true"] {
   opacity: 0.5;
 }
 
 /* The indicator is always in the markup and shows only inside the selected option. */
-.ui-select-indicator {
+.y2-select-indicator {
   grid-column: 1;
   display: none;
 }
 
-.ui-select-item[aria-selected="true"] .ui-select-indicator {
+.y2-select-item[aria-selected="true"] .y2-select-indicator {
   display: flex;
 }
 
-.ui-select-indicator svg {
-  width: var(--ui-icon-size);
-  height: var(--ui-icon-size);
+.y2-select-indicator svg {
+  width: var(--y2-icon-size);
+  height: var(--y2-icon-size);
 }
 
-.ui-select-item-text {
+.y2-select-item-text {
   grid-column: 2;
   display: flex;
   align-items: center;
-  gap: var(--ui-space-2);
+  gap: var(--y2-space-2);
 }
 
-.ui-select-separator {
+.y2-select-separator {
   height: 1px;
-  margin: var(--ui-space-1) calc(-1 * var(--ui-space-1));
-  background-color: var(--ui-color-divider);
+  margin: var(--y2-space-1) calc(-1 * var(--y2-space-1));
+  background-color: var(--y2-color-divider);
 }
 
 /* While no option is selected, the trigger shows the placeholder, and the value span takes the
    muted text color. The state is the absence of a selected option (D-13), matched on the element
    that contains the trigger and the popup. */
-.ui-select-root:not(:has(.ui-select-item[aria-selected="true"])) .ui-select-value {
-  color: var(--ui-color-text-muted);
+.y2-select-root:not(:has(.y2-select-item[aria-selected="true"])) .y2-select-value {
+  color: var(--y2-color-text-muted);
 }
 
 /* The popup is the popover itself; the browser's stylesheet gives a popover `inset: 0` and
    `margin: auto`, which the positioning module's coordinates replace. */
-.ui-select-popup[popover] {
+.y2-select-popup[popover] {
   position: fixed;
   inset: auto;
   left: 0;
@@ -138,13 +138,13 @@ select.ui-select:disabled {
   scale: 0.96;
 }
 
-.ui-select-popup[popover]:popover-open {
+.y2-select-popup[popover]:popover-open {
   opacity: 1;
   scale: 1;
 }
 
 @starting-style {
-  .ui-select-popup[popover]:popover-open {
+  .y2-select-popup[popover]:popover-open {
     opacity: 0;
     scale: 0.96;
   }
@@ -154,25 +154,25 @@ select.ui-select:disabled {
    without `overlay` removes it from the top layer at once, so there it closes without the
    transition (D-05). */
 @supports (overlay: auto) {
-  .ui-select-popup[popover] {
+  .y2-select-popup[popover] {
     transition:
-      opacity var(--ui-duration),
-      scale var(--ui-duration),
-      display var(--ui-duration) allow-discrete,
-      overlay var(--ui-duration) allow-discrete;
+      opacity var(--y2-duration),
+      scale var(--y2-duration),
+      display var(--y2-duration) allow-discrete,
+      overlay var(--y2-duration) allow-discrete;
   }
 }
 
-/* Native tier: a plain <select class="ui-select"> carries its value in the form and needs no
+/* Native tier: a plain <select class="y2-select"> carries its value in the form and needs no
    JavaScript. Its placeholder state is the selected option with an empty value. */
-select.ui-select:has(option:checked[value=""]) {
-  color: var(--ui-color-text-muted);
+select.y2-select:has(option:checked[value=""]) {
+  color: var(--y2-color-text-muted);
 }
 
 /* Visually hidden but focusable-ish carrier of the custom select's value for form participation.
    type="text" keeps required validation working; the visual hiding follows the hidden-input
    pattern. */
-.ui-__select-input {
+.y2-__select-input {
   position: fixed;
   width: 1px;
   height: 1px;

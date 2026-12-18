@@ -26,7 +26,7 @@ const ENGINES = (process.env.UI_ENGINES ?? 'chromium').split(',').map(name => na
 // One range with the attributes the test needs. The explicit-fill variants set the custom
 // property inline, as the documented consumer override does.
 const range = (attributes = '', extra = '') =>
-  `<input class="ui-slider" type="range" ${attributes} aria-label="Opacity" style="width: 240px${extra}">`
+  `<input class="y2-slider" type="range" ${attributes} aria-label="Opacity" style="width: 240px${extra}">`
 
 const pageHtml = body => `<!doctype html>
 <html lang="en" data-palette="teal" data-mode="light">
@@ -55,32 +55,32 @@ async function openPage(browser, body) {
 
 // Enhances the range with the controller and keeps the handle as window.handles[selector]. Returns
 // the raised error, as plain data, or null.
-const create = (page, selector = '.ui-slider') => page.evaluate(async selector => {
-  const { createSlider, UiError } = await import('/index.js')
+const create = (page, selector = '.y2-slider') => page.evaluate(async selector => {
+  const { createSlider, YesteryearError } = await import('/index.js')
   const element = selector === null ? null : document.querySelector(selector)
   try {
     window.handles ??= {}
     window.handles[String(selector)] = createSlider(element)
     return null
   } catch (error) {
-    return { isUiError: error instanceof UiError, name: error.name, category: error.category, code: error.code, message: error.message }
+    return { isYesteryearError: error instanceof YesteryearError, name: error.name, category: error.category, code: error.code, message: error.message }
   }
 }, selector)
 
-const destroy = (page, selector = '.ui-slider') =>
+const destroy = (page, selector = '.y2-slider') =>
   page.evaluate(selector => window.handles[String(selector)].destroy(), selector)
 
-const value = (page, selector = '.ui-slider') => page.evaluate(selector => document.querySelector(selector).value, selector)
+const value = (page, selector = '.y2-slider') => page.evaluate(selector => document.querySelector(selector).value, selector)
 
 // The gradient the stylesheet paints, serialized: the fill's percentages show here, or 'none'
 // when neither an explicit fill nor the synchronized one is set.
-const fill = (page, selector = '.ui-slider') =>
+const fill = (page, selector = '.y2-slider') =>
   page.evaluate(selector => getComputedStyle(document.querySelector(selector)).backgroundImage, selector)
 
 // The accent token's computed color, read off a probe element in the page's theme.
 const accentColor = page => page.evaluate(() => {
   const probe = document.createElement('span')
-  probe.style.color = 'var(--ui-color-accent)'
+  probe.style.color = 'var(--y2-color-accent)'
   document.body.append(probe)
   const color = getComputedStyle(probe).color
   probe.remove()
@@ -88,7 +88,7 @@ const accentColor = page => page.evaluate(() => {
 })
 
 // A trusted drag of the range's thumb from 25 % to 75 % of the track's width.
-async function drag(page, selector = '.ui-slider') {
+async function drag(page, selector = '.y2-slider') {
   const box = await page.locator(selector).boundingBox()
   const y = box.y + box.height / 2
   await page.mouse.move(box.x + box.width * 0.25, y)
@@ -110,7 +110,7 @@ for (const engine of ENGINES) {
     test('fill-follows-keyboard: ArrowRight moves both the value and the fill to 61', async () => {
       const page = await openPage(browser, range('value="60" min="0" max="100"'))
       assert.equal(await create(page), null)
-      await page.locator('.ui-slider').focus()
+      await page.locator('.y2-slider').focus()
       assert.equal(await value(page), '60')
       assert.equal((await fill(page)).includes('60%'), true, 'the fill did not start at the value')
 
@@ -123,7 +123,7 @@ for (const engine of ENGINES) {
     test('fill-follows-bounds: End moves both the value and the fill to the maximum 100', async () => {
       const page = await openPage(browser, range('min="10" max="100" step="5" value="35"'))
       assert.equal(await create(page), null)
-      await page.locator('.ui-slider').focus()
+      await page.locator('.y2-slider').focus()
       assert.equal(await value(page), '35')
 
       await page.keyboard.press('End')
@@ -145,7 +145,7 @@ for (const engine of ENGINES) {
     test('fill-cross-engine: this engine shows the current value in its filled track, by key and by pointer', async () => {
       const page = await openPage(browser, range('value="60" min="0" max="100" step="5"'))
       assert.equal(await create(page), null)
-      await page.locator('.ui-slider').focus()
+      await page.locator('.y2-slider').focus()
 
       await page.keyboard.press('ArrowRight')
       const keyed = await value(page)
@@ -158,13 +158,13 @@ for (const engine of ENGINES) {
       await page.context().close()
     })
 
-    test('fill-explicit-style: an explicit --ui-slider-fill paints the fill, over the controller and over the native progress', async () => {
+    test('fill-explicit-style: an explicit --y2-slider-fill paints the fill, over the controller and over the native progress', async () => {
       const page = await openPage(browser, `
-        ${range('value="60" min="0" max="100"', '; --ui-slider-fill: 25%')}
-        ${range('value="60" min="0" max="100"', '; --ui-slider-fill: 25%').replace('aria-label="Opacity"', 'aria-label="Opacity 2"')}`)
+        ${range('value="60" min="0" max="100"', '; --y2-slider-fill: 25%')}
+        ${range('value="60" min="0" max="100"', '; --y2-slider-fill: 25%').replace('aria-label="Opacity"', 'aria-label="Opacity 2"')}`)
       // Without the controller: the consumer's explicit fill paints.
-      const plain = '.ui-slider[aria-label="Opacity"]'
-      const enhanced = '.ui-slider[aria-label="Opacity 2"]'
+      const plain = '.y2-slider[aria-label="Opacity"]'
+      const enhanced = '.y2-slider[aria-label="Opacity 2"]'
       assert.equal((await fill(page, plain)).includes('25%'), true, 'the explicit fill did not paint without the controller')
       if (engine === 'firefox') {
         const progress = await page.evaluate(selector => getComputedStyle(document.querySelector(selector), '::-moz-range-progress').backgroundColor, plain)
@@ -182,12 +182,12 @@ for (const engine of ENGINES) {
 
     test('without-controller: the fill is Firefox\'s live progress or none, never a stale one', async () => {
       const page = await openPage(browser, range('value="60" min="0" max="100"'))
-      await page.locator('.ui-slider').focus()
+      await page.locator('.y2-slider').focus()
       await page.keyboard.press('ArrowRight')
       assert.equal(await value(page), '61')
 
       if (engine === 'firefox') {
-        const progress = await page.evaluate(() => getComputedStyle(document.querySelector('.ui-slider'), '::-moz-range-progress').backgroundColor)
+        const progress = await page.evaluate(() => getComputedStyle(document.querySelector('.y2-slider'), '::-moz-range-progress').backgroundColor)
         assert.equal(progress, await accentColor(page), 'the native progress did not paint the live fill')
       } else {
         assert.equal(await fill(page), 'none', 'a fill was painted without the controller or an explicit fill')
@@ -242,11 +242,11 @@ for (const engine of ENGINES) {
       const error = await create(page)
       assert.deepEqual(
         { ...error, message: undefined },
-        { isUiError: true, name: 'UiError', category: 'invalid-state', code: 'slider/already-enhanced', message: undefined },
+        { isYesteryearError: true, name: 'YesteryearError', category: 'invalid-state', code: 'slider/already-enhanced', message: undefined },
       )
       assert.ok(error.message.length > 0)
 
-      await page.locator('.ui-slider').focus()
+      await page.locator('.y2-slider').focus()
       await page.keyboard.press('ArrowRight')
       assert.equal(await value(page), '61')
       assert.equal((await fill(page)).includes('61%'), true, 'the first controller lost the fill')
@@ -256,14 +256,14 @@ for (const engine of ENGINES) {
     test('controller: wrong markup raises an error and changes nothing', async () => {
       const page = await openPage(browser, `
         ${range('value="60" min="0" max="100"')}
-        <input class="ui-slider" type="text" value="60" aria-label="No range" style="width: 240px">
-        <div class="ui-slider">not a range</div>`)
+        <input class="y2-slider" type="text" value="60" aria-label="No range" style="width: 240px">
+        <div class="y2-slider">not a range</div>`)
       const initial = await page.evaluate(() => document.documentElement.outerHTML)
-      for (const selector of ['.ui-slider[type="text"]', 'div.ui-slider', null]) {
+      for (const selector of ['.y2-slider[type="text"]', 'div.y2-slider', null]) {
         const error = await create(page, selector)
         assert.deepEqual(
           { ...error, message: undefined },
-          { isUiError: true, name: 'UiError', category: 'invalid-markup', code: 'slider/not-a-range', message: undefined },
+          { isYesteryearError: true, name: 'YesteryearError', category: 'invalid-markup', code: 'slider/not-a-range', message: undefined },
           `createSlider(${selector})`,
         )
         assert.ok(error.message.length > 0)
@@ -283,14 +283,14 @@ for (const engine of ENGINES) {
 
       await destroy(page)
       assert.equal(await fill(page), 'none', 'the synchronized fill survived destroy()')
-      assert.equal(await page.evaluate(() => document.querySelector('.ui-slider').style.getPropertyValue('--ui-slider-sync')), '')
-      assert.equal(await page.evaluate(() => Object.getOwnPropertySymbols(document.querySelector('.ui-slider')).length), 0, 'destroy() left the mark')
+      assert.equal(await page.evaluate(() => document.querySelector('.y2-slider').style.getPropertyValue('--y2-slider-sync')), '')
+      assert.equal(await page.evaluate(() => Object.getOwnPropertySymbols(document.querySelector('.y2-slider')).length), 0, 'destroy() left the mark')
 
       // A second destroy() does nothing, and the destroyed handle raises for sync().
       await destroy(page)
       assert.equal(await page.evaluate(() => {
         try {
-          window.handles['.ui-slider'].sync()
+          window.handles['.y2-slider'].sync()
           return null
         } catch (error) {
           return error.code
@@ -299,7 +299,7 @@ for (const engine of ENGINES) {
 
       assert.equal(await create(page), null)
       assert.equal((await fill(page)).includes('60%'), true, 're-enhancement did not paint the fill')
-      await page.locator('.ui-slider').focus()
+      await page.locator('.y2-slider').focus()
       await page.keyboard.press('ArrowRight')
       assert.equal((await fill(page)).includes('61%'), true, 'the re-created controller did not follow the value')
       await page.context().close()

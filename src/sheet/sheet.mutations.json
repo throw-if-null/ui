@@ -81,39 +81,39 @@
       "id": "full-height-off",
       "criterion": "sheet-sides",
       "file": "src/sheet/sheet.css",
-      "find": ".ui-sheet {\n  position: fixed;\n  top: 0;\n  bottom: 0;",
-      "replace": ".ui-sheet {\n  position: fixed;\n  top: 12px;\n  bottom: 0;",
+      "find": ".y2-sheet {\n  position: fixed;\n  top: 0;\n  bottom: 0;",
+      "replace": ".y2-sheet {\n  position: fixed;\n  top: 12px;\n  bottom: 0;",
       "test": "sides"
     },
     {
       "id": "anchor-right-off",
       "criterion": "sheet-sides",
       "file": "src/sheet/sheet.css",
-      "find": ".ui-sheet[data-side=\"right\"] {\n  right: 0;",
-      "replace": ".ui-sheet[data-side=\"right\"] {\n  right: auto;",
+      "find": ".y2-sheet[data-y2-side=\"right\"] {\n  right: 0;",
+      "replace": ".y2-sheet[data-y2-side=\"right\"] {\n  right: auto;",
       "test": "sides"
     },
     {
       "id": "inner-border-right-flipped",
       "criterion": "sheet-sides",
       "file": "src/sheet/sheet.css",
-      "find": "border-width: 0 0 0 var(--ui-border-width);",
-      "replace": "border-width: var(--ui-border-width) 0 0 0;",
+      "find": "border-width: 0 0 0 var(--y2-border-width);",
+      "replace": "border-width: var(--y2-border-width) 0 0 0;",
       "test": "sides"
     },
     {
       "id": "inner-border-left-flipped",
       "criterion": "sheet-sides",
       "file": "src/sheet/sheet.css",
-      "find": "border-width: 0 var(--ui-border-width) 0 0;",
-      "replace": "border-width: 0 0 var(--ui-border-width) 0;",
+      "find": "border-width: 0 var(--y2-border-width) 0 0;",
+      "replace": "border-width: 0 0 var(--y2-border-width) 0;",
       "test": "sides"
     },
     {
       "id": "native-anchor-right-off",
       "criterion": "sheet-sides",
       "file": "src/sheet/sheet.css",
-      "find": "dialog.ui-sheet[data-side=\"right\"] {\n  left: auto;\n}",
+      "find": "dialog.y2-sheet[data-y2-side=\"right\"] {\n  left: auto;\n}",
       "replace": "",
       "test": "sides"
     },
@@ -121,8 +121,8 @@
       "id": "left-anchor-flipped",
       "criterion": "sheet-sides",
       "file": "src/sheet/sheet.css",
-      "find": "dialog.ui-sheet[data-side=\"left\"] {\n  right: auto;\n}",
-      "replace": "dialog.ui-sheet[data-side=\"left\"] {\n  left: auto;\n}",
+      "find": "dialog.y2-sheet[data-y2-side=\"left\"] {\n  right: auto;\n}",
+      "replace": "dialog.y2-sheet[data-y2-side=\"left\"] {\n  left: auto;\n}",
       "test": "sides"
     },
     {
@@ -132,12 +132,12 @@
       "test": "slide",
       "edits": [
         {
-          "find": "  transition:\n    translate calc(2 * var(--ui-duration)) ease-out,\n    opacity calc(2 * var(--ui-duration));",
-          "replace": "  transition: opacity calc(2 * var(--ui-duration));"
+          "find": "  transition:\n    translate calc(2 * var(--y2-duration)) ease-out,\n    opacity calc(2 * var(--y2-duration));",
+          "replace": "  transition: opacity calc(2 * var(--y2-duration));"
         },
         {
-          "find": "      translate calc(2 * var(--ui-duration)) ease-out,\n      opacity calc(2 * var(--ui-duration)),",
-          "replace": "      opacity calc(2 * var(--ui-duration)),"
+          "find": "      translate calc(2 * var(--y2-duration)) ease-out,\n      opacity calc(2 * var(--y2-duration)),",
+          "replace": "      opacity calc(2 * var(--y2-duration)),"
         }
       ]
     },
@@ -145,15 +145,15 @@
       "id": "slide-in-right-off",
       "criterion": "sheet-sides",
       "file": "src/sheet/sheet.css",
-      "find": "@starting-style {\n  dialog.ui-sheet[data-side=\"right\"][open] {\n    translate: 100% 0;\n  }\n\n  dialog.ui-sheet[data-side=\"left\"][open] {",
-      "replace": "@starting-style {\n  dialog.ui-sheet[data-side=\"left\"][open] {",
+      "find": "@starting-style {\n  dialog.y2-sheet[data-y2-side=\"right\"][open] {\n    translate: 100% 0;\n  }\n\n  dialog.y2-sheet[data-y2-side=\"left\"][open] {",
+      "replace": "@starting-style {\n  dialog.y2-sheet[data-y2-side=\"left\"][open] {",
       "test": "slide"
     },
     {
       "id": "slide-in-left-off",
       "criterion": "sheet-sides",
       "file": "src/sheet/sheet.css",
-      "find": "  dialog.ui-sheet[data-side=\"left\"][open] {\n    translate: -100% 0;\n  }\n}",
+      "find": "  dialog.y2-sheet[data-y2-side=\"left\"][open] {\n    translate: -100% 0;\n  }\n}",
       "replace": "}",
       "test": "slide"
     },
@@ -161,7 +161,7 @@
       "id": "slide-out-off",
       "criterion": "sheet-sides",
       "file": "src/sheet/sheet.css",
-      "find": "@supports (overlay: auto) {\n  dialog.ui-sheet {\n    transition:\n      translate calc(2 * var(--ui-duration)) ease-out,\n      opacity calc(2 * var(--ui-duration)),\n      display var(--ui-duration) allow-discrete,\n      overlay var(--ui-duration) allow-discrete;\n  }\n}\n\n",
+      "find": "@supports (overlay: auto) {\n  dialog.y2-sheet {\n    transition:\n      translate calc(2 * var(--y2-duration)) ease-out,\n      opacity calc(2 * var(--y2-duration)),\n      display var(--y2-duration) allow-discrete,\n      overlay var(--y2-duration) allow-discrete;\n  }\n}\n\n",
       "replace": "",
       "test": "slide"
     },
@@ -169,15 +169,15 @@
       "id": "closed-translate-off",
       "criterion": "sheet-sides",
       "file": "src/sheet/sheet.css",
-      "find": "dialog.ui-sheet[data-side=\"left\"]:not([open]) {\n  display: none;\n  translate: -100% 0;\n}",
-      "replace": "dialog.ui-sheet[data-side=\"left\"]:not([open]) {\n  display: none;\n}",
+      "find": "dialog.y2-sheet[data-y2-side=\"left\"]:not([open]) {\n  display: none;\n  translate: -100% 0;\n}",
+      "replace": "dialog.y2-sheet[data-y2-side=\"left\"]:not([open]) {\n  display: none;\n}",
       "test": "slide"
     },
     {
       "id": "reduced-motion-off-node",
       "criterion": "sheet-sides",
       "file": "src/sheet/sheet.css",
-      "find": "/* Reduced motion turns the slide-in off; the backdrop's fade stays (window-chrome.css). */\n@media (prefers-reduced-motion: reduce) {\n  dialog.ui-sheet {\n    transition: none;\n  }\n}\n",
+      "find": "/* Reduced motion turns the slide-in off; the backdrop's fade stays (window-chrome.css). */\n@media (prefers-reduced-motion: reduce) {\n  dialog.y2-sheet {\n    transition: none;\n  }\n}\n",
       "replace": "",
       "test": "reduced-motion"
     },
@@ -185,7 +185,7 @@
       "id": "scroll-lock-off",
       "criterion": "sheet-closes",
       "file": "src/sheet/sheet.css",
-      "find": ":root:has(dialog.ui-sheet:modal) {\n  overflow: hidden;\n}\n\n",
+      "find": ":root:has(dialog.y2-sheet:modal) {\n  overflow: hidden;\n}\n\n",
       "replace": "",
       "test": "escape"
     },
@@ -201,8 +201,8 @@
       "id": "close-color-off",
       "criterion": "sheet-closes",
       "file": "src/sheet/sheet.css",
-      "find": ".ui-sheet-close {\n  position: absolute;\n  top: var(--ui-space-1);\n  right: var(--ui-space-2);\n  color: var(--ui-color-titlebar-text);",
-      "replace": ".ui-sheet-close {\n  position: absolute;\n  top: var(--ui-space-1);\n  right: var(--ui-space-2);\n  color: var(--ui-color-text-muted);",
+      "find": ".y2-sheet-close {\n  position: absolute;\n  top: var(--y2-space-1);\n  right: var(--y2-space-2);\n  color: var(--y2-color-titlebar-text);",
+      "replace": ".y2-sheet-close {\n  position: absolute;\n  top: var(--y2-space-1);\n  right: var(--y2-space-2);\n  color: var(--y2-color-text-muted);",
       "test": "opens"
     },
     {
@@ -289,8 +289,8 @@
       "id": "native-height-off",
       "criterion": "sheet-sides",
       "file": "src/sheet/sheet.css",
-      "find": "dialog.ui-sheet {\n  height: auto;",
-      "replace": "dialog.ui-sheet {",
+      "find": "dialog.y2-sheet {\n  height: auto;",
+      "replace": "dialog.y2-sheet {",
       "test": "sides"
     }
   ]

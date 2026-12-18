@@ -11,8 +11,8 @@ type Story = StoryObj
 export const WithLabel: Story = {
   render: () => `
     <div style="display: grid; gap: 8px; width: 320px">
-      <label class="ui-label" for="notes">Notes</label>
-      <textarea class="ui-textarea" id="notes" placeholder="First impressions, questions..."></textarea>
+      <label class="y2-label" for="notes">Notes</label>
+      <textarea class="y2-textarea" id="notes" placeholder="First impressions, questions..."></textarea>
     </div>`,
   play: async ({ canvas, step }) => {
     const textarea = canvas.getByLabelText('Notes')

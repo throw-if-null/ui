@@ -21,7 +21,7 @@
       "criterion": "theme-axis-removed",
       "file": "src/tokens/tokens.css",
       "find": ":where(:root) {",
-      "replace": "[data-theme=\"default\"] {\n  --ui-color-bg: #ffffff;\n  --ui-color-surface: #ffffff;\n}\n\n:where(:root) {",
+      "replace": "[data-theme=\"default\"] {\n  --y2-color-bg: #ffffff;\n  --y2-color-surface: #ffffff;\n}\n\n:where(:root) {",
       "test": "node-theme-axis"
     },
     {

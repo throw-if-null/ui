@@ -1,5 +1,5 @@
 import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'
-import { UiError } from '../ui-error/ui-error.js'
+import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'
 import { positionPopup } from '../positioning/positioning.js'
 import type { PopupPlacement, PopupPosition } from '../positioning/positioning.js'
 
@@ -21,22 +21,22 @@ export interface SelectOptions {
   required?: boolean
 }
 
-/** The `detail` of the `ui:select-change` event (D-24). */
+/** The `detail` of the `y2:select-change` event (D-24). */
 export interface SelectChangeDetail {
-  /** The `data-value` of the selected option after the change. */
+  /** The `data-y2-value` of the selected option after the change. */
   readonly value: string
 }
 
 declare global {
   interface GlobalEventHandlersEventMap {
-    'ui:select-change': CustomEvent<SelectChangeDetail>
+    'y2:select-change': CustomEvent<SelectChangeDetail>
   }
 }
 
 /** Controls one select. `createSelect` returns it. */
 export interface SelectHandle {
   /**
-   * The `data-value` of the selected option, or `null` while no option is selected (the
+   * The `data-y2-value` of the selected option, or `null` while no option is selected (the
    * placeholder state).
    */
   readonly value: string | null
@@ -52,27 +52,27 @@ const PLACEMENTS = ['bottom', 'bottom-start', 'bottom-end', 'top', 'top-start', 
 
 /**
  * Makes a `<button role="combobox" aria-haspopup="listbox">` whose `popovertarget` names a
- * `<div popover class="ui-select-popup">` open and control that select's listbox. The popup is a
+ * `<div popover class="y2-select-popup">` open and control that select's listbox. The popup is a
  * popover: the browser carries it in the top layer and dismisses it on an outside press and on a
  * close request. The controller adds what the browsers do not: the trigger's `aria-expanded`, the
  * roving `tabindex` of the options (D-13), positioning while the listbox is open, the APG
  * select-only keyboard behavior, the label of the selected option in the trigger's
- * `.ui-select-value`, and the selection itself.
+ * `.y2-select-value`, and the selection itself.
  *
  * The trigger's `aria-haspopup="listbox"`, the popup's `popovertarget` link, and every part inside
- * the popup are consumer markup: the popup is a `<div popover class="ui-chrome ui-select-popup"
- * tabindex="-1">` holding a `<div class="ui-select-list" role="listbox">` whose options are
- * `<div class="ui-select-item" role="option" aria-selected data-value>`. An option's value is its
- * non-empty `data-value`; its label is its text, which is also its accessible name. An optional
- * `<span class="ui-select-indicator">` inside an option shows only while the option is selected.
+ * the popup are consumer markup: the popup is a `<div popover class="y2-chrome y2-select-popup"
+ * tabindex="-1">` holding a `<div class="y2-select-list" role="listbox">` whose options are
+ * `<div class="y2-select-item" role="option" aria-selected data-y2-value>`. An option's value is its
+ * non-empty `data-y2-value`; its label is its text, which is also its accessible name. An optional
+ * `<span class="y2-select-indicator">` inside an option shows only while the option is selected.
  * An option that must not be chosen carries `aria-disabled="true"`. The trigger may hold a
- * `<span class="ui-select-value">`: the controller keeps its text at the selected option's label,
+ * `<span class="y2-select-value">`: the controller keeps its text at the selected option's label,
  * which is how the trigger shows the label and not the raw value; a trigger whose content shows
  * the value itself, such as a color swatch, carries no value span and no chevron.
  *
  * The controller owns the trigger's `aria-expanded`, the options' roving `tabindex` — the selected
  * option is the one tab stop — and, through the positioning crosscut, `left`, `top`,
- * `--available-height`, `--anchor-width`, `--transform-origin`, `data-side` and `data-align` on
+ * `--available-height`, `--anchor-width`, `--transform-origin`, `data-y2-side` and `data-align` on
  * the popup. The initial value comes from the markup: the option whose `aria-selected="true"` is
  * selected, and the trigger shows its label. The placeholder state is the absence of a selected
  * option, which the stylesheet matches with `:has()` over `aria-selected` (D-13); opening then
@@ -80,10 +80,10 @@ const PLACEMENTS = ['bottom', 'bottom-start', 'bottom-end', 'top', 'top-start', 
  *
  * Each selection that changes the value writes `aria-selected`, moves the tab stop, writes the
  * label into the value span, closes the listbox and dispatches
- * `ui:select-change` on the trigger — the component root — with the value in `detail`, after the
+ * `y2:select-change` on the trigger — the component root — with the value in `detail`, after the
  * state is applied (D-24). The event bubbles, is not cancelable and is not composed. Selecting the
  * selected option applies no new state and dispatches nothing. The controller dispatches no
- * further `ui:` event: the platform has an event for every other transition (`click` on the
+ * further `y2:` event: the platform has an event for every other transition (`click` on the
  * trigger and on an option, `toggle` on the popup).
  *
  * Keys on the trigger: Enter, Space and a click open through the button's native activation, with
@@ -96,7 +96,7 @@ const PLACEMENTS = ['bottom', 'bottom-start', 'bottom-end', 'top', 'top-start', 
  * the controller adds no focus return. `aria-disabled="true"` options take the highlight like the
  * others, as the legacy markup does, but Enter, Space and a click select nothing on them.
  *
- * Raises a `UiError` before it changes anything:
+ * Raises a `YesteryearError` before it changes anything:
  *
  * - `invalid-markup` `select/not-a-button`: `trigger` is not a `<button>`.
  * - `invalid-argument` `select/invalid-option`: `options` is not an object, `placement` is not one
@@ -106,8 +106,8 @@ const PLACEMENTS = ['bottom', 'bottom-start', 'bottom-end', 'top', 'top-start', 
  * - `invalid-markup` `select/no-listbox`: the trigger has no `popovertarget`, its target is
  *   missing, or the target has no `popover` attribute or holds no `role="listbox"`.
  * - `invalid-markup` `select/without-option`: the listbox holds no `role="option"`.
- * - `invalid-markup` `select/invalid-value`: an option has no non-empty `data-value`.
- * - `invalid-markup` `select/duplicate-value`: two options share a `data-value`.
+ * - `invalid-markup` `select/invalid-value`: an option has no non-empty `data-y2-value`.
+ * - `invalid-markup` `select/duplicate-value`: two options share a `data-y2-value`.
  * - `invalid-markup` `select/invalid-selected`: an option's `aria-selected` is missing or is
  *   neither `true` nor `false`, or more than one option has `aria-selected="true"`.
  *
@@ -116,26 +116,26 @@ const PLACEMENTS = ['bottom', 'bottom-start', 'bottom-end', 'top', 'top-start', 
 export function createSelect(trigger: HTMLButtonElement, options: SelectOptions = {}): SelectHandle {
   // The type tag rather than instanceof, so that a trigger from another window passes too.
   if (Object.prototype.toString.call(trigger) !== '[object HTMLButtonElement]') {
-    throw new UiError('invalid-markup', 'select/not-a-button', 'createSelect needs a <button> element as the trigger.')
+    throw new YesteryearError('invalid-markup', 'select/not-a-button', 'createSelect needs a <button> element as the trigger.')
   }
   if (typeof options !== 'object' || options === null) {
-    throw new UiError('invalid-argument', 'select/invalid-option', 'The options of createSelect must be an object.')
+    throw new YesteryearError('invalid-argument', 'select/invalid-option', 'The options of createSelect must be an object.')
   }
   const { placement = 'bottom-start', sideOffset = 6, name, required } = options
   if (name !== undefined && typeof name !== 'string') {
-    throw new UiError('invalid-argument', 'select/invalid-option', 'name must be a string.')
+    throw new YesteryearError('invalid-argument', 'select/invalid-option', 'name must be a string.')
   }
   if (required !== undefined && typeof required !== 'boolean') {
-    throw new UiError('invalid-argument', 'select/invalid-option', 'required must be a boolean.')
+    throw new YesteryearError('invalid-argument', 'select/invalid-option', 'required must be a boolean.')
   }
   if (!PLACEMENTS.includes(placement)) {
-    throw new UiError('invalid-argument', 'select/invalid-option', `placement is ${JSON.stringify(placement)}; use one of ${PLACEMENTS.join(', ')}.`)
+    throw new YesteryearError('invalid-argument', 'select/invalid-option', `placement is ${JSON.stringify(placement)}; use one of ${PLACEMENTS.join(', ')}.`)
   }
   if (typeof sideOffset !== 'number' || !Number.isFinite(sideOffset) || sideOffset < 0) {
-    throw new UiError('invalid-argument', 'select/invalid-option', 'sideOffset must be a number of px, 0 or more.')
+    throw new YesteryearError('invalid-argument', 'select/invalid-option', 'sideOffset must be a number of px, 0 or more.')
   }
   if (trigger.getAttribute('aria-haspopup') !== 'listbox') {
-    throw new UiError('invalid-markup', 'select/not-a-trigger', 'A select trigger needs aria-haspopup="listbox".')
+    throw new YesteryearError('invalid-markup', 'select/not-a-trigger', 'A select trigger needs aria-haspopup="listbox".')
   }
   const popupId = trigger.getAttribute('popovertarget')
   const rootNode = trigger.getRootNode()
@@ -147,33 +147,33 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
         : (rootNode as ParentNode).querySelector(`#${CSS.escape(popupId)}`)) as HTMLElement | null
     : null
   if (popup === null || !popup.hasAttribute('popover')) {
-    throw new UiError('invalid-markup', 'select/no-listbox', `No <div popover> with id "${popupId ?? ''}" sits where the trigger's popovertarget points.`)
+    throw new YesteryearError('invalid-markup', 'select/no-listbox', `No <div popover> with id "${popupId ?? ''}" sits where the trigger's popovertarget points.`)
   }
   const list = popup.querySelector('[role="listbox"]')
   if (list === null) {
-    throw new UiError('invalid-markup', 'select/no-listbox', `The popup "${popupId}" holds no role="listbox".`)
+    throw new YesteryearError('invalid-markup', 'select/no-listbox', `The popup "${popupId}" holds no role="listbox".`)
   }
   const options_ = [...list.querySelectorAll<HTMLElement>('[role="option"]')]
   if (options_.length === 0) {
-    throw new UiError('invalid-markup', 'select/without-option', 'The listbox of a select needs at least one [role="option"].')
+    throw new YesteryearError('invalid-markup', 'select/without-option', 'The listbox of a select needs at least one [role="option"].')
   }
   const values = new Set<string>()
   for (const option of options_) {
-    if (!option.getAttribute('data-value')) {
-      throw new UiError('invalid-markup', 'select/invalid-value', 'An option of a select needs a non-empty data-value attribute.')
+    if (!option.getAttribute('data-y2-value')) {
+      throw new YesteryearError('invalid-markup', 'select/invalid-value', 'An option of a select needs a non-empty data-y2-value attribute.')
     }
-    if (values.has(option.getAttribute('data-value') ?? '')) {
-      throw new UiError('invalid-markup', 'select/duplicate-value', `Two options share the data-value "${option.getAttribute('data-value')}".`)
+    if (values.has(option.getAttribute('data-y2-value') ?? '')) {
+      throw new YesteryearError('invalid-markup', 'select/duplicate-value', `Two options share the data-y2-value "${option.getAttribute('data-y2-value')}".`)
     }
-    values.add(option.getAttribute('data-value') ?? '')
+    values.add(option.getAttribute('data-y2-value') ?? '')
     const selected = option.getAttribute('aria-selected')
     if (selected !== 'true' && selected !== 'false') {
-      throw new UiError('invalid-markup', 'select/invalid-selected', 'An option of a select needs aria-selected="true" or aria-selected="false".')
+      throw new YesteryearError('invalid-markup', 'select/invalid-selected', 'An option of a select needs aria-selected="true" or aria-selected="false".')
     }
   }
   const selectedOptions = options_.filter(option => option.getAttribute('aria-selected') === 'true')
   if (selectedOptions.length > 1) {
-    throw new UiError('invalid-markup', 'select/invalid-selected', 'Only one option of a select may have aria-selected="true".')
+    throw new YesteryearError('invalid-markup', 'select/invalid-selected', 'Only one option of a select may have aria-selected="true".')
   }
 
   // The listeners a controller holds only while its listbox is open (D-08).
@@ -255,7 +255,7 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
     for (const property of ['left', 'top', '--available-height', '--anchor-width', '--transform-origin']) {
       popup.style.removeProperty(property)
     }
-    popup.removeAttribute('data-side')
+    popup.removeAttribute('data-y2-side')
     popup.removeAttribute('data-align')
     // removeProperty leaves an empty style attribute, which the browser serializes as style="".
     if (popup.getAttribute('style') === '') popup.removeAttribute('style')
@@ -265,15 +265,15 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
     }
   })
 
-  const valueOf = () => selectedOption()?.getAttribute('data-value') ?? null
+  const valueOf = () => selectedOption()?.getAttribute('data-y2-value') ?? null
 
   // Form participation: a hidden native input carries the selected value under `name`, so that
   // the custom select submits like a form control. The controller creates it when a name (or
   // required/disabled) is given and none is present; a consumer-supplied one is reused.
   const initialSelectedOption = selectedOptions[0] ?? null
-  const initialLabel = initialSelectedOption ? labelOf(initialSelectedOption) : (trigger.querySelector<HTMLElement>('.ui-select-value')?.textContent?.trim() ?? '')
-  const root = (trigger.closest('.ui-select-root') as HTMLElement | null) ?? trigger.parentElement
-  let formInput: HTMLInputElement | null = root?.querySelector<HTMLInputElement>('input.ui-__select-input, input[aria-hidden="true"]') ?? null
+  const initialLabel = initialSelectedOption ? labelOf(initialSelectedOption) : (trigger.querySelector<HTMLElement>('.y2-select-value')?.textContent?.trim() ?? '')
+  const root = (trigger.closest('.y2-select-root') as HTMLElement | null) ?? trigger.parentElement
+  let formInput: HTMLInputElement | null = root?.querySelector<HTMLInputElement>('input.y2-__select-input, input[aria-hidden="true"]') ?? null
   const resolvedName = (typeof name === 'string' ? name : null) ?? trigger.getAttribute('name') ?? formInput?.getAttribute('name') ?? ''
   const resolvedRequired = required === true
     || trigger.hasAttribute('required')
@@ -284,7 +284,7 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
   if (created) {
     formInput = document.createElement('input')
     formInput.type = 'text'
-    formInput.className = 'ui-__select-input'
+    formInput.className = 'y2-__select-input'
     trigger.insertAdjacentElement('afterend', formInput)
     createdInput = formInput
   }
@@ -298,7 +298,7 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
     formInput.disabled = resolvedDisabled
     formInput.setAttribute('aria-hidden', 'true')
     formInput.setAttribute('tabindex', '-1')
-    if (!formInput.classList.contains('ui-__select-input')) formInput.classList.add('ui-__select-input')
+    if (!formInput.classList.contains('y2-__select-input')) formInput.classList.add('y2-__select-input')
 
     const form = formInput.form ?? trigger.closest('form')
     if (form) {
@@ -307,7 +307,7 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
           option.setAttribute('aria-selected', option === initialSelectedOption ? 'true' : 'false')
           option.setAttribute('tabindex', option === initialSelectedOption ? '0' : '-1')
         }
-        const valueSpan = trigger.querySelector<HTMLElement>('.ui-select-value')
+        const valueSpan = trigger.querySelector<HTMLElement>('.y2-select-value')
         if (valueSpan && initialSelectedOption) valueSpan.textContent = initialLabel
         formInput!.value = initialValue
       }, { signal: lifecycle.signal })
@@ -319,16 +319,16 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
   // selection.
   const choose = (option: HTMLElement) => {
     if (isDisabled(option)) return
-    const nextValue = option.getAttribute('data-value') ?? ''
+    const nextValue = option.getAttribute('data-y2-value') ?? ''
     const changed = nextValue !== valueOf()
     for (const other of options_) other.setAttribute('aria-selected', other === option ? 'true' : 'false')
     for (const other of options_) other.setAttribute('tabindex', other === option ? '0' : '-1')
-    const valueSpan = trigger.querySelector<HTMLElement>('.ui-select-value')
+    const valueSpan = trigger.querySelector<HTMLElement>('.y2-select-value')
     if (valueSpan) valueSpan.textContent = labelOf(option)
     if (formInput) formInput.value = nextValue
     close()
     if (changed) {
-      trigger.dispatchEvent(new CustomEvent<SelectChangeDetail>('ui:select-change', { bubbles: true, detail: { value: nextValue } }))
+      trigger.dispatchEvent(new CustomEvent<SelectChangeDetail>('y2:select-change', { bubbles: true, detail: { value: nextValue } }))
     }
   }
 
@@ -438,7 +438,7 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
   for (const option of options_) {
     option.setAttribute('tabindex', option === selectedOptions[0] ? '0' : '-1')
   }
-  const valueSpan = trigger.querySelector<HTMLElement>('.ui-select-value')
+  const valueSpan = trigger.querySelector<HTMLElement>('.y2-select-value')
   const initial = selectedOptions[0]
   if (valueSpan && initial) valueSpan.textContent = labelOf(initial)
   trigger.setAttribute('aria-expanded', 'false')

@@ -6,25 +6,25 @@ import * as SheetStories from '../src/sheet/Sheet.stories'
 # Sheet
 
 A modal panel along one screen edge, full height: a `<dialog>` with the window chrome and
-`data-side`, which the browser shows above the page with `showModal()` and the stylesheet slides in
+`data-y2-side`, which the browser shows above the page with `showModal()` and the stylesheet slides in
 from its side. Sheet has a controller, `createSheet`, for what the browsers at the support floor do
 not do natively: opening the sheet from its trigger button and closing it on a backdrop click.
 
 ## Markup
 
 ```html
-<button type="button" class="ui-button" data-variant="secondary" commandfor="settings" command="show-modal">Open settings</button>
+<button type="button" class="y2-button" data-y2-variant="secondary" commandfor="settings" command="show-modal">Open settings</button>
 
-<dialog class="ui-chrome ui-sheet" data-side="right" id="settings" aria-labelledby="settings-title" aria-describedby="settings-description">
-  <div class="ui-chrome-titlebar ui-sheet-header">
-    <h2 class="ui-chrome-title" id="settings-title">Settings</h2>
+<dialog class="y2-chrome y2-sheet" data-y2-side="right" id="settings" aria-labelledby="settings-title" aria-describedby="settings-description">
+  <div class="y2-chrome-titlebar y2-sheet-header">
+    <h2 class="y2-chrome-title" id="settings-title">Settings</h2>
   </div>
-  <p class="ui-sheet-description" id="settings-description">Display preferences for this browser.</p>
-  <div class="ui-sheet-footer">
-    <button type="button" class="ui-button" data-variant="primary">Done</button>
+  <p class="y2-sheet-description" id="settings-description">Display preferences for this browser.</p>
+  <div class="y2-sheet-footer">
+    <button type="button" class="y2-button" data-y2-variant="primary">Done</button>
   </div>
   <form method="dialog">
-    <button class="ui-button ui-sheet-close" data-variant="ghost" data-size="icon-sm" aria-label="Close">
+    <button class="y2-button y2-sheet-close" data-y2-variant="ghost" data-y2-size="icon-sm" aria-label="Close">
       <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
         <path d="M4 4l8 8M12 4l-8 8"></path>
       </svg>
@@ -42,13 +42,13 @@ createSheet(document.getElementById('settings'))
   that only act, such as `Done`, stay outside the form.
 - To open the sheet from a script, call `showModal()` on it once it is on the page.
 
-A sheet on the left edge carries `data-side="left"`; the border moves to its inner edge and it
+A sheet on the left edge carries `data-y2-side="left"`; the border moves to its inner edge and it
 slides in from the left.
 
 A sheet without the close button takes its name from `aria-label`:
 
 ```html
-<dialog class="ui-chrome ui-sheet" data-side="right" id="filters" aria-label="Filters">…</dialog>
+<dialog class="y2-chrome y2-sheet" data-y2-side="right" id="filters" aria-label="Filters">…</dialog>
 ```
 
 ## Classes and attributes
@@ -58,19 +58,19 @@ A sheet without the close button takes its name from `aria-label`:
     <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
   </thead>
   <tbody>
-    <tr><td>`ui-chrome ui-sheet`</td><td>`<dialog>`</td><td></td><td></td><td>consumer</td></tr>
-    <tr><td>`data-side`</td><td>`<dialog>`</td><td>`right`, `left`</td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-chrome y2-sheet`</td><td>`<dialog>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`data-y2-side`</td><td>`<dialog>`</td><td>`right`, `left`</td><td></td><td>consumer</td></tr>
     <tr><td>`id`</td><td>`<dialog>`, named by the trigger's `commandfor`</td><td></td><td></td><td>consumer</td></tr>
     <tr><td>`aria-labelledby`</td><td>`<dialog>`</td><td>the `id` of the title</td><td></td><td>consumer</td></tr>
     <tr><td>`aria-describedby`</td><td>`<dialog>`</td><td>the `id` of the description</td><td></td><td>consumer</td></tr>
     <tr><td>`aria-label`</td><td>`<dialog>`</td><td>the name, for a sheet without a title or close button</td><td></td><td>consumer</td></tr>
     <tr><td>`open`</td><td>`<dialog>`</td><td></td><td></td><td>browser: `showModal()` sets it, closing removes it</td></tr>
-    <tr><td>`ui-chrome-titlebar ui-sheet-header`</td><td>the first child of the sheet</td><td></td><td></td><td>consumer</td></tr>
-    <tr><td>`ui-chrome-title`</td><td>the heading in the title bar</td><td></td><td></td><td>consumer</td></tr>
-    <tr><td>`ui-sheet-description`</td><td>`<p>`</td><td></td><td></td><td>consumer</td></tr>
-    <tr><td>`ui-sheet-footer`</td><td>the row of buttons at the bottom</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-chrome-titlebar y2-sheet-header`</td><td>the first child of the sheet</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-chrome-title`</td><td>the heading in the title bar</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-sheet-description`</td><td>`<p>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-sheet-footer`</td><td>the row of buttons at the bottom</td><td></td><td></td><td>consumer</td></tr>
     <tr><td>`method`</td><td>`<form>` in the sheet</td><td>`dialog`</td><td></td><td>consumer</td></tr>
-    <tr><td>`ui-sheet-close`</td><td>the close `<button class="ui-button" data-variant="ghost" data-size="icon-sm">` in the form</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-sheet-close`</td><td>the close `<button class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm">` in the form</td><td></td><td></td><td>consumer</td></tr>
     <tr><td>`aria-label`</td><td>the close button</td><td>the name, such as `Close`</td><td></td><td>consumer</td></tr>
     <tr><td>`commandfor`</td><td>the trigger `<button>`</td><td>the `id` of the sheet</td><td></td><td>consumer</td></tr>
     <tr><td>`command`</td><td>the trigger `<button>`</td><td>`show-modal`</td><td></td><td>consumer</td></tr>
@@ -78,12 +78,12 @@ A sheet without the close button takes its name from `aria-label`:
   </tbody>
 </table>
 
-- The backdrop is the sheet's `::backdrop`, in `--ui-color-overlay`.
+- The backdrop is the sheet's `::backdrop`, in `--y2-color-overlay`.
 - The close button takes the title bar's text, hover and focus colors.
 - The sheet is 24 rem wide, full height, and anchored to its edge; the inner edge carries the border.
 - The sheet and its backdrop take the tokens of the sheet's ancestors in the DOM, though the sheet
   shows in the top layer.
-- While a modal `ui-sheet` is open, the page behind it does not scroll.
+- While a modal `y2-sheet` is open, the page behind it does not scroll.
 - `prefers-reduced-motion: reduce` turns the slide-in off; the backdrop still fades.
 
 ## Accessible name and keyboard
@@ -128,7 +128,7 @@ not support them.
   open on Escape but not on a backdrop click.
 - `handle.destroy()` removes the controller's listeners and leaves the sheet open or closed. A
   second call, also after a new controller was created for the sheet, does nothing.
-- The controller dispatches no `ui:` event. Listen for the sheet's `close` event to learn that it
+- The controller dispatches no `y2:` event. Listen for the sheet's `close` event to learn that it
   closed.
 - The controller adds no attribute.
 
@@ -183,11 +183,11 @@ The markup above replaces it.
 - `SheetClose`: the close button in the `<form method="dialog">`.
 - `SheetTitle` and `SheetDescription`: write their `id`s, and name them in the sheet's
   `aria-labelledby` and `aria-describedby`. Base UI generated them.
-- `side`: `data-side`. `closeLabel`: the close button's `aria-label`. `showCloseButton={false}`:
+- `side`: `data-y2-side`. `closeLabel`: the close button's `aria-label`. `showCloseButton={false}`:
   leave the close button and its form out, and name the sheet with `aria-label`.
 - The sheet is not moved to the end of `<body>`. It stays where it is in the markup, takes the theme
   of its ancestors, and shows in the top layer.
 - The trigger gets no `aria-haspopup` or `aria-expanded`, which Base UI set.
 - CSS that reads `[data-open]`, `[data-starting-style]` or `[data-ending-style]` reads `[open]` and
-  `@starting-style` instead. `.ui-chrome-backdrop` is `::backdrop`.
+  `@starting-style` instead. `.y2-chrome-backdrop` is `::backdrop`.
 - A function as `className`, `render`, and Base UI's event details have no native equivalent.

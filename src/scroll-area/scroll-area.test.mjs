@@ -33,8 +33,8 @@ const pageHtml = `<!doctype html>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body style="margin: 0">
-  <button type="button" class="ui-button" id="before">Before</button>
-  <div class="ui-scroll-area" id="area" tabindex="0" style="height: 160px; width: 240px">
+  <button type="button" class="y2-button" id="before">Before</button>
+  <div class="y2-scroll-area" id="area" tabindex="0" style="height: 160px; width: 240px">
     ${list(30)}
   </div>
   <div style="height: 3000px"></div>
@@ -143,7 +143,7 @@ for (const engine of ENGINES) {
       const ring = await page.evaluate(() => {
         const area = document.getElementById('area')
         const probe = document.body.appendChild(document.createElement('span'))
-        probe.style.color = 'var(--ui-color-focus)'
+        probe.style.color = 'var(--y2-color-focus)'
         const color = getComputedStyle(probe).color
         probe.remove()
         const style = getComputedStyle(area)

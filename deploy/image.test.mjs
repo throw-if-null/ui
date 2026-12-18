@@ -84,26 +84,26 @@ test('image-returns-404-for-missing-path', async () => {
 // HTTP checks above cannot see: an iframe that fails its play function still answers 200. Each row
 // is one story and the meaningful content it must render, as a predicate the page evaluates.
 const SLIDER_STORIES = [
-  ['components-slider--keyboard-step', () => document.querySelector('input.ui-slider')?.value === '60'],
-  ['components-slider--bounds-and-step', () => document.querySelector('input.ui-slider')?.value === '35'],
-  ['components-slider--disabled', () => document.querySelector('input.ui-slider')?.disabled === true],
+  ['components-slider--keyboard-step', () => document.querySelector('input.y2-slider')?.value === '60'],
+  ['components-slider--bounds-and-step', () => document.querySelector('input.y2-slider')?.value === '35'],
+  ['components-slider--disabled', () => document.querySelector('input.y2-slider')?.disabled === true],
   // The play ends by moving the value to 30, which only a completed play produces.
-  ['components-slider--fill-shown', () => document.querySelector('input.ui-slider')?.value === '30'],
+  ['components-slider--fill-shown', () => document.querySelector('input.y2-slider')?.value === '30'],
   ['components-slider--form-value', () => document.querySelector('form input[name="opacity"]')?.value === '60'],
 ]
 
 const SHEET_STORIES = [
-  ['components-sheet--open-right', () => document.querySelector('dialog.ui-sheet[open] #sheet-right-title')?.textContent === 'Settings'],
-  ['components-sheet--open-left', () => document.querySelector('dialog.ui-sheet[open] #sheet-left-title')?.textContent === 'Settings'],
-  ['components-sheet--named-by-label', () => document.querySelector('dialog.ui-sheet[aria-label="Filters"]') !== null],
-  ['components-sheet--opens-and-closes', () => document.querySelector('button[data-variant="secondary"]')?.textContent.trim() === 'Open settings'],
+  ['components-sheet--open-right', () => document.querySelector('dialog.y2-sheet[open] #sheet-right-title')?.textContent === 'Settings'],
+  ['components-sheet--open-left', () => document.querySelector('dialog.y2-sheet[open] #sheet-left-title')?.textContent === 'Settings'],
+  ['components-sheet--named-by-label', () => document.querySelector('dialog.y2-sheet[aria-label="Filters"]') !== null],
+  ['components-sheet--opens-and-closes', () => document.querySelector('button[data-y2-variant="secondary"]')?.textContent.trim() === 'Open settings'],
 ]
 
 const DOCKED_STORIES = [
-  ['components-dockedpanel--left', () => document.querySelectorAll('.ui-docked-panel-content p').length === 30],
-  ['components-dockedpanel--right', () => document.querySelectorAll('.ui-docked-panel-content p').length === 30],
-  ['components-dockedpanel--closes-with-button-and-escape', () => document.querySelector('.ui-docked-panel [aria-label="Close"]') !== null],
-  ['components-dockedpanel--escape-requests-close', () => document.querySelector('.ui-docked-panel #inside')?.textContent.trim() === 'Inside'],
+  ['components-dockedpanel--left', () => document.querySelectorAll('.y2-docked-panel-content p').length === 30],
+  ['components-dockedpanel--right', () => document.querySelectorAll('.y2-docked-panel-content p').length === 30],
+  ['components-dockedpanel--closes-with-button-and-escape', () => document.querySelector('.y2-docked-panel [aria-label="Close"]') !== null],
+  ['components-dockedpanel--escape-requests-close', () => document.querySelector('.y2-docked-panel #inside')?.textContent.trim() === 'Inside'],
   ['components-dockedpanel--escape-in-popup-closes-popup-only', () => document.querySelector('[role="combobox"]')?.getAttribute('aria-label') === 'Country'],
 ]
 

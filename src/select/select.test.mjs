@@ -25,13 +25,13 @@ assert.ok(existsSync(join(DIST, 'index.js')), 'dist/index.js is missing: run `np
 const ORIGIN = 'http://ui.test'
 const ENGINES = (process.env.UI_ENGINES ?? 'chromium').split(',').map(name => name.trim())
 
-const CHEVRON = '<span class="ui-select-icon" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6l4 4 4-4"/></svg></span>'
-const INDICATOR = '<span class="ui-select-indicator" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3.5 8.5l3 3 6-7"/></svg></span>'
+const CHEVRON = '<span class="y2-select-icon" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6l4 4 4-4"/></svg></span>'
+const INDICATOR = '<span class="y2-select-indicator" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3.5 8.5l3 3 6-7"/></svg></span>'
 const SWATCH = '<span style="width: 12px; height: 12px; background: #3b82f6; border: 2px solid currentColor"></span>'
 
 // One option of the listbox. The controller owns the roving tabindex, so the markup writes none.
 const optionMarkup = (id, value, text, { selected = false, disabled = false, swatch = false } = {}) =>
-  `<div class="ui-select-item" role="option" aria-selected="${selected}"${disabled ? ' aria-disabled="true"' : ''} data-value="${value}" id="${id}">${INDICATOR}<div class="ui-select-item-text">${swatch ? SWATCH : ''}${text}</div></div>`
+  `<div class="y2-select-item" role="option" aria-selected="${selected}"${disabled ? ' aria-disabled="true"' : ''} data-y2-value="${value}" id="${id}">${INDICATOR}<div class="y2-select-item-text">${swatch ? SWATCH : ''}${text}</div></div>`
 
 // The country select of the stories: "Last used" above a separator, then the three countries. The
 // value span holds `valueText`, which may be the raw value, and the controller writes the label.
@@ -43,58 +43,58 @@ const countrySelect = (id, {
   triggerStyle = '',
   popupStyle = '',
 } = {}) => `
-  <div class="ui-select-root" id="${id}-root">
-    <label class="ui-label" id="${id}-label">${label}</label>
-    <button type="button" class="ui-select-trigger" role="combobox" aria-haspopup="listbox" aria-controls="${id}-list" aria-labelledby="${id}-label" popovertarget="${id}-popup" id="${id}-trigger"${triggerStyle ? ` style="${triggerStyle}"` : ''}><span class="ui-select-value">${valueText}</span>${chevron ? CHEVRON : ''}</button>
-    <div popover class="ui-chrome ui-select-popup" id="${id}-popup" role="presentation" tabindex="-1"${popupStyle ? ` style="${popupStyle}"` : ''}>
-      <div class="ui-select-list" role="listbox" id="${id}-list" aria-labelledby="${id}-label">${optionMarkup(`${id}-last`, 'last', 'Last used')}<div class="ui-select-separator" role="presentation"></div>${optionMarkup(`${id}-se`, 'SE', 'Sweden', { selected: selected === 'SE' })}${optionMarkup(`${id}-gb`, 'GB', 'United Kingdom', { selected: selected === 'GB' })}${optionMarkup(`${id}-fi`, 'FI', 'Finland', { selected: selected === 'FI' })}</div>
+  <div class="y2-select-root" id="${id}-root">
+    <label class="y2-label" id="${id}-label">${label}</label>
+    <button type="button" class="y2-select-trigger" role="combobox" aria-haspopup="listbox" aria-controls="${id}-list" aria-labelledby="${id}-label" popovertarget="${id}-popup" id="${id}-trigger"${triggerStyle ? ` style="${triggerStyle}"` : ''}><span class="y2-select-value">${valueText}</span>${chevron ? CHEVRON : ''}</button>
+    <div popover class="y2-chrome y2-select-popup" id="${id}-popup" role="presentation" tabindex="-1"${popupStyle ? ` style="${popupStyle}"` : ''}>
+      <div class="y2-select-list" role="listbox" id="${id}-list" aria-labelledby="${id}-label">${optionMarkup(`${id}-last`, 'last', 'Last used')}<div class="y2-select-separator" role="presentation"></div>${optionMarkup(`${id}-se`, 'SE', 'Sweden', { selected: selected === 'SE' })}${optionMarkup(`${id}-gb`, 'GB', 'United Kingdom', { selected: selected === 'GB' })}${optionMarkup(`${id}-fi`, 'FI', 'Finland', { selected: selected === 'FI' })}</div>
     </div>
   </div>`
 
 // A select whose options carry a color swatch and text, and whose trigger shows a swatch only.
 const swatchSelect = id => `
-  <div class="ui-select-root" id="${id}-root">
-    <button type="button" class="ui-select-trigger" role="combobox" aria-haspopup="listbox" aria-controls="${id}-list" aria-label="Area color" popovertarget="${id}-popup" id="${id}-trigger"><span style="width: 14px; height: 14px; background: #3b82f6; border: 2px solid currentColor"></span></button>
-    <div popover class="ui-chrome ui-select-popup" id="${id}-popup" role="presentation" tabindex="-1">
-      <div class="ui-select-list" role="listbox" id="${id}-list" aria-label="Area color">${optionMarkup(`${id}-red`, 'red', 'Red', { swatch: true })}${optionMarkup(`${id}-blue`, 'blue', 'Blue', { selected: true, swatch: true })}</div>
+  <div class="y2-select-root" id="${id}-root">
+    <button type="button" class="y2-select-trigger" role="combobox" aria-haspopup="listbox" aria-controls="${id}-list" aria-label="Area color" popovertarget="${id}-popup" id="${id}-trigger"><span style="width: 14px; height: 14px; background: #3b82f6; border: 2px solid currentColor"></span></button>
+    <div popover class="y2-chrome y2-select-popup" id="${id}-popup" role="presentation" tabindex="-1">
+      <div class="y2-select-list" role="listbox" id="${id}-list" aria-label="Area color">${optionMarkup(`${id}-red`, 'red', 'Red', { swatch: true })}${optionMarkup(`${id}-blue`, 'blue', 'Blue', { selected: true, swatch: true })}</div>
     </div>
   </div>`
 
 // A select with a disabled option: it takes the highlight, and nothing selects it.
 const disabledSelect = id => `
-  <div class="ui-select-root" id="${id}-root">
-    <button type="button" class="ui-select-trigger" role="combobox" aria-haspopup="listbox" aria-controls="${id}-list" aria-label="Country" popovertarget="${id}-popup" id="${id}-trigger"><span class="ui-select-value">United Kingdom</span>${CHEVRON}</button>
-    <div popover class="ui-chrome ui-select-popup" id="${id}-popup" role="presentation" tabindex="-1">
-      <div class="ui-select-list" role="listbox" id="${id}-list" aria-label="Country">${optionMarkup(`${id}-gb`, 'GB', 'United Kingdom', { selected: true })}${optionMarkup(`${id}-se`, 'SE', 'Sweden', { disabled: true })}${optionMarkup(`${id}-fi`, 'FI', 'Finland')}</div>
+  <div class="y2-select-root" id="${id}-root">
+    <button type="button" class="y2-select-trigger" role="combobox" aria-haspopup="listbox" aria-controls="${id}-list" aria-label="Country" popovertarget="${id}-popup" id="${id}-trigger"><span class="y2-select-value">United Kingdom</span>${CHEVRON}</button>
+    <div popover class="y2-chrome y2-select-popup" id="${id}-popup" role="presentation" tabindex="-1">
+      <div class="y2-select-list" role="listbox" id="${id}-list" aria-label="Country">${optionMarkup(`${id}-gb`, 'GB', 'United Kingdom', { selected: true })}${optionMarkup(`${id}-se`, 'SE', 'Sweden', { disabled: true })}${optionMarkup(`${id}-fi`, 'FI', 'Finland')}</div>
     </div>
   </div>`
 
 // The markup of the wrong-markup cases.
 const brokenTriggers = `
-  <div id="not-a-button" class="ui-select-trigger">not a trigger</div>
-  <button type="button" class="ui-select-trigger" id="no-haspopup">Sweden</button>
-  <button type="button" class="ui-select-trigger" id="wrong-haspopup" aria-haspopup="menu" popovertarget="popup">Sweden</button>
-  <button type="button" class="ui-select-trigger" id="no-target" aria-haspopup="listbox">Sweden</button>
-  <button type="button" class="ui-select-trigger" id="missing-target" aria-haspopup="listbox" popovertarget="missing">Sweden</button>
-  <button type="button" class="ui-select-trigger" id="plain-target" aria-haspopup="listbox" popovertarget="plain">Sweden</button>
+  <div id="not-a-button" class="y2-select-trigger">not a trigger</div>
+  <button type="button" class="y2-select-trigger" id="no-haspopup">Sweden</button>
+  <button type="button" class="y2-select-trigger" id="wrong-haspopup" aria-haspopup="menu" popovertarget="popup">Sweden</button>
+  <button type="button" class="y2-select-trigger" id="no-target" aria-haspopup="listbox">Sweden</button>
+  <button type="button" class="y2-select-trigger" id="missing-target" aria-haspopup="listbox" popovertarget="missing">Sweden</button>
+  <button type="button" class="y2-select-trigger" id="plain-target" aria-haspopup="listbox" popovertarget="plain">Sweden</button>
   <div id="plain">not a popover</div>
-  <button type="button" class="ui-select-trigger" id="plain-with-listbox" aria-haspopup="listbox" popovertarget="plainlist">Sweden</button>
-  <div id="plainlist" class="ui-chrome ui-select-popup" role="presentation" tabindex="-1"><div class="ui-select-list" role="listbox" id="plainlist-list">${optionMarkup('plain-opt', 'SE', 'Sweden', { selected: true })}</div></div>
-  <button type="button" class="ui-select-trigger" id="no-options" aria-haspopup="listbox" popovertarget="empty-popup">Sweden</button>
-  <div popover class="ui-chrome ui-select-popup" id="empty-popup" role="presentation" tabindex="-1"><div class="ui-select-list" role="listbox" id="empty-list"></div></div>
-  <button type="button" class="ui-select-trigger" id="bare-popup" aria-haspopup="listbox" popovertarget="bare">Sweden</button>
-  <div popover class="ui-chrome ui-select-popup" id="bare" role="presentation" tabindex="-1"></div>
-  <button type="button" class="ui-select-trigger" id="no-value" aria-haspopup="listbox" popovertarget="no-value-popup">Sweden</button>
-  <div popover class="ui-chrome ui-select-popup" id="no-value-popup" role="presentation" tabindex="-1"><div class="ui-select-list" role="listbox" id="no-value-list">${optionMarkup('no-value-option', '', 'Sweden')}</div></div>
-  <button type="button" class="ui-select-trigger" id="dup-value" aria-haspopup="listbox" popovertarget="dup-popup">Sweden</button>
-  <div popover class="ui-chrome ui-select-popup" id="dup-popup" role="presentation" tabindex="-1"><div class="ui-select-list" role="listbox" id="dup-list">${optionMarkup('dup-a', 'SE', 'Sweden', { selected: true })}${optionMarkup('dup-b', 'SE', 'Sverige')}</div></div>
-  <button type="button" class="ui-select-trigger" id="bad-selected" aria-haspopup="listbox" popovertarget="bad-popup">Sweden</button>
-  <div popover class="ui-chrome ui-select-popup" id="bad-popup" role="presentation" tabindex="-1"><div class="ui-select-list" role="listbox" id="bad-list">${optionMarkup('bad-option', 'SE', 'Sweden', { selected: true })}<div role="option" aria-selected="maybe" data-value="GB">United Kingdom</div></div></div>
-  <button type="button" class="ui-select-trigger" id="two-selected" aria-haspopup="listbox" popovertarget="two-popup">Sweden</button>
-  <div popover class="ui-chrome ui-select-popup" id="two-popup" role="presentation" tabindex="-1"><div class="ui-select-list" role="listbox" id="two-list">${optionMarkup('two-a', 'SE', 'Sweden', { selected: true })}${optionMarkup('two-b', 'GB', 'United Kingdom', { selected: true })}</div></div>
+  <button type="button" class="y2-select-trigger" id="plain-with-listbox" aria-haspopup="listbox" popovertarget="plainlist">Sweden</button>
+  <div id="plainlist" class="y2-chrome y2-select-popup" role="presentation" tabindex="-1"><div class="y2-select-list" role="listbox" id="plainlist-list">${optionMarkup('plain-opt', 'SE', 'Sweden', { selected: true })}</div></div>
+  <button type="button" class="y2-select-trigger" id="no-options" aria-haspopup="listbox" popovertarget="empty-popup">Sweden</button>
+  <div popover class="y2-chrome y2-select-popup" id="empty-popup" role="presentation" tabindex="-1"><div class="y2-select-list" role="listbox" id="empty-list"></div></div>
+  <button type="button" class="y2-select-trigger" id="bare-popup" aria-haspopup="listbox" popovertarget="bare">Sweden</button>
+  <div popover class="y2-chrome y2-select-popup" id="bare" role="presentation" tabindex="-1"></div>
+  <button type="button" class="y2-select-trigger" id="no-value" aria-haspopup="listbox" popovertarget="no-value-popup">Sweden</button>
+  <div popover class="y2-chrome y2-select-popup" id="no-value-popup" role="presentation" tabindex="-1"><div class="y2-select-list" role="listbox" id="no-value-list">${optionMarkup('no-value-option', '', 'Sweden')}</div></div>
+  <button type="button" class="y2-select-trigger" id="dup-value" aria-haspopup="listbox" popovertarget="dup-popup">Sweden</button>
+  <div popover class="y2-chrome y2-select-popup" id="dup-popup" role="presentation" tabindex="-1"><div class="y2-select-list" role="listbox" id="dup-list">${optionMarkup('dup-a', 'SE', 'Sweden', { selected: true })}${optionMarkup('dup-b', 'SE', 'Sverige')}</div></div>
+  <button type="button" class="y2-select-trigger" id="bad-selected" aria-haspopup="listbox" popovertarget="bad-popup">Sweden</button>
+  <div popover class="y2-chrome y2-select-popup" id="bad-popup" role="presentation" tabindex="-1"><div class="y2-select-list" role="listbox" id="bad-list">${optionMarkup('bad-option', 'SE', 'Sweden', { selected: true })}<div role="option" aria-selected="maybe" data-y2-value="GB">United Kingdom</div></div></div>
+  <button type="button" class="y2-select-trigger" id="two-selected" aria-haspopup="listbox" popovertarget="two-popup">Sweden</button>
+  <div popover class="y2-chrome y2-select-popup" id="two-popup" role="presentation" tabindex="-1"><div class="y2-select-list" role="listbox" id="two-list">${optionMarkup('two-a', 'SE', 'Sweden', { selected: true })}${optionMarkup('two-b', 'GB', 'United Kingdom', { selected: true })}</div></div>
   ${countrySelect('menu')}`
 
-const outsideButton = '<button type="button" class="ui-button" id="outside">Outside</button>'
+const outsideButton = '<button type="button" class="y2-button" id="outside">Outside</button>'
 
 const pageHtml = (body, { viewport } = {}) => `<!doctype html>
 <html lang="en" data-palette="teal" data-mode="light">
@@ -106,7 +106,7 @@ const pageHtml = (body, { viewport } = {}) => `<!doctype html>
     // What the boundary shows: the change events with their event properties, the option clicks,
     // and the default-prevented state of each Escape keydown as the page sees it after dispatch.
     window.changes = []
-    document.addEventListener('ui:select-change', event => {
+    document.addEventListener('y2:select-change', event => {
       window.changes.push({ value: event.detail.value, bubbles: event.bubbles, cancelable: event.cancelable, composed: event.composed })
       window.changeTargets.push(event.target.id)
     })
@@ -147,18 +147,18 @@ async function openPage(browser, body, { viewport = { width: 800, height: 600 } 
   return page
 }
 
-// Creates a controller in the page and keeps its handle as window.handles[id]. Returns the UiError
+// Creates a controller in the page and keeps its handle as window.handles[id]. Returns the YesteryearError
 // it raises, as plain data, or null.
 function create(page, selector, options) {
   return page.evaluate(async ([selector, options]) => {
-    const { createSelect, UiError } = await import('/index.js')
+    const { createSelect, YesteryearError } = await import('/index.js')
     const element = selector === null ? null : document.querySelector(selector)
     try {
       window.handles ??= {}
       window.handles[selector] = options === undefined ? createSelect(element) : createSelect(element, options)
       return null
     } catch (error) {
-      return { isUiError: error instanceof UiError, name: error.name, category: error.category, code: error.code, message: error.message }
+      return { isYesteryearError: error instanceof YesteryearError, name: error.name, category: error.category, code: error.code, message: error.message }
     }
   }, [selector, options])
 }
@@ -193,7 +193,7 @@ const geometry = (page, selector) => page.evaluate(elementSelector => {
     bottom: rect.bottom,
     width: rect.width,
     height: rect.height,
-    side: element.dataset.side ?? null,
+    side: element.dataset.y2Side ?? null,
     align: element.dataset.align ?? null,
     availableHeight: style.getPropertyValue('--available-height').trim(),
     anchorWidth: style.getPropertyValue('--anchor-width').trim(),
@@ -271,7 +271,7 @@ for (const engine of ENGINES) {
       assert.equal(await trigger.textContent(), 'United Kingdom', 'the trigger does not show the new label')
       assert.deepEqual(await changes(page), [
         { value: 'GB', bubbles: true, cancelable: false, composed: false },
-      ], 'the change event is not one ui:select-change with GB')
+      ], 'the change event is not one y2:select-change with GB')
       assert.deepEqual(await page.evaluate(() => window.changeTargets), ['menu-trigger'], 'the change event did not dispatch on the trigger')
       assert.equal(await handleValue(page, '#menu-trigger'), 'GB')
 
@@ -309,7 +309,7 @@ for (const engine of ENGINES) {
       // text and not the swatch or the markup around it.
       const red = page.getByRole('option', { name: 'Red', exact: true })
       await red.waitFor()
-      assert.equal(await red.getAttribute('data-value'), 'red')
+      assert.equal(await red.getAttribute('data-y2-value'), 'red')
       await red.click()
       assert.equal(await settledOpen(page, 'color-popup', false), false)
       assert.equal(await handleValue(page, '#color-trigger'), 'red')
@@ -377,7 +377,7 @@ for (const engine of ENGINES) {
       const highlight = await page.evaluate(() => {
         const probe = document.createElement('span')
         probe.style.display = 'none'
-        probe.style.backgroundColor = 'var(--ui-color-highlight)'
+        probe.style.backgroundColor = 'var(--y2-color-highlight)'
         document.body.append(probe)
         const value = getComputedStyle(probe).backgroundColor
         probe.remove()
@@ -514,8 +514,8 @@ for (const engine of ENGINES) {
       await page.getByRole('combobox', { name: 'Country' }).click()
       assert.equal(await settledOpen(page, 'mixed-popup', true), true)
       assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('mixed-se')).opacity), '0.5', 'the disabled option is not at half opacity')
-      assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#mixed-gb .ui-select-indicator')).display), 'flex', 'the selected option\u2019s indicator is hidden')
-      assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#mixed-fi .ui-select-indicator')).display), 'none', 'an unselected option shows the indicator')
+      assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#mixed-gb .y2-select-indicator')).display), 'flex', 'the selected option\u2019s indicator is hidden')
+      assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#mixed-fi .y2-select-indicator')).display), 'none', 'an unselected option shows the indicator')
 
       await page.locator('#mixed-root').getByRole('option', { name: 'Finland' }).click()
       assert.equal(await settledOpen(page, 'mixed-popup', false), false)
@@ -611,7 +611,7 @@ for (const engine of ENGINES) {
       const error = await create(page, '#menu-trigger', {})
       assert.deepEqual(
         { ...error, message: undefined },
-        { isUiError: true, name: 'UiError', category: 'invalid-state', code: 'select/already-enhanced', message: undefined },
+        { isYesteryearError: true, name: 'YesteryearError', category: 'invalid-state', code: 'select/already-enhanced', message: undefined },
       )
       assert.ok(error.message.length > 0)
       assert.deepEqual(await listeners(page, engine, listenerTargets('menu-trigger', 'menu-popup')), once)
@@ -652,7 +652,7 @@ for (const engine of ENGINES) {
         const error = await create(page, selector, options)
         assert.deepEqual(
           { ...error, message: undefined },
-          { isUiError: true, name: 'UiError', category: code === 'select/invalid-option' ? 'invalid-argument' : 'invalid-markup', code, message: undefined },
+          { isYesteryearError: true, name: 'YesteryearError', category: code === 'select/invalid-option' ? 'invalid-argument' : 'invalid-markup', code, message: undefined },
           `createSelect(${JSON.stringify(selector)}, ${JSON.stringify(options)})`,
         )
         assert.ok(error.message.length > 0)
@@ -739,12 +739,12 @@ for (const engine of ENGINES) {
       const page = await openPage(browser, `<div style="padding: 24px 0 0 24px">${countrySelect('menu', { selected: null, valueText: 'Choose a country' })}</div>`)
       await create(page, '#menu-trigger')
       assert.equal(await handleValue(page, '#menu-trigger'), null)
-      const color = () => page.evaluate(() => getComputedStyle(document.querySelector('#menu-trigger .ui-select-value')).color)
+      const color = () => page.evaluate(() => getComputedStyle(document.querySelector('#menu-trigger .y2-select-value')).color)
       // The muted color, read off a styled probe, as the computed style serializes it.
       const muted = await page.evaluate(() => {
         const probe = document.createElement('span')
         probe.style.display = 'none'
-        probe.style.color = 'var(--ui-color-text-muted)'
+        probe.style.color = 'var(--y2-color-text-muted)'
         document.body.append(probe)
         const value = getComputedStyle(probe).color
         probe.remove()
@@ -762,10 +762,10 @@ for (const engine of ENGINES) {
       await page.context().close()
     })
 
-    test('native-tier-styled: a select.ui-select renders with the trigger styles without JavaScript', async () => {
-      const page = await openPage(browser, `<div style="padding: 24px"><select class="ui-select" aria-label="Country"><option value="">Choose a country</option><option value="SE" selected>Sweden</option></select></div>`)
-      const height = await page.evaluate(() => getComputedStyle(document.querySelector('select.ui-select')).height)
-      const radius = await page.evaluate(() => getComputedStyle(document.querySelector('select.ui-select')).borderRadius)
+    test('native-tier-styled: a select.y2-select renders with the trigger styles without JavaScript', async () => {
+      const page = await openPage(browser, `<div style="padding: 24px"><select class="y2-select" aria-label="Country"><option value="">Choose a country</option><option value="SE" selected>Sweden</option></select></div>`)
+      const height = await page.evaluate(() => getComputedStyle(document.querySelector('select.y2-select')).height)
+      const radius = await page.evaluate(() => getComputedStyle(document.querySelector('select.y2-select')).borderRadius)
       assert.equal(height, '32px', 'the native select is not the trigger height')
       assert.equal(radius, '4px', 'the native select is not the trigger radius')
       await page.context().close()
@@ -800,13 +800,13 @@ for (const engine of ENGINES) {
     })
 
     test('required-disabled: required blocks submission and disabled cannot be opened', async () => {
-      const requiredMarkup = `<div class="ui-select-root">
-        <label class="ui-label" id="req-label">Required country</label>
-        <button type="button" class="ui-select-trigger" role="combobox" aria-haspopup="listbox" aria-controls="req-list" aria-labelledby="req-label" name="requiredCountry" required popovertarget="req-popup" id="req-trigger">
-          <span class="ui-select-value">Choose a country</span>${CHEVRON}
+      const requiredMarkup = `<div class="y2-select-root">
+        <label class="y2-label" id="req-label">Required country</label>
+        <button type="button" class="y2-select-trigger" role="combobox" aria-haspopup="listbox" aria-controls="req-list" aria-labelledby="req-label" name="requiredCountry" required popovertarget="req-popup" id="req-trigger">
+          <span class="y2-select-value">Choose a country</span>${CHEVRON}
         </button>
-        <div popover class="ui-chrome ui-select-popup" id="req-popup" role="presentation" tabindex="-1">
-          <div class="ui-select-list" role="listbox" id="req-list" aria-labelledby="req-label">${optionMarkup('req-se', 'SE', 'Sweden')}${optionMarkup('req-gb', 'GB', 'United Kingdom')}</div>
+        <div popover class="y2-chrome y2-select-popup" id="req-popup" role="presentation" tabindex="-1">
+          <div class="y2-select-list" role="listbox" id="req-list" aria-labelledby="req-label">${optionMarkup('req-se', 'SE', 'Sweden')}${optionMarkup('req-gb', 'GB', 'United Kingdom')}</div>
         </div>
       </div>`
       const disabledMarkup = disabledSelect('dis').replace('id="dis-trigger"', 'disabled name="disabledCountry" id="dis-trigger"')
@@ -821,7 +821,7 @@ for (const engine of ENGINES) {
       await page.evaluate(() => { try { document.getElementById('req-form').requestSubmit() } catch (error) { window.reqError = error && error.message } })
       await page.waitForTimeout(100)
       assert.equal(await page.evaluate(() => window.reqSubmitted), false, 'the required select submitted without a value')
-      const valid = await page.evaluate(() => document.querySelector('input.ui-__select-input[name="requiredCountry"]')?.checkValidity())
+      const valid = await page.evaluate(() => document.querySelector('input.y2-__select-input[name="requiredCountry"]')?.checkValidity())
       assert.equal(valid, false, 'the hidden input is not invalid when empty')
 
       await page.evaluate(() => document.getElementById('dis-trigger').click())

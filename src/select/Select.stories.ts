@@ -5,33 +5,33 @@ import { createSelect } from '../index.js'
 // The legacy story's select as native markup: the DOM capture in
 // docs/migration/dom-baseline/components-select.html without what Base UI adds. The value span
 // holds the raw value here, so that the play shows the controller writing the label.
-const chevron = '<span class="ui-select-icon" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6l4 4 4-4"/></svg></span>'
-const indicator = '<span class="ui-select-indicator" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3.5 8.5l3 3 6-7"/></svg></span>'
+const chevron = '<span class="y2-select-icon" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6l4 4 4-4"/></svg></span>'
+const indicator = '<span class="y2-select-indicator" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3.5 8.5l3 3 6-7"/></svg></span>'
 
 const option = (value: string, text: string, selected = false) =>
-  `<div class="ui-select-item" role="option" aria-selected="${selected}" data-value="${value}" tabindex="-1" id="option-${value}">${indicator}<div class="ui-select-item-text">${text}</div></div>`
+  `<div class="y2-select-item" role="option" aria-selected="${selected}" data-y2-value="${value}" tabindex="-1" id="option-${value}">${indicator}<div class="y2-select-item-text">${text}</div></div>`
 
 const countryMarkup = `
-  <div class="ui-select-root">
-    <label class="ui-label" id="country-label">Default country</label>
-    <button type="button" class="ui-select-trigger" role="combobox" aria-haspopup="listbox" aria-controls="country-list" aria-labelledby="country-label" popovertarget="country-popup" id="country-trigger">
-      <span class="ui-select-value">SE</span>
+  <div class="y2-select-root">
+    <label class="y2-label" id="country-label">Default country</label>
+    <button type="button" class="y2-select-trigger" role="combobox" aria-haspopup="listbox" aria-controls="country-list" aria-labelledby="country-label" popovertarget="country-popup" id="country-trigger">
+      <span class="y2-select-value">SE</span>
       ${chevron}
     </button>
-    <div popover class="ui-chrome ui-select-popup" id="country-popup" role="presentation" tabindex="-1">
-      <div class="ui-select-list" role="listbox" id="country-list" aria-labelledby="country-label">${option('last', 'Last used')}<div class="ui-select-separator" role="presentation"></div>${option('SE', 'Sweden', true)}${option('GB', 'United Kingdom')}${option('FI', 'Finland')}</div>
+    <div popover class="y2-chrome y2-select-popup" id="country-popup" role="presentation" tabindex="-1">
+      <div class="y2-select-list" role="listbox" id="country-list" aria-labelledby="country-label">${option('last', 'Last used')}<div class="y2-select-separator" role="presentation"></div>${option('SE', 'Sweden', true)}${option('GB', 'United Kingdom')}${option('FI', 'Finland')}</div>
     </div>
   </div>`
 
 // A trigger whose content shows the value itself, such as a color swatch, has no chevron and no
 // value span; the options carry a swatch and text.
 const colorMarkup = `
-  <div class="ui-select-root">
-    <button type="button" class="ui-select-trigger" role="combobox" aria-haspopup="listbox" aria-controls="color-list" aria-label="Area color" popovertarget="color-popup" id="color-trigger">
+  <div class="y2-select-root">
+    <button type="button" class="y2-select-trigger" role="combobox" aria-haspopup="listbox" aria-controls="color-list" aria-label="Area color" popovertarget="color-popup" id="color-trigger">
       <span style="width: 14px; height: 14px; background: #3b82f6; border: 2px solid currentColor"></span>
     </button>
-    <div popover class="ui-chrome ui-select-popup" id="color-popup" role="presentation" tabindex="-1">
-      <div class="ui-select-list" role="listbox" id="color-list" aria-label="Area color">${option('red', 'Red')}${option('blue', 'Blue', true)}</div>
+    <div popover class="y2-chrome y2-select-popup" id="color-popup" role="presentation" tabindex="-1">
+      <div class="y2-select-list" role="listbox" id="color-list" aria-label="Area color">${option('red', 'Red')}${option('blue', 'Blue', true)}</div>
     </div>
   </div>`
 
@@ -39,7 +39,7 @@ const colorMarkup = `
 function renderSelect(markup: string): HTMLElement {
   const root = document.createElement('div')
   root.innerHTML = markup
-  const trigger = root.querySelector<HTMLButtonElement>('.ui-select-trigger')!
+  const trigger = root.querySelector<HTMLButtonElement>('.y2-select-trigger')!
   createSelect(trigger)
   return root
 }
@@ -56,7 +56,7 @@ export const SelectsAndShowsLabel: Story = {
   play: async ({ canvas, step }) => {
     const trigger = canvas.getByRole('combobox', { name: 'Default country' })
     const changes = fn()
-    trigger.addEventListener('ui:select-change', changes)
+    trigger.addEventListener('y2:select-change', changes)
 
     await step('shows-label: the trigger shows the selected option\u2019s label, not its raw value', async () => {
       await expect(trigger).toHaveTextContent('Sweden')
@@ -75,11 +75,11 @@ export const SelectsAndShowsLabel: Story = {
 }
 
 // A trigger whose content shows the value itself, such as a color swatch, has no chevron.
-// Native tier: a plain <select class="ui-select"> needs no JavaScript and renders with the trigger
+// Native tier: a plain <select class="y2-select"> needs no JavaScript and renders with the trigger
 // styles. The theme toolbar switches themes; no controller is created here.
 export const NativeSelect: Story = {
   render: () => `
-    <select class="ui-select" aria-label="Country" style="width: 12rem">
+    <select class="y2-select" aria-label="Country" style="width: 12rem">
       <option value="">Choose a country</option>
       <option value="SE" selected>Sweden</option>
       <option value="GB">United Kingdom</option>
@@ -93,14 +93,14 @@ export const NativeSelect: Story = {
 
 const formMarkup = `
   <form id="country-form">
-    <div class="ui-select-root">
-      <label class="ui-label" id="country-label">Default country</label>
-      <button type="button" class="ui-select-trigger" role="combobox" aria-haspopup="listbox" aria-controls="form-list" aria-labelledby="country-label" name="country" popovertarget="form-popup" id="country-trigger">
-        <span class="ui-select-value">SE</span>
+    <div class="y2-select-root">
+      <label class="y2-label" id="country-label">Default country</label>
+      <button type="button" class="y2-select-trigger" role="combobox" aria-haspopup="listbox" aria-controls="form-list" aria-labelledby="country-label" name="country" popovertarget="form-popup" id="country-trigger">
+        <span class="y2-select-value">SE</span>
         ${chevron}
       </button>
-      <div popover class="ui-chrome ui-select-popup" id="form-popup" role="presentation" tabindex="-1">
-        <div class="ui-select-list" role="listbox" id="form-list" aria-labelledby="country-label">${option('last', 'Last used')}<div class="ui-select-separator" role="presentation"></div>${option('SE', 'Sweden', true)}<div class="ui-select-item" role="option" aria-selected="false" data-value="GB" tabindex="-1">${indicator}<div class="ui-select-item-text">United Kingdom</div></div>${option('FI', 'Finland')}</div>
+      <div popover class="y2-chrome y2-select-popup" id="form-popup" role="presentation" tabindex="-1">
+        <div class="y2-select-list" role="listbox" id="form-list" aria-labelledby="country-label">${option('last', 'Last used')}<div class="y2-select-separator" role="presentation"></div>${option('SE', 'Sweden', true)}<div class="y2-select-item" role="option" aria-selected="false" data-y2-value="GB" tabindex="-1">${indicator}<div class="y2-select-item-text">United Kingdom</div></div>${option('FI', 'Finland')}</div>
       </div>
     </div>
     <button type="submit">Submit</button>
@@ -111,7 +111,7 @@ export const FormValue: Story = {
   render: () => {
     const root = document.createElement('div')
     root.innerHTML = formMarkup
-    createSelect(root.querySelector<HTMLButtonElement>('.ui-select-trigger')!)
+    createSelect(root.querySelector<HTMLButtonElement>('.y2-select-trigger')!)
     return root
   },
   play: async ({ canvas, step }) => {

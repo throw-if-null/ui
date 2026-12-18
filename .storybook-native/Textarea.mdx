@@ -5,13 +5,13 @@ import * as TextareaStories from '../src/textarea/Textarea.stories'
 
 # Textarea
 
-The `ui-textarea` class styles a multi-line `<textarea>`. Textarea has no controller.
+The `y2-textarea` class styles a multi-line `<textarea>`. Textarea has no controller.
 
 ## Markup
 
 ```html
-<label class="ui-label" for="notes">Notes</label>
-<textarea class="ui-textarea" id="notes" name="notes" placeholder="First impressions, questions..."></textarea>
+<label class="y2-label" for="notes">Notes</label>
+<textarea class="y2-textarea" id="notes" name="notes" placeholder="First impressions, questions..."></textarea>
 ```
 
 ## Classes and attributes
@@ -21,7 +21,7 @@ The `ui-textarea` class styles a multi-line `<textarea>`. Textarea has no contro
     <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
   </thead>
   <tbody>
-    <tr><td>`ui-textarea`</td><td>`<textarea>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-textarea`</td><td>`<textarea>`</td><td></td><td></td><td>consumer</td></tr>
     <tr><td>`id`</td><td>`<textarea>`, referenced by the `for` of its label</td><td></td><td></td><td>consumer</td></tr>
     <tr><td>`disabled`</td><td>`<textarea>`</td><td></td><td></td><td>consumer</td></tr>
     <tr><td>`placeholder`</td><td>`<textarea>`</td><td>text</td><td></td><td>consumer</td></tr>
@@ -38,7 +38,7 @@ The `ui-textarea` class styles a multi-line `<textarea>`. Textarea has no contro
 
 The textarea has the `textbox` role. A `<label for>`, a `<label>` around it, `aria-label` or
 `aria-labelledby` names it. Enter inserts a line break, and the browser handles every key. The focus
-ring is a 2px outline in `--ui-color-focus`, shown on `:focus-visible`. A disabled textarea is out of
+ring is a 2px outline in `--y2-color-focus`, shown on `:focus-visible`. A disabled textarea is out of
 the Tab order and cannot be focused.
 
 ## Forms
@@ -67,8 +67,8 @@ the growth: the fallback keeps the textarea usable and resizable vertically.
 ```
 
 ```html
-<label class="ui-label" for="notes">Notes</label>
-<textarea class="ui-textarea" id="notes" name="notes" disabled></textarea>
+<label class="y2-label" for="notes">Notes</label>
+<textarea class="y2-textarea" id="notes" name="notes" disabled></textarea>
 ```
 
 - A controlled `value` and `onChange` become the `value` property and an `input` listener.

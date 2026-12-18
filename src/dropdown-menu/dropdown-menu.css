@@ -1,41 +1,41 @@
 
 
-.ui-menu {
+.y2-menu {
   min-width: 10rem;
   max-height: var(--available-height);
   overflow-y: auto;
-  padding: var(--ui-space-1);
+  padding: var(--y2-space-1);
   outline: none;
   transform-origin: var(--transform-origin);
   transition:
-    opacity var(--ui-duration),
-    scale var(--ui-duration);
+    opacity var(--y2-duration),
+    scale var(--y2-duration);
 }
 
-.ui-menu-item {
+.y2-menu-item {
   display: flex;
   align-items: center;
-  gap: var(--ui-space-2);
-  padding: var(--ui-space-1) var(--ui-space-2);
-  border-radius: var(--ui-radius-sm);
+  gap: var(--y2-space-2);
+  padding: var(--y2-space-1) var(--y2-space-2);
+  border-radius: var(--y2-radius-sm);
   cursor: default;
   outline: none;
   user-select: none;
 }
 
-.ui-menu-item svg {
+.y2-menu-item svg {
   flex-shrink: 0;
-  width: var(--ui-icon-size);
-  height: var(--ui-icon-size);
+  width: var(--y2-icon-size);
+  height: var(--y2-icon-size);
 }
 
-.ui-menu-separator {
+.y2-menu-separator {
   height: 1px;
-  margin: var(--ui-space-1) calc(-1 * var(--ui-space-1));
-  background-color: var(--ui-color-divider);
+  margin: var(--y2-space-1) calc(-1 * var(--y2-space-1));
+  background-color: var(--y2-color-divider);
 }
 
-.ui-menu-radio-mark {
+.y2-menu-radio-mark {
   box-sizing: border-box;
   display: inline-flex;
   flex-shrink: 0;
@@ -43,27 +43,27 @@
   justify-content: center;
   width: 0.875rem;
   height: 0.875rem;
-  border: var(--ui-border-width) solid var(--ui-color-border);
+  border: var(--y2-border-width) solid var(--y2-color-border);
   border-radius: 50%;
-  background-color: var(--ui-color-surface-sunken);
+  background-color: var(--y2-color-surface-sunken);
 }
 
-.ui-menu-radio-dot {
+.y2-menu-radio-dot {
   width: 0.375rem;
   height: 0.375rem;
   border-radius: 50%;
-  background-color: var(--ui-color-text);
+  background-color: var(--y2-color-text);
 }
 
 /* The radio item carries the dot in both states; the stylesheet shows it only inside an item
    with aria-checked="true". */
-.ui-menu-item[aria-checked="false"] .ui-menu-radio-dot {
+.y2-menu-item[aria-checked="false"] .y2-menu-radio-dot {
   display: none;
 }
 
 /* The menu is the popover itself; the browser's stylesheet gives a popover `inset: 0` and
    `margin: auto`, which the positioning module's coordinates replace. */
-.ui-menu[popover] {
+.y2-menu[popover] {
   position: fixed;
   inset: auto;
   left: 0;
@@ -75,13 +75,13 @@
   scale: 0.96;
 }
 
-.ui-menu[popover]:popover-open {
+.y2-menu[popover]:popover-open {
   opacity: 1;
   scale: 1;
 }
 
 @starting-style {
-  .ui-menu[popover]:popover-open {
+  .y2-menu[popover]:popover-open {
     opacity: 0;
     scale: 0.96;
   }
@@ -91,17 +91,17 @@
    without `overlay` removes it from the top layer at once, so there it closes without the
    transition (D-05). */
 @supports (overlay: auto) {
-  .ui-menu[popover] {
+  .y2-menu[popover] {
     transition:
-      opacity var(--ui-duration),
-      scale var(--ui-duration),
-      display var(--ui-duration) allow-discrete,
-      overlay var(--ui-duration) allow-discrete;
+      opacity var(--y2-duration),
+      scale var(--y2-duration),
+      display var(--y2-duration) allow-discrete,
+      overlay var(--y2-duration) allow-discrete;
   }
 }
 
 /* A menu item is a real button; the browser's button styles would draw over the item. */
-button.ui-menu-item {
+button.y2-menu-item {
   appearance: none;
   border: none;
   background-color: transparent;
@@ -111,12 +111,12 @@ button.ui-menu-item {
 }
 
 /* The highlighted item is the one that has DOM focus (D-13). */
-.ui-menu-item:focus {
-  background-color: var(--ui-color-highlight);
-  color: var(--ui-color-highlight-text);
+.y2-menu-item:focus {
+  background-color: var(--y2-color-highlight);
+  color: var(--y2-color-highlight-text);
 }
 
 /* A disabled item is a `<button disabled>`, which receives no focus and no click. */
-.ui-menu-item:disabled {
+.y2-menu-item:disabled {
   opacity: 0.5;
 }

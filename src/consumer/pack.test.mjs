@@ -47,7 +47,7 @@ function typeErrors(file) {
 }
 
 test('packed-install: the packed entry and its component subpaths type check and resolve', { skip: SKIP }, () => {
-  const packDir = mkdtempSync(join(tmpdir(), 'ui-pack-'))
+  const packDir = mkdtempSync(join(tmpdir(), 'y2-pack-'))
   temp.push(packDir)
   const pack = spawnSync('npm', ['pack', '--json', '--pack-destination', packDir], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 })
   assert.equal(pack.status, 0, pack.stderr)
@@ -76,7 +76,7 @@ test('packed-install: the packed entry and its component subpaths type check and
     'the tarball holds a file outside the built package',
   )
 
-  const fixture = mkdtempSync(join(tmpdir(), 'ui-consumer-'))
+  const fixture = mkdtempSync(join(tmpdir(), 'y2-consumer-'))
   temp.push(fixture)
   writeFileSync(
     join(fixture, 'package.json'),
@@ -102,7 +102,7 @@ test('packed-install: the packed entry and its component subpaths type check and
   // The exports map resolves the stylesheet in the installed package, every font it references is
   // packed beside it, and the font licenses are installed.
   const fixtureRequire = createRequire(join(fixture, 'package.json'))
-  const stylesheet = fixtureRequire.resolve('@throw-if-null/ui/styles.css')
+  const stylesheet = fixtureRequire.resolve('@throw-if-null/yesteryear/styles.css')
   const css = readFileSync(stylesheet, 'utf8')
   const fontUrls = [...css.matchAll(/url\(['"]?([^'")]+)['"]?\)/g)]
     .map(match => match[1])
@@ -117,7 +117,7 @@ test('packed-install: the packed entry and its component subpaths type check and
 
   // The root entry and a component subpath, imported as a consumer names them, type check against
   // the NodeNext declarations the exports map resolves.
-  const nativeImport = "import { createToggle } from '@throw-if-null/ui'\nimport { createSelect } from '@throw-if-null/ui/components/select'\n"
+  const nativeImport = "import { createToggle } from '@throw-if-null/yesteryear'\nimport { createSelect } from '@throw-if-null/yesteryear/components/select'\n"
   const typesFile = join(fixture, 'consumer.mts')
   writeFileSync(typesFile, nativeImport)
   assert.deepEqual(typeErrors(typesFile), [])
