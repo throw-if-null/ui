@@ -70,7 +70,7 @@ export const Left: Story = {
       const twoDurations = getComputedStyle(probe).animationDuration
       probe.remove()
       const style = getComputedStyle(panel)
-      await expect(style.animationName).toBe('ui-docked-panel-in-left')
+      await expect(style.animationName).toBe('ui-__docked-panel-in-left')
       await expect(style.animationDuration).toBe(twoDurations)
     })
   },
@@ -94,7 +94,7 @@ export const Right: Story = {
       const twoDurations = getComputedStyle(probe).animationDuration
       probe.remove()
       const style = getComputedStyle(panel)
-      await expect(style.animationName).toBe('ui-docked-panel-in-right')
+      await expect(style.animationName).toBe('ui-__docked-panel-in-right')
       await expect(style.animationDuration).toBe(twoDurations)
     })
   },

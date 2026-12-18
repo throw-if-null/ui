@@ -167,7 +167,7 @@ for (const engine of ENGINES) {
       await page.emulateMedia({ reducedMotion: 'reduce' })
       assert.equal(await animationName(), 'none')
       await page.emulateMedia({ reducedMotion: null })
-      assert.equal(await animationName(), 'ui-docked-panel-in-left')
+      assert.equal(await animationName(), 'ui-__docked-panel-in-left')
       await page.context().close()
     })
 

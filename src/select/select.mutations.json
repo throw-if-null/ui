@@ -139,6 +139,11 @@
       "runner": "node",
       "file": "src/select/select.test.mjs",
       "name": "^required-disabled"
+    },
+    "class-contract": {
+      "runner": "node",
+      "file": "src/index.test.mjs",
+      "name": "^class-contract"
     }
   },
   "mutations": [
@@ -563,35 +568,19 @@
       "test": "node-lib-13"
     },
     {
-      "id": "css-focus-pair-removed",
+      "id": "css-focus-rule-removed",
       "criterion": "the highlight styles the focused option (D-13)",
       "file": "src/select/select.css",
-      "find": ".ui-select-item:focus,\n.ui-select-item[data-highlighted] {\n  background-color: var(--ui-color-highlight);\n  color: var(--ui-color-highlight-text);\n}\n\n",
+      "find": ".ui-select-item:focus {\n  background-color: var(--ui-color-highlight);\n  color: var(--ui-color-highlight-text);\n}\n\n",
       "replace": "",
       "test": "node-keyboard-navigate"
     },
     {
-      "id": "css-focus-selector-only-removed",
-      "criterion": "the highlight styles the focused option (D-13)",
-      "file": "src/select/select.css",
-      "find": ".ui-select-item:focus,\n",
-      "replace": "",
-      "test": "node-keyboard-navigate"
-    },
-    {
-      "id": "css-disabled-pair-removed",
+      "id": "css-disabled-rule-removed",
       "criterion": "the disabled option renders at half opacity",
       "file": "src/select/select.css",
-      "find": ".ui-select-item[aria-disabled=\"true\"],\n",
+      "find": ".ui-select-item[aria-disabled=\"true\"] {\n  opacity: 0.5;\n}\n\n",
       "replace": "",
-      "test": "node-styles"
-    },
-    {
-      "id": "css-disabled-opacity-removed",
-      "criterion": "the disabled option renders at half opacity",
-      "file": "src/select/select.css",
-      "find": ".ui-select-item[aria-disabled=\"true\"],\n.ui-select-item[data-disabled] {\n  opacity: 0.5;\n}",
-      "replace": ".ui-select-item[aria-disabled=\"true\"],\n.ui-select-item[data-disabled] {\n}",
       "test": "node-styles"
     },
     {
@@ -865,6 +854,14 @@
       "find": "disabled name=\"disabledCountry\"",
       "replace": "name=\"disabledCountry\"",
       "test": "node-required-disabled"
+    },
+    {
+      "id": "select-input-marker-dropped",
+      "criterion": "class-contract: every styled selector is documented or marked internal",
+      "file": "src/select/select.css",
+      "find": ".ui-__select-input {",
+      "replace": ".ui-select-input {",
+      "test": "class-contract"
     }
   ]
 }

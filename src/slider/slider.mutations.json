@@ -17,7 +17,8 @@
     "node-invalid": { "runner": "node", "file": "src/slider/slider.test.mjs", "name": "^controller: wrong markup" },
     "node-destroy": { "runner": "node", "file": "src/slider/slider.test.mjs", "name": "^controller: destroy" },
     "node-import-handler": { "runner": "node", "file": "src/index.test.mjs", "name": "^no-logging: importing the entry" },
-    "node-import-global": { "runner": "node", "file": "src/index.test.mjs", "name": "^native-import-without-dom" }
+    "node-import-global": { "runner": "node", "file": "src/index.test.mjs", "name": "^native-import-without-dom" },
+    "class-contract": { "runner": "node", "file": "src/index.test.mjs", "name": "^class-contract" }
   },
   "mutations": [
     {
@@ -191,6 +192,14 @@
       "find": "name=\"opacity\"",
       "replace": "",
       "test": "form-value"
+    },
+    {
+      "id": "slider-class-internalized",
+      "criterion": "class-contract: every styled selector is documented or marked internal",
+      "file": ".storybook-native/Slider.mdx",
+      "find": "<tr><td>`ui-slider`</td>",
+      "replace": "<tr><td>`ui-__slider`</td>",
+      "test": "class-contract"
     }
   ]
 }

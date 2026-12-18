@@ -273,7 +273,7 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
   const initialSelectedOption = selectedOptions[0] ?? null
   const initialLabel = initialSelectedOption ? labelOf(initialSelectedOption) : (trigger.querySelector<HTMLElement>('.ui-select-value')?.textContent?.trim() ?? '')
   const root = (trigger.closest('.ui-select-root') as HTMLElement | null) ?? trigger.parentElement
-  let formInput: HTMLInputElement | null = root?.querySelector<HTMLInputElement>('input.ui-select-input, input[aria-hidden="true"]') ?? null
+  let formInput: HTMLInputElement | null = root?.querySelector<HTMLInputElement>('input.ui-__select-input, input[aria-hidden="true"]') ?? null
   const resolvedName = (typeof name === 'string' ? name : null) ?? trigger.getAttribute('name') ?? formInput?.getAttribute('name') ?? ''
   const resolvedRequired = required === true
     || trigger.hasAttribute('required')
@@ -284,7 +284,7 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
   if (created) {
     formInput = document.createElement('input')
     formInput.type = 'text'
-    formInput.className = 'ui-select-input'
+    formInput.className = 'ui-__select-input'
     trigger.insertAdjacentElement('afterend', formInput)
     createdInput = formInput
   }
@@ -298,7 +298,7 @@ export function createSelect(trigger: HTMLButtonElement, options: SelectOptions 
     formInput.disabled = resolvedDisabled
     formInput.setAttribute('aria-hidden', 'true')
     formInput.setAttribute('tabindex', '-1')
-    if (!formInput.classList.contains('ui-select-input')) formInput.classList.add('ui-select-input')
+    if (!formInput.classList.contains('ui-__select-input')) formInput.classList.add('ui-__select-input')
 
     const form = formInput.form ?? trigger.closest('form')
     if (form) {

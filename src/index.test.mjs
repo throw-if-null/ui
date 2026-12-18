@@ -161,3 +161,44 @@ test('no-logging: importing the entry writes nothing and installs no handler', (
 
   assert.deepEqual(result, [])
 })
+
+// The Classes and attributes tables of the component pages are the public contract's list (D-38):
+// the test reads them, so the documentation is the source of truth and no second list goes stale.
+test('class-contract: every documented class and hook is styled, and every styled selector is documented or marked internal', () => {
+  const css = read('styles.css')
+  const documented = new Set()
+  for (const page of readdirSync(join(ROOT, '.storybook-native')).filter(name => name.endsWith('.mdx'))) {
+    const mdx = readFileSync(join(ROOT, '.storybook-native', page), 'utf8')
+    for (const row of mdx.matchAll(/<tr><td>(.*?)<\/td>/g)) {
+      for (const name of row[1].match(/(?<![-\w])ui-[a-z0-9-]+/g) ?? []) documented.add(name)
+    }
+  }
+  assert.ok(documented.size >= 50, `the component pages documented only ${documented.size} classes`)
+
+  // Every documented class appears in the built stylesheet.
+  for (const name of documented) {
+    assert.match(css, new RegExp(`\\.${name}(?![a-z0-9-])`), `${name} is documented but not styled`)
+  }
+
+  // Every class the stylesheet styles is documented or carries the internal marker.
+  const styled = new Set(css.match(/\.ui-[a-z0-9-]+/g)?.map(match => match.slice(1)) ?? [])
+  for (const name of styled) {
+    assert.ok(documented.has(name) || name.startsWith('ui-__'), `${name} is styled but neither documented nor marked internal`)
+  }
+
+  // No keyframe is documented, so each carries the internal marker.
+  for (const name of css.match(/@keyframes ui-[a-z0-9-]+/g) ?? []) {
+    assert.match(name, /^@keyframes ui-__/, `${name} is not marked internal`)
+  }
+
+  // The configuration attributes and state hooks the stylesheet reads are the documented ones
+  // (D-01); native and ARIA state is public by web standard, not by this list.
+  for (const hook of [
+    'data-variant', 'data-size', 'data-tone', 'data-side', 'data-type',
+    'data-theme', 'data-palette', 'data-mode', 'aria-orientation', 'popover',
+    'aria-pressed', 'aria-disabled', 'aria-selected', 'aria-checked',
+    '[hidden]', '[open]', ':popover-open', ':disabled',
+  ]) {
+    assert.ok(css.includes(hook), `${hook} is not styled`)
+  }
+})

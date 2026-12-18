@@ -3,7 +3,10 @@
 The native API is HTML that the consumer writes and the package stylesheet styles. A component whose behavior
 HTML does not provide also has a controller, which follows [`controller-lifecycle.md`](controller-lifecycle.md).
 [`DECISIONS.md`](../DECISIONS.md) D-01 defines the public contract: which classes, configuration attributes, state
-and events it includes. [`component-inventory.md`](migration/component-inventory.md) section 3 maps each state hook
+and events it includes; D-38 draws its boundary: the classes, configuration attributes and custom properties a
+component page's Classes and attributes table documents are public, undocumented selectors carry the `ui-__`
+marker and may change in any release, and native and ARIA state is public by web standard.
+[`component-inventory.md`](migration/component-inventory.md) section 3 maps each state hook
 of the Base UI markup to its native replacement. The native API is the package's API since 1.0.0 (D-03); the 0.7
 React line stays available from the `legacy` dist-tag.
 
@@ -74,8 +77,9 @@ attribute.>
 |---|---|---|---|---|
 | `ui-<component>` | `<element>` | | | consumer |
 
-<One row for each public class, configuration attribute, native or ARIA state that the CSS reads, and custom
-property a consumer may set. The owner is the consumer or the controller (D-01). Name the IDs and relationships
+<One row for each class, configuration attribute, native or ARIA state and custom property the stylesheet
+reads. Every documented one is public (D-38); an internal selector carries the `ui-__` marker and never
+appears here. The owner is the consumer or the controller (D-01). Name the IDs and relationships
 the consumer supplies, such as the target of `aria-labelledby`.>
 
 ## Accessible name and keyboard

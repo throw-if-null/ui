@@ -128,8 +128,13 @@ exports to this markup.
 ## Contract
 
 - The public API is the exports of `src/index.ts`, the `./components/*` subpaths, `@throw-if-null/ui/styles.css`,
-  the semantic token names, and the `data-theme`, `data-palette` and `data-mode` values. Palette token
-  names and `ui-*` class names are internal and may change in any release.
+  the semantic token names, and the `data-theme`, `data-palette` and `data-mode` values. The documented
+  `ui-*` classes, configuration attributes and custom properties — the ones each component page's
+  Classes and attributes table lists — are public too: changing one afterwards is a deliberate
+  contract revision, with a changeset and a migration note. Undocumented classes, internal custom
+  properties and keyframe names carry the `ui-__` marker and may change in any release; palette token
+  names are internal
+  ([D-38](docs/decisions/D-38-public-classes-and-the-private-marker.md)).
 - Versions follow semver.
 - A controller validates its element, markup and options and raises a `UiError` with a `category` and a
   `code` ([D-07](docs/decisions/D-07-error-model.md)). The consumer renders the error; the library

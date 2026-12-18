@@ -8,6 +8,9 @@ keyboard, no-JS behavior, controller and browser caveats in full.
 - The stylesheet is the same subpath: `@throw-if-null/ui/styles.css`.
 - The package root exports every controller; `./components/<family>` loads one family's module graph.
 - The React line stays installable as 0.7.x from the `legacy` dist-tag. It gets no new features.
+- The `ui-*` classes and configuration attributes each component page documents are the public
+  contract — rely on those. Undocumented selectors carry the `ui-__` marker and may change in any
+  release ([D-38](../decisions/D-38-public-classes-and-the-private-marker.md)).
 
 ## What stays
 
