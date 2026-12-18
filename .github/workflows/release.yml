@@ -16,7 +16,24 @@ defaults:
     shell: bash --noprofile --norc -euo pipefail {0}
 
 jobs:
+  # Release runs on the push itself, so it observes the required checks of the exact commit and
+  # waits for them: no version pull request and no publish for a commit whose checks fail or never
+  # finish.
+  gate:
+    runs-on: ubuntu-${{ vars.UBUNTU_VERSION }}
+    timeout-minutes: 35
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node scripts/gate.mjs throw-if-null/ui "$GITHUB_SHA" 30 check compare
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   release:
+    needs: gate
     runs-on: ubuntu-${{ vars.UBUNTU_VERSION }}
     steps:
       - uses: actions/checkout@v7

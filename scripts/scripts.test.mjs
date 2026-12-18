@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url'
 import { applyEdit, listFolder } from './test-mutations.mjs'
 import { assertStepsMatchCi, ciCheckCommands, STEPS } from './verify.mjs'
 import { BUDGETS, formatKib, gzipSize, measure, moduleGraph, overBudget } from './measure.mjs'
+import { checkGate } from './gate.mjs'
 
 test('verify-matches-ci: the steps of verify are the run commands of the check job, in order', () => {
   assertStepsMatchCi()
@@ -40,6 +41,28 @@ test('mutation-find: the find text must occur exactly once', () => {
   assert.throws(() => applyEdit('a b c', 'z', 'x'), /not found/)
   assert.throws(() => applyEdit('a b b', 'b', 'x'), /more than once/)
   assert.throws(() => applyEdit('a b', '', 'x'), /non-empty/)
+})
+
+test('gate-verdict: a required check passes only when its latest run concluded successfully', () => {
+  const run = (name, status, conclusion, at = '2026-12-18T00:00:00Z') => ({ name, status, conclusion, started_at: at, completed_at: at })
+  // Every required check concluded successfully.
+  assert.deepEqual(
+    checkGate([run('check', 'completed', 'success'), run('compare', 'completed', 'success')], ['check', 'compare']),
+    { verdict: 'pass' },
+  )
+  // A missing or unconcluded check keeps the gate waiting.
+  assert.equal(checkGate([run('compare', 'completed', 'success')], ['check', 'compare']).verdict, 'wait')
+  assert.equal(checkGate([run('check', 'in_progress', null)], ['check']).verdict, 'wait')
+  // Any other conclusion fails at once.
+  assert.equal(checkGate([run('check', 'completed', 'failure')], ['check']).verdict, 'fail')
+  assert.equal(checkGate([run('check', 'completed', 'cancelled')], ['check']).verdict, 'fail')
+  // A re-run decides: the latest of two runs of one name wins.
+  const reRun = [
+    run('check', 'completed', 'failure', '2026-12-18T00:00:00Z'),
+    run('check', 'completed', 'success', '2026-12-18T00:01:00Z'),
+  ]
+  assert.deepEqual(checkGate(reRun, ['check']), { verdict: 'pass' })
+  assert.deepEqual(checkGate([...reRun].reverse(), ['check']), { verdict: 'pass' })
 })
 
 test('mutation-list-folder: a component folder resolves under src/, a path argument as given', () => {

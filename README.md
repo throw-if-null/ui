@@ -269,8 +269,10 @@ baselines, a Vite, Vitest or TypeScript configuration, `package.json`, `package-
 workflow itself (`RENDERING_INPUTS` in `.github/workflows/visual.yml`). Any other pull request passes
 "Visual / compare" without a comparison
 ([D-15](docs/decisions/D-15-visual-comparison-only-for-pull-requests-that-change-a-rendering-input.md)).
-Branch protection on `main` requires "Visual / compare" to pass
-([D-16](docs/decisions/D-16-visual-comparison-required-on-main.md)).
+Branch protection on `main` requires both CI's `check` and "Visual / compare" to pass, each scoped to
+its purpose: `check` gates the behavior of every pull request, "Visual / compare" gates the rendering
+of the pull requests D-15 scopes it to
+([D-37](docs/decisions/D-37-required-checks-on-main-and-the-scoped-admin-bypass.md)).
 
 Each screenshot is taken in the default theme and the ten retro combinations, at 800×600. Font
 rendering differs between machines, so baselines come only from CI. A screenshot with any mismatched
@@ -282,9 +284,10 @@ baseline. Until the first baselines are merged, the workflow skips the set with 
 To update the baselines, for a new story or state or an intended visual change, run the Visual
 workflow manually on the branch (Actions → Visual → Run workflow). It renders every screenshot in CI
 and opens a pull request with them against that branch. Review the images and merge it. GitHub runs no
-checks on that pull request, because `GITHUB_TOKEN` opened it. A baseline pull request against `main`
-therefore never gets the required check: a repository admin merges it with "Merge without waiting for
-requirements to be met".
+checks on that pull request, because `GITHUB_TOKEN` opened it, so it never reports the required
+checks. The maintainer merges it with the documented bypass of
+[D-37](docs/decisions/D-37-required-checks-on-main-and-the-scoped-admin-bypass.md), the same one the
+"Version packages" pull request uses (see [Release](#release)).
 
 ### Deployment
 
@@ -301,7 +304,15 @@ reference, which `pass-cli run` replaces with the value from Proton Pass when th
 reference names the vault, the item title and the field. It cannot name a folder, so item titles
 must be unique in the vault: with two matching titles, Proton Pass uses one of them without an error.
 
-On every push to `main`, after the checks pass, the CI workflow's `deploy` job:
+A pull request that changes the image or its inputs (`IMAGE_INPUTS` in `.github/workflows/ci.yml`:
+the deploy files that build and serve the image, the image test, everything `storybook-static` is
+built from, and the workflow) builds the image and runs `deploy/image.test.mjs` in CI, with no
+production secrets and no push to GHCR, so the image no longer builds for the first time only on
+`main`.
+
+On every push to `main`, after CI's `check` job passes and this commit's "Visual / compare" has
+concluded successfully — the `deploy` job waits for that conclusion, and never builds or pushes an
+image for a failing comparison — the CI workflow's `deploy` job:
 
 1. Writes the commit hash to `storybook-static/version.txt` and builds the image
    `ghcr.io/throw-if-null/ui-storybook` from `deploy/Dockerfile`, from the `storybook-static`
@@ -369,11 +380,24 @@ Both tokens expire after one year:
 2. After the PR is merged, the Release workflow opens or updates the "Version packages" PR.
 3. Merging that PR publishes the new version to GitHub Packages.
 
+The Release workflow runs on the push to `main` and first waits for that exact commit's required
+checks, `check` and "Visual / compare", to conclude successfully
+([D-37](docs/decisions/D-37-required-checks-on-main-and-the-scoped-admin-bypass.md)): a commit whose
+checks fail or never finish opens no version pull request and publishes nothing.
+
 The Release workflow opens PRs with `GITHUB_TOKEN`. The repository setting "Allow GitHub Actions to
 create and approve pull requests" must be on. GitHub does not run workflows on PRs that
-`GITHUB_TOKEN` opens, so CI does not run on the "Version packages" PR, and the check that branch
-protection requires never reports. A repository admin merges that PR with "Merge without waiting for
-requirements to be met".
+`GITHUB_TOKEN` opens, so CI does not run on the "Version packages" PR, and the required checks never
+report on it. The maintainer merges it through the documented bypass of
+[D-37](docs/decisions/D-37-required-checks-on-main-and-the-scoped-admin-bypass.md): lift the admin
+enforcement, merge, restore it. The same bypass merges the visual-baseline pull requests (see
+[Visual regression](#visual-regression)).
+
+```bash
+gh api -X DELETE repos/throw-if-null/ui/branches/main/protection/enforce_admins
+# ... merge the "Version packages" pull request ...
+gh api -X POST repos/throw-if-null/ui/branches/main/protection/enforce_admins
+```
 
 #### Legacy 0.x fixes
 

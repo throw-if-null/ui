@@ -50,6 +50,54 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # A pull request that changes the Storybook image or its inputs builds the image and runs its
+  # tests here: the image no longer builds for the first time only on main. It uses no production
+  # secret and pushes nothing to GHCR; the `storybook-static` artifact is the one `check` built for
+  # this exact pull-request commit.
+  image:
+    if: github.event_name == 'pull_request'
+    needs: check
+    runs-on: ubuntu-${{ vars.UBUNTU_VERSION }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Check for image changes
+        id: image
+        env:
+          # What the Storybook image depends on: the deploy files that build and serve it, the test
+          # that runs against it, everything `storybook-static` is built from (the package sources
+          # and stories, the Storybook configuration, the dependencies and build configuration),
+          # and this workflow.
+          IMAGE_INPUTS: '^(deploy/(Dockerfile|sws\.toml|image\.test\.mjs)$|src/|\.storybook-native/|package(-lock)?\.json$|vite[^/]*\.config\.ts$|tsconfig[^/]*\.json$|\.github/workflows/ci\.yml$)'
+        run: |
+          changed=$(git diff --name-only HEAD^1 HEAD)
+          if grep -qE "$IMAGE_INPUTS" <<<"$changed"; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::This pull request changes nothing the Storybook image depends on. The image is not built."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+      - run: npm ci
+        if: steps.image.outputs.changed == 'true'
+      - run: npx playwright install --with-deps chromium
+        if: steps.image.outputs.changed == 'true'
+      - uses: actions/download-artifact@v8
+        if: steps.image.outputs.changed == 'true'
+        with:
+          name: storybook-static
+          path: storybook-static
+      - name: Build and test the image
+        if: steps.image.outputs.changed == 'true'
+        run: |
+          echo "$GITHUB_SHA" > storybook-static/version.txt
+          docker build -f deploy/Dockerfile -t ui-under-test:pr .
+          IMAGE_UNDER_TEST=ui-under-test:pr EXPECTED_VERSION="$GITHUB_SHA" node --test deploy/image.test.mjs
+
   # Runs apart from `check`, so the Proton Pass token never shares a runner with `npm ci` and the
   # dependencies' install scripts.
   deploy:
@@ -71,6 +119,12 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      # The Visual comparison runs in its own workflow, so deployment observes its conclusion for
+      # this exact commit and never builds or pushes an image for a failing one.
+      - name: Wait for this commit's Visual comparison
+        run: node scripts/gate.mjs throw-if-null/ui "$GITHUB_SHA" 15 compare
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       # The image test opens the image's stories in a real browser.
       - run: npm ci
       - run: npx playwright install --with-deps chromium
