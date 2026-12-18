@@ -9,25 +9,29 @@ import { Meta, ColorPalette, ColorItem } from '@storybook/addon-docs/blocks'
 
 Tokens are CSS custom properties with the `--ui-` prefix. They have two layers:
 
-- **Palette** (`--ui-palette-*`): raw values. Each theme defines its own palette.
+- **Palette** (`--ui-palette-*`): raw values. The palettes below define them.
 - **Semantic** (`--ui-color-*`, `--ui-border-*`, `--ui-shadow*`, `--ui-font-*`, `--ui-space-*`, …): what
   components read. A component never reads a palette value.
 
-A theme is a set of semantic overrides under `[data-theme="<name>"]`. Set the attribute on `<html>`:
-dialogs, menus and tooltips render in a portal under `<body>`, outside any inner element.
-`[data-theme="default"]` restores the default theme inside a subtree.
+Retro is the package's only theme
+([D-39](../docs/decisions/D-39-retro-is-the-only-theme.md)): its teal light-mode values are the root
+tokens, so no theme attribute exists. Color has two axes instead, on `<html>` or any subtree:
+
+| Attribute | Values | Default |
+|---|---|---|
+| `data-palette` | `teal`, `blue`, `lavender`, `orange`, `brown` | `teal` |
+| `data-mode` | `light`, `dark` | `light` |
+
+They must be on the same element, because the `--ui-color-*` tokens resolve their palette values on
+the element that declares them. Overlays stay in the DOM where they are written, so a dialog inside
+a scoped subtree takes that scope.
 
 Inside a title bar, `--ui-color-surface-hover` and `--ui-color-focus` take the title bar's hover
 and focus values, so controls stay visible on it.
 
-The retro theme also reads `data-palette` (`teal`, `blue`, `lavender`, `orange`, `brown`) and
-`data-mode` (`light`, `dark`) on the same element as `data-theme`. A palette sets palette values,
-and a mode maps them to the semantic tokens.
-
-The toolbar's **Theme**, **Palette** and **Mode** switches set the theme of a story. This page does
-not follow them: its colors are those of the theme that the last story opened set, or of the default
-theme when no story has been opened. **Foundations/Palettes** shows every palette in both modes, and
-**Foundations/Themes** shows both themes side by side.
+The toolbar's **Palette** and **Mode** switches set the axes of a story. This page does
+not follow them: its colors are those of the combination that the last story opened set.
+**Foundations/Palettes** shows every palette in both modes.
 
 ## Colors
 

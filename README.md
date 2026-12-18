@@ -48,24 +48,28 @@ Write the markup, link the stylesheet once, and import only the controllers the 
 ```
 
 ```html
-<html data-theme="retro">
+<html data-palette="teal" data-mode="light">
 ```
 
-- Put the theme on `<html>`, or on any subtree. Overlays stay in the DOM where they are written, so a
-  dialog inside a themed subtree takes that theme.
+- Retro is the package's only theme
+  ([D-39](docs/decisions/D-39-retro-is-the-only-theme.md)): its teal light-mode values are the root
+  tokens, and the `data-theme` attribute is gone. Consumers of 1.x that set `data-theme="retro"`
+  drop the attribute; `[data-theme="default"]` restores nothing.
+- The axes go on `<html>`, or on any subtree. Overlays stay in the DOM where they are written, so a
+  dialog inside a scoped subtree takes that scope.
 - The package root exports every controller; `./components/<family>` loads one family's module graph only.
   `retroPalettes` comes from the root.
-- Without `data-theme`, the default theme applies. `data-theme="default"` restores the default
-  theme inside a subtree.
-- The retro theme reads two more attributes. Put them on the same element as `data-theme`:
 
   | Attribute | Values | Default |
   |---|---|---|
   | `data-palette` | `teal`, `blue`, `lavender`, `orange`, `brown` | `teal` |
   | `data-mode` | `light`, `dark` | `light` |
 
+  The two axes must be on the same element, because the `--ui-color-*` tokens resolve their palette
+  values on the element that declares them.
+
   ```html
-  <html data-theme="retro" data-palette="blue" data-mode="dark">
+  <html data-palette="blue" data-mode="dark">
   ```
 
   `retroPalettes` exports the palette values. To follow the operating system's dark setting, set
@@ -93,15 +97,16 @@ v4, put this first in the main stylesheet so that utility classes override compo
 
 Tokens are CSS custom properties with the `--ui-` prefix, in two layers:
 
-- **Palette** (`--ui-palette-*`): raw values. Each theme defines its own palette.
+- **Palette** (`--ui-palette-*`): raw values. The palettes define them.
 - **Semantic** (`--ui-color-*`, `--ui-border-width`, `--ui-radius*`, `--ui-shadow*`, `--ui-font-*`,
   `--ui-space-*`, `--ui-control-height*`, `--ui-icon-size`, `--ui-duration`, `--ui-z-*`): what
   components read. Components never read a palette value.
 
-A theme is a set of semantic overrides under `[data-theme="<name>"]`. In the retro theme, a palette
-sets palette values, and a mode maps them to the semantic tokens. In every palette and mode, text
+Retro is the only theme ([D-39](docs/decisions/D-39-retro-is-the-only-theme.md)): its teal
+light-mode values are the root tokens, and the palettes and modes override them. A palette sets
+palette values, and a mode maps them to the semantic tokens. In every palette and mode, text
 meets WCAG AA contrast (4.5:1), and outlines and focus rings meet 3:1. A consuming project can
-adjust a theme by overriding semantic tokens in its own CSS. Storybook's "Foundations/Tokens" page
+adjust the theme by overriding semantic tokens in its own CSS. Storybook's "Foundations/Tokens" page
 lists the tokens, and "Foundations/Palettes" shows every palette in both modes.
 
 ## Components
@@ -128,7 +133,7 @@ exports to this markup.
 ## Contract
 
 - The public API is the exports of `src/index.ts`, the `./components/*` subpaths, `@throw-if-null/ui/styles.css`,
-  the semantic token names, and the `data-theme`, `data-palette` and `data-mode` values. The documented
+  the semantic token names, and the `data-palette` and `data-mode` values. The documented
   `ui-*` classes, configuration attributes and custom properties — the ones each component page's
   Classes and attributes table lists — are public too: changing one afterwards is a deliberate
   contract revision, with a changeset and a migration note. Undocumented classes, internal custom
@@ -252,8 +257,8 @@ once, its build failed or its test did not run. `--only <id>` runs one entry.
 
 `.storybook-native/` is the Storybook, built with `@storybook/html-vite`
 ([D-09](docs/decisions/D-09-documentation-and-test-harness.md)). It loads the `*.stories.ts` files in
-`src/` and in `.storybook-native/`, and the MDX pages in `.storybook-native/`. It has a theme toolbar
-that sets `data-theme`, `data-palette` and `data-mode` on `<html>`, and it fails a story on an
+`src/` and in `.storybook-native/`, and the MDX pages in `.storybook-native/`. It has a palette and mode
+toolbar that sets `data-palette` and `data-mode` on `<html>`, and it fails a story on an
 accessibility violation anywhere in `<body>`.
 
 - `npm test` runs every story in the Vitest project `storybook`.

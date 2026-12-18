@@ -494,26 +494,18 @@
       "test": "import-no-global-change"
     },
     {
-      "id": "css-focus-pair-removed",
+      "id": "css-focus-rule-removed",
       "criterion": "the highlight styles the focused item (D-13)",
       "file": "src/dropdown-menu/dropdown-menu.css",
-      "find": ".ui-menu-item:focus,\n.ui-menu-item[data-highlighted] {\n  background-color: var(--ui-color-highlight);\n  color: var(--ui-color-highlight-text);\n}\n\n",
+      "find": ".ui-menu-item:focus {\n  background-color: var(--ui-color-highlight);\n  color: var(--ui-color-highlight-text);\n}\n\n",
       "replace": "",
       "test": "keyboard-nav"
     },
     {
-      "id": "css-focus-selector-only-removed",
-      "criterion": "the highlight styles the focused item (D-13)",
-      "file": "src/dropdown-menu/dropdown-menu.css",
-      "find": ".ui-menu-item:focus,\n",
-      "replace": "",
-      "test": "keyboard-nav"
-    },
-    {
-      "id": "css-disabled-pair-removed",
+      "id": "css-disabled-rule-removed",
       "criterion": "the disabled item renders at half opacity",
       "file": "src/dropdown-menu/dropdown-menu.css",
-      "find": ".ui-menu-item:disabled,\n",
+      "find": ".ui-menu-item:disabled {\n  opacity: 0.5;\n}\n",
       "replace": "",
       "test": "keyboard-nav"
     },

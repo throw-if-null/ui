@@ -19,8 +19,9 @@ Layout:
   one-controller mark, the listener group, the destroyed guard and idempotent `destroy()`; the
   positioning module places popups for the menu, select and tooltip.
 - `src/styles.css`: the package stylesheet. It imports every CSS file into the cascade layer `ui`.
-- `src/tokens/`: palette and semantic tokens with default-theme values.
-- `src/themes/`: one file per theme, overriding semantic tokens under `[data-theme="<name>"]`.
+- `src/tokens/`: palette and semantic tokens with the root values of the one theme.
+- `src/themes/`: the palette and mode overrides of the one theme, under `[data-palette=…]` and
+  `[data-mode=…]`.
 - `src/<component>/`: one folder per family: `<name>.css`, `<Name>.stories.ts` and, when the family
   needs behavior HTML does not provide, `<name>.ts` with its controller and `*.test.mjs`.
 - `src/window-chrome/`: the frame, title bar and overlay styles that every window-like family shares.
@@ -52,8 +53,9 @@ Layout:
 
 Rules for this package:
 
-- Component CSS reads only semantic tokens, never `--ui-palette-*`. A new visual property that themes
-  must control becomes a semantic token in `src/tokens/tokens.css` and in every theme.
+- Component CSS reads only semantic tokens, never `--ui-palette-*`. A new visual property that
+  palettes or modes must control becomes a semantic token in `src/tokens/tokens.css` and in every
+  palette and mode.
 - Component CSS keys on native and ARIA state (`[aria-pressed="true"]`, `:disabled`, `[open]`,
   `:popover-open`), never on a state hook of a framework that no longer renders the markup.
 - A new component gets its own folder. Register its CSS in `src/styles.css` and its exports in

@@ -38,11 +38,19 @@
       "test": "css-only-page"
     },
     {
-      "id": "css-only-theme",
+      "id": "retro-font-import-removed",
       "criterion": "css-only-page",
-      "file": "src/consumer/css-only.html",
-      "find": " data-theme=\"retro\"",
-      "replace": "",
+      "file": "src/themes/retro.css",
+      "edits": [
+        {
+          "find": "@import \"@fontsource/ibm-plex-sans/400.css\";\n",
+          "replace": ""
+        },
+        {
+          "find": "@import \"@fontsource/ibm-plex-sans/600.css\";\n",
+          "replace": ""
+        }
+      ],
       "test": "css-only-page"
     },
     {
