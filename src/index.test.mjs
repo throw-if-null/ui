@@ -191,11 +191,15 @@ test('class-contract: every documented class and hook is styled, and every style
     assert.match(name, /^@keyframes ui-__/, `${name} is not marked internal`)
   }
 
+  // The retro theme is the only theme (D-39): no selector reads a theme attribute, and no
+  // second theme can be restored inside a subtree.
+  assert.doesNotMatch(css, /data-theme/, 'the stylesheet reads a theme attribute')
+
   // The configuration attributes and state hooks the stylesheet reads are the documented ones
   // (D-01); native and ARIA state is public by web standard, not by this list.
   for (const hook of [
     'data-variant', 'data-size', 'data-tone', 'data-side', 'data-type',
-    'data-theme', 'data-palette', 'data-mode', 'aria-orientation', 'popover',
+    'data-palette', 'data-mode', 'aria-orientation', 'popover',
     'aria-pressed', 'aria-disabled', 'aria-selected', 'aria-checked',
     '[hidden]', '[open]', ':popover-open', ':disabled',
   ]) {

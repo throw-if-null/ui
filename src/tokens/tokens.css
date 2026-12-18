@@ -1,66 +1,88 @@
 /*
  * Design tokens. Components read only the semantic tokens below the palette, never a palette
- * value, so a theme or a dark variant changes semantic values and nothing else.
- * These values are the default theme. A theme overrides them under [data-theme="<name>"].
- * [data-theme="default"] restores them inside a subtree that has another theme.
+ * value, so a palette or a dark mode changes semantic values and nothing else.
+ * These values are the retro theme's teal light mode (D-39). The palettes and the dark mode
+ * override them in src/themes/retro.css, under [data-palette] and [data-mode] on the same element.
+ * The color mappings also apply to an element that declares an axis, because a custom property
+ * resolves its var() references on the element that declares it: a subtree scope re-resolves.
  */
 :root,
-[data-theme="default"] {
-  /* Palette */
-  --ui-palette-white: #ffffff;
-  --ui-palette-gray-100: #f4f4f5;
-  --ui-palette-gray-200: #e4e4e7;
-  --ui-palette-gray-300: #d4d4d8;
-  --ui-palette-gray-600: #52525b;
-  --ui-palette-gray-900: #18181b;
-  --ui-palette-blue-600: #2563eb;
-  --ui-palette-red-600: #dc2626;
-  --ui-palette-red-700: #b91c1c;
+[data-palette],
+[data-mode] {
+  color-scheme: light;
 
-  /* Color */
-  --ui-color-bg: var(--ui-palette-white);
-  --ui-color-surface: var(--ui-palette-white);
-  --ui-color-surface-raised: var(--ui-palette-white);
-  --ui-color-surface-sunken: var(--ui-palette-white);
-  --ui-color-surface-hover: var(--ui-palette-gray-100);
-  --ui-color-text: var(--ui-palette-gray-900);
-  --ui-color-text-muted: var(--ui-palette-gray-600);
-  --ui-color-border: var(--ui-palette-gray-300);
-  --ui-color-divider: var(--ui-palette-gray-200);
-  --ui-color-accent: var(--ui-palette-gray-900);
-  --ui-color-accent-hover: var(--ui-palette-gray-600);
-  --ui-color-accent-text: var(--ui-palette-white);
-  --ui-color-danger: var(--ui-palette-red-600);
-  --ui-color-danger-hover: var(--ui-palette-red-700);
-  --ui-color-danger-text: var(--ui-palette-white);
-  --ui-color-focus: var(--ui-palette-blue-600);
-  --ui-color-highlight: var(--ui-palette-gray-100);
-  --ui-color-highlight-text: var(--ui-palette-gray-900);
-  --ui-color-overlay: rgb(0 0 0 / 0.2);
-  --ui-color-titlebar: var(--ui-palette-white);
-  --ui-color-titlebar-text: var(--ui-palette-gray-900);
-  --ui-color-titlebar-hover: var(--ui-palette-gray-100);
-  --ui-color-titlebar-focus: var(--ui-palette-blue-600);
-  --ui-color-tooltip: var(--ui-palette-gray-900);
-  --ui-color-tooltip-text: var(--ui-palette-white);
-  --ui-color-track: var(--ui-palette-gray-200);
+  /* Palette: shared by all palettes */
+  --ui-palette-paper: #f7f7f2;
+  --ui-palette-red-200: #eea08c;
+  --ui-palette-red-300: #e9967f;
+  --ui-palette-purple-300: #a99cf2;
+  --ui-palette-purple-600: #5444b8;
+
+  /* Palette: teal */
+  --ui-palette-neutral-0: #ffffff;
+  --ui-palette-neutral-50: #f7f8f6;
+  --ui-palette-neutral-100: #eef1ee;
+  --ui-palette-neutral-200: #e2e8e4;
+  --ui-palette-neutral-300: #dde3df;
+  --ui-palette-neutral-400: #acb3af;
+  --ui-palette-neutral-500: #818885;
+  --ui-palette-neutral-600: #5a6468;
+  --ui-palette-neutral-700: #3f474a;
+  --ui-palette-neutral-800: #2f3437;
+  --ui-palette-neutral-850: #272d2a;
+  --ui-palette-neutral-900: #1f2422;
+  --ui-palette-neutral-950: #151b18;
+  --ui-palette-primary: #2f7a75;
+  --ui-palette-primary-light: #cfe3de;
+  --ui-palette-primary-dark: #1e4540;
+  --ui-palette-on-primary: var(--ui-palette-paper);
+  --ui-palette-accent: #eb9550;
+  --ui-palette-accent-hover: #f0a668;
+
+  /* Color: light mode */
+  --ui-color-bg: var(--ui-palette-neutral-300);
+  --ui-color-surface: var(--ui-palette-neutral-100);
+  --ui-color-surface-raised: var(--ui-palette-neutral-50);
+  --ui-color-surface-sunken: var(--ui-palette-neutral-0);
+  --ui-color-surface-hover: var(--ui-palette-neutral-200);
+  --ui-color-text: var(--ui-palette-neutral-800);
+  --ui-color-text-muted: var(--ui-palette-neutral-600);
+  --ui-color-border: var(--ui-palette-neutral-700);
+  --ui-color-divider: var(--ui-palette-neutral-400);
+  --ui-color-accent: var(--ui-palette-accent);
+  --ui-color-accent-hover: var(--ui-palette-accent-hover);
+  --ui-color-accent-text: var(--ui-palette-neutral-800);
+  --ui-color-danger: var(--ui-palette-red-300);
+  --ui-color-danger-hover: var(--ui-palette-red-200);
+  --ui-color-danger-text: var(--ui-palette-neutral-800);
+  --ui-color-focus: var(--ui-palette-purple-600);
+  --ui-color-highlight: var(--ui-palette-primary-light);
+  --ui-color-highlight-text: var(--ui-palette-neutral-800);
+  --ui-color-overlay: rgb(47 52 55 / 0.25);
+  --ui-color-titlebar: var(--ui-palette-primary);
+  --ui-color-titlebar-text: var(--ui-palette-on-primary);
+  --ui-color-titlebar-hover: rgb(0 0 0 / 0.15);
+  --ui-color-titlebar-focus: var(--ui-palette-on-primary);
+  --ui-color-tooltip: var(--ui-palette-neutral-800);
+  --ui-color-tooltip-text: var(--ui-palette-neutral-50);
+  --ui-color-track: var(--ui-palette-neutral-0);
 
   /* Shape */
-  --ui-border-width: 1px;
-  --ui-radius: 8px;
-  --ui-radius-sm: 6px;
-  --ui-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
-  --ui-shadow-sm: none;
-  --ui-shadow-pressed: none;
-  --ui-press-offset: 0px;
+  --ui-border-width: 2px;
+  --ui-radius: 6px;
+  --ui-radius-sm: 4px;
+  --ui-shadow: 3px 3px 0 0 var(--ui-color-border);
+  --ui-shadow-sm: 2px 2px 0 0 var(--ui-color-border);
+  --ui-shadow-pressed: 1px 1px 0 0 var(--ui-color-border);
+  --ui-press-offset: 1px;
 
   /* Type */
-  --ui-font-body: system-ui, sans-serif;
-  --ui-font-heading: var(--ui-font-body);
+  --ui-font-body: "IBM Plex Sans", system-ui, sans-serif;
+  --ui-font-heading: "Space Mono", ui-monospace, monospace;
   --ui-font-size-xs: 0.75rem;
   --ui-font-size-sm: 0.875rem;
   --ui-font-size-md: 1rem;
-  --ui-font-weight-bold: 600;
+  --ui-font-weight-bold: 700;
   --ui-font-weight-semibold: 600;
   --ui-line-height: 1.5;
 
@@ -78,7 +100,7 @@
   --ui-icon-size: 1rem;
 
   /* Motion */
-  --ui-duration: 120ms;
+  --ui-duration: 60ms;
 
   /* Stacking */
   --ui-z-overlay: 50;

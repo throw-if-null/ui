@@ -93,7 +93,7 @@ for each.
 - The backdrop is the dialog's `::backdrop`, in `--ui-color-overlay`.
 - The close button takes the title bar's text, hover and focus colors.
 - The dialog and its backdrop take the tokens of the dialog's ancestors in the DOM, though the dialog shows in the
-  top layer: inside a `data-theme="default"` subtree of a retro page, the dialog renders with the default theme.
+  top layer: inside a subtree with its own `data-palette` and `data-mode`, the dialog takes them.
 - While a modal `ui-dialog` is open, the page behind it does not scroll.
 
 ## Accessible name and keyboard

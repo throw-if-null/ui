@@ -101,29 +101,3 @@ export const OpensAndCloses: Story = {
     })
   },
 }
-
-// The dialog in a subtree with the default theme. In the top layer it still takes its tokens from
-// its DOM ancestors, and its backdrop takes them from the dialog.
-export const ThemeFromAncestor: Story = {
-  render: () => renderDialogs(`
-    <div data-theme="default" style="padding: 16px; background: var(--ui-color-bg)">
-      ${loginDialog('themed-login')}
-    </div>`, 'themed-login'),
-  play: async ({ step }) => {
-    const dialog = await screen.findByRole('dialog', { name: 'Login' })
-
-    await step('theme-from-ancestor: on a retro page, the dialog renders with the default tokens', async () => {
-      // Given: a retro page, the preview's initial theme, whose border width is 2px.
-      await expect(document.documentElement).toHaveAttribute('data-theme', 'retro')
-      await expect(getComputedStyle(document.documentElement).getPropertyValue('--ui-border-width')).toBe('2px')
-
-      const titlebar = getComputedStyle(screen.getByRole('heading', { name: 'Login' }).parentElement!)
-      await expect(getComputedStyle(dialog).borderTopWidth).toBe('1px')
-      await expect(getComputedStyle(dialog).fontFamily).toBe('system-ui, sans-serif')
-      await expect(getComputedStyle(dialog).backgroundColor).toBe('rgb(255, 255, 255)')
-      await expect(titlebar.backgroundColor).toBe('rgb(255, 255, 255)')
-      await expect(titlebar.color).toBe('rgb(24, 24, 27)')
-      await expect(getComputedStyle(dialog, '::backdrop').backgroundColor).toBe('rgba(0, 0, 0, 0.2)')
-    })
-  },
-}

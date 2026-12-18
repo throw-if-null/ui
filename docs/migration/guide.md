@@ -14,8 +14,12 @@ keyboard, no-JS behavior, controller and browser caveats in full.
 
 ## What stays
 
-The stylesheet, the cascade layer `ui`, the root styling, the theme attributes (`data-theme`,
-`data-palette`, `data-mode`), the semantic tokens, and the `retroPalettes` export.
+The stylesheet, the cascade layer `ui`, the root styling, the palette and mode attributes
+(`data-palette`, `data-mode`), the semantic tokens, and the `retroPalettes` export. The `data-theme`
+attribute of 1.x is gone: retro is the only theme
+([D-39](../decisions/D-39-retro-is-the-only-theme.md)). Consumers that set `data-theme="retro"`
+drop the attribute; `[data-theme="default"]` restores nothing — a subtree scopes color with
+`data-palette` and `data-mode` instead.
 
 ## Export map
 

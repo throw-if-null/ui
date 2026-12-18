@@ -11,7 +11,6 @@ declare module 'vitest' {
 }
 
 interface ThemeGlobals {
-  theme: 'default' | 'retro'
   palette: RetroPalette
   mode: ColorMode
 }
@@ -25,14 +24,12 @@ const storyModules = import.meta.glob<CsfModule>(['../src/**/*.stories.ts', '../
 
 const modes: ColorMode[] = ['light', 'dark']
 
-// The default theme and the ten retro combinations. The default theme ignores palette and mode.
-const themes: Array<{ name: string; globals: ThemeGlobals }> = [
-  { name: 'default', globals: { theme: 'default', palette: 'teal', mode: 'light' } },
-  ...retroPalettes.flatMap(palette => modes.map(mode => ({
-    name: `retro-${palette}-${mode}`,
-    globals: { theme: 'retro' as const, palette, mode },
-  }))),
-]
+// The ten retro combinations. Retro is the only theme (D-39): its teal light-mode values are the
+// root tokens, so the capture names keep their retro- prefix and the baselines stay continuous.
+const themes: Array<{ name: string; globals: ThemeGlobals }> = retroPalettes.flatMap(palette => modes.map(mode => ({
+  name: `retro-${palette}-${mode}`,
+  globals: { palette, mode },
+})))
 
 // Every story, rendered without its play function: the play function is the story's test.
 const stories = Object.keys(storyModules).sort().flatMap(path => {

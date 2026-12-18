@@ -15,7 +15,7 @@ const searchGlyph = `<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" str
 function scope(palette: RetroPalette, mode: ColorMode): string {
   const titleId = `palettes-${palette}-${mode}-title`
   return `
-    <div data-theme="retro" data-palette="${palette}" data-mode="${mode}" data-testid="${palette}-${mode}" style="padding: 12px; background: var(--ui-color-bg)">
+    <div data-palette="${palette}" data-mode="${mode}" data-testid="${palette}-${mode}" style="padding: 12px; background: var(--ui-color-bg)">
       <section class="ui-chrome ui-window" aria-labelledby="${titleId}">
         <div class="ui-chrome-titlebar">
           <span class="ui-chrome-title" id="${titleId}">${palette} ${mode}</span>

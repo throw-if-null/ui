@@ -10,16 +10,16 @@
       "id": "native-overflow-hidden",
       "criterion": "bounded-scroll",
       "file": "src/scroll-area/scroll-area.css",
-      "find": ".ui-scroll-area:not(:has(> .ui-scroll-area-viewport)) {\n  overflow: auto;",
-      "replace": ".ui-scroll-area:not(:has(> .ui-scroll-area-viewport)) {\n  overflow: hidden;",
+      "find": ".ui-scroll-area {\n  position: relative;\n  min-height: 0;\n  overflow: auto;",
+      "replace": ".ui-scroll-area {\n  position: relative;\n  min-height: 0;\n  overflow: hidden;",
       "test": "bounded"
     },
     {
       "id": "native-overflow-hidden-trusted",
       "criterion": "bounded-scroll",
       "file": "src/scroll-area/scroll-area.css",
-      "find": ".ui-scroll-area:not(:has(> .ui-scroll-area-viewport)) {\n  overflow: auto;",
-      "replace": ".ui-scroll-area:not(:has(> .ui-scroll-area-viewport)) {\n  overflow: hidden;",
+      "find": ".ui-scroll-area {\n  position: relative;\n  min-height: 0;\n  overflow: auto;",
+      "replace": ".ui-scroll-area {\n  position: relative;\n  min-height: 0;\n  overflow: hidden;",
       "test": "trusted"
     },
     {
@@ -58,7 +58,7 @@
       "id": "focus-ring-removed",
       "criterion": "keyboard-scroll",
       "file": "src/scroll-area/scroll-area.css",
-      "find": ".ui-scroll-area:focus-visible,\n.ui-scroll-area-viewport:focus-visible {\n  outline: 2px solid var(--ui-color-focus);\n  outline-offset: -2px;\n}\n\n",
+      "find": ".ui-scroll-area:focus-visible {\n  outline: 2px solid var(--ui-color-focus);\n  outline-offset: -2px;\n}\n",
       "replace": "",
       "test": "keyboard"
     },

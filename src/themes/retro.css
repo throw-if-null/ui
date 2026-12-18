@@ -5,9 +5,9 @@
 
 /*
  * Retro desktop: windows with colored title bars, outlines and hard offset shadows. Space Mono for
- * titles, labels and buttons; IBM Plex Sans for body text.
+ * titles, labels and buttons; IBM Plex Sans for body text. Its teal light-mode values are the root
+ * tokens in src/tokens/tokens.css (D-39); this file holds only the color axes:
  *
- * Color has two settings, on the same element as data-theme:
  * - data-palette: teal (the default), blue, lavender, orange or brown. A palette sets the
  *   --ui-palette-* values below.
  * - data-mode: light (the default) or dark. A mode maps the palette values to the --ui-color-*
@@ -18,85 +18,9 @@
  * In every palette and mode, text meets WCAG AA contrast (4.5:1) on every surface it is used on,
  * and outlines and focus rings meet 3:1. The "Foundations/Palettes" story tests this.
  */
-[data-theme="retro"] {
-  color-scheme: light;
-
-  /* Palette: shared by all palettes */
-  --ui-palette-paper: #f7f7f2;
-  --ui-palette-red-200: #eea08c;
-  --ui-palette-red-300: #e9967f;
-  --ui-palette-purple-300: #a99cf2;
-  --ui-palette-purple-600: #5444b8;
-
-  /* Palette: teal */
-  --ui-palette-neutral-0: #ffffff;
-  --ui-palette-neutral-50: #f7f8f6;
-  --ui-palette-neutral-100: #eef1ee;
-  --ui-palette-neutral-200: #e2e8e4;
-  --ui-palette-neutral-300: #dde3df;
-  --ui-palette-neutral-400: #acb3af;
-  --ui-palette-neutral-500: #818885;
-  --ui-palette-neutral-600: #5a6468;
-  --ui-palette-neutral-700: #3f474a;
-  --ui-palette-neutral-800: #2f3437;
-  --ui-palette-neutral-850: #272d2a;
-  --ui-palette-neutral-900: #1f2422;
-  --ui-palette-neutral-950: #151b18;
-  --ui-palette-primary: #2f7a75;
-  --ui-palette-primary-light: #cfe3de;
-  --ui-palette-primary-dark: #1e4540;
-  --ui-palette-on-primary: var(--ui-palette-paper);
-  --ui-palette-accent: #eb9550;
-  --ui-palette-accent-hover: #f0a668;
-
-  /* Color: light mode */
-  --ui-color-bg: var(--ui-palette-neutral-300);
-  --ui-color-surface: var(--ui-palette-neutral-100);
-  --ui-color-surface-raised: var(--ui-palette-neutral-50);
-  --ui-color-surface-sunken: var(--ui-palette-neutral-0);
-  --ui-color-surface-hover: var(--ui-palette-neutral-200);
-  --ui-color-text: var(--ui-palette-neutral-800);
-  --ui-color-text-muted: var(--ui-palette-neutral-600);
-  --ui-color-border: var(--ui-palette-neutral-700);
-  --ui-color-divider: var(--ui-palette-neutral-400);
-  --ui-color-accent: var(--ui-palette-accent);
-  --ui-color-accent-hover: var(--ui-palette-accent-hover);
-  --ui-color-accent-text: var(--ui-palette-neutral-800);
-  --ui-color-danger: var(--ui-palette-red-300);
-  --ui-color-danger-hover: var(--ui-palette-red-200);
-  --ui-color-danger-text: var(--ui-palette-neutral-800);
-  --ui-color-focus: var(--ui-palette-purple-600);
-  --ui-color-highlight: var(--ui-palette-primary-light);
-  --ui-color-highlight-text: var(--ui-palette-neutral-800);
-  --ui-color-overlay: rgb(47 52 55 / 0.25);
-  --ui-color-titlebar: var(--ui-palette-primary);
-  --ui-color-titlebar-text: var(--ui-palette-on-primary);
-  --ui-color-titlebar-hover: rgb(0 0 0 / 0.15);
-  --ui-color-titlebar-focus: var(--ui-palette-on-primary);
-  --ui-color-tooltip: var(--ui-palette-neutral-800);
-  --ui-color-tooltip-text: var(--ui-palette-neutral-50);
-  --ui-color-track: var(--ui-palette-neutral-0);
-
-  /* Shape */
-  --ui-border-width: 2px;
-  --ui-radius: 6px;
-  --ui-radius-sm: 4px;
-  --ui-shadow: 3px 3px 0 0 var(--ui-color-border);
-  --ui-shadow-sm: 2px 2px 0 0 var(--ui-color-border);
-  --ui-shadow-pressed: 1px 1px 0 0 var(--ui-color-border);
-  --ui-press-offset: 1px;
-
-  /* Type */
-  --ui-font-body: "IBM Plex Sans", system-ui, sans-serif;
-  --ui-font-heading: "Space Mono", ui-monospace, monospace;
-  --ui-font-weight-bold: 700;
-
-  /* Motion */
-  --ui-duration: 60ms;
-}
 
 /* Dark mode: dark tinted surfaces, light text and light outlines. Accents keep dark text. */
-[data-theme="retro"][data-mode="dark"] {
+[data-mode="dark"] {
   color-scheme: dark;
 
   --ui-color-bg: var(--ui-palette-neutral-950);
@@ -118,7 +42,7 @@
 }
 
 /* Slate-blue title bars, amber accents. */
-[data-theme="retro"][data-palette="blue"] {
+[data-palette="blue"] {
   --ui-palette-neutral-50: #f2f9ff;
   --ui-palette-neutral-100: #eaf1f8;
   --ui-palette-neutral-200: #e0e7ee;
@@ -139,7 +63,7 @@
 }
 
 /* Violet title bars, rose accents. */
-[data-theme="retro"][data-palette="lavender"] {
+[data-palette="lavender"] {
   --ui-palette-neutral-50: #f8f6ff;
   --ui-palette-neutral-100: #f0eef9;
   --ui-palette-neutral-200: #e7e5ef;
@@ -160,7 +84,7 @@
 }
 
 /* Orange title bars with dark text, teal accents. */
-[data-theme="retro"][data-palette="orange"] {
+[data-palette="orange"] {
   --ui-palette-neutral-50: #fdf7ef;
   --ui-palette-neutral-100: #f6efe8;
   --ui-palette-neutral-200: #ece5de;
@@ -182,7 +106,7 @@
 }
 
 /* Brown title bars, mustard accents. */
-[data-theme="retro"][data-palette="brown"] {
+[data-palette="brown"] {
   --ui-palette-neutral-50: #fff6ed;
   --ui-palette-neutral-100: #f8eee5;
   --ui-palette-neutral-200: #eee4dc;

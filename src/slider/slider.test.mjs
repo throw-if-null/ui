@@ -29,7 +29,7 @@ const range = (attributes = '', extra = '') =>
   `<input class="ui-slider" type="range" ${attributes} aria-label="Opacity" style="width: 240px${extra}">`
 
 const pageHtml = body => `<!doctype html>
-<html lang="en" data-theme="retro" data-palette="teal" data-mode="light">
+<html lang="en" data-palette="teal" data-mode="light">
 <head>
   <meta charset="utf-8">
   <title>Slider</title>
