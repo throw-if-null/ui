@@ -5,7 +5,8 @@
     "close": { "runner": "story-native", "file": "src/docked-panel/DockedPanel.stories.ts", "name": "Closes With Button And Escape" },
     "escape": { "runner": "story-native", "file": "src/docked-panel/DockedPanel.stories.ts", "name": "Escape Requests Close" },
     "escape-popup": { "runner": "story-native", "file": "src/docked-panel/DockedPanel.stories.ts", "name": "Escape In Popup Closes Popup Only" },
-    "reduced-motion": { "runner": "node", "file": "src/docked-panel/docked-panel.test.mjs", "name": "^sides: reduced motion" }
+    "reduced-motion": { "runner": "node", "file": "src/docked-panel/docked-panel.test.mjs", "name": "^sides: reduced motion" },
+    "class-contract": { "runner": "node", "file": "src/index.test.mjs", "name": "^class-contract" }
   },
   "mutations": [
     {
@@ -60,7 +61,7 @@
       "id": "slide-in-left-off",
       "criterion": "sides",
       "file": "src/docked-panel/docked-panel.css",
-      "find": "animation: ui-docked-panel-in-left calc(2 * var(--ui-duration)) ease-out;",
+      "find": "animation: ui-__docked-panel-in-left calc(2 * var(--ui-duration)) ease-out;",
       "replace": "animation: none;",
       "test": "left"
     },
@@ -68,7 +69,7 @@
       "id": "slide-in-right-off",
       "criterion": "sides",
       "file": "src/docked-panel/docked-panel.css",
-      "find": "animation: ui-docked-panel-in-right calc(2 * var(--ui-duration)) ease-out;",
+      "find": "animation: ui-__docked-panel-in-right calc(2 * var(--ui-duration)) ease-out;",
       "replace": "animation: none;",
       "test": "right"
     },
@@ -79,6 +80,14 @@
       "find": "@media (prefers-reduced-motion: reduce) {\n  .ui-docked-panel[data-side] {\n    animation: none;\n  }\n}\n\n",
       "replace": "",
       "test": "reduced-motion"
+    },
+    {
+      "id": "docked-panel-class-internalized",
+      "criterion": "class-contract: every documented class is styled",
+      "file": "src/docked-panel/docked-panel.css",
+      "find": ".ui-docked-panel-body {",
+      "replace": ".ui-__docked-panel-body {",
+      "test": "class-contract"
     },
     {
       "id": "close-ghost-color",

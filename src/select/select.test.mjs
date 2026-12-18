@@ -821,7 +821,7 @@ for (const engine of ENGINES) {
       await page.evaluate(() => { try { document.getElementById('req-form').requestSubmit() } catch (error) { window.reqError = error && error.message } })
       await page.waitForTimeout(100)
       assert.equal(await page.evaluate(() => window.reqSubmitted), false, 'the required select submitted without a value')
-      const valid = await page.evaluate(() => document.querySelector('input.ui-select-input[name="requiredCountry"]')?.checkValidity())
+      const valid = await page.evaluate(() => document.querySelector('input.ui-__select-input[name="requiredCountry"]')?.checkValidity())
       assert.equal(valid, false, 'the hidden input is not invalid when empty')
 
       await page.evaluate(() => document.getElementById('dis-trigger').click())

@@ -22,21 +22,21 @@
 /* The outline is on the inner edge only: the parent's edge is on the other side. */
 .ui-docked-panel[data-side="left"] {
   border-width: 0 var(--ui-border-width) 0 0;
-  animation: ui-docked-panel-in-left calc(2 * var(--ui-duration)) ease-out;
+  animation: ui-__docked-panel-in-left calc(2 * var(--ui-duration)) ease-out;
 }
 
 .ui-docked-panel[data-side="right"] {
   border-width: 0 0 0 var(--ui-border-width);
-  animation: ui-docked-panel-in-right calc(2 * var(--ui-duration)) ease-out;
+  animation: ui-__docked-panel-in-right calc(2 * var(--ui-duration)) ease-out;
 }
 
-@keyframes ui-docked-panel-in-left {
+@keyframes ui-__docked-panel-in-left {
   from {
     translate: -100% 0;
   }
 }
 
-@keyframes ui-docked-panel-in-right {
+@keyframes ui-__docked-panel-in-right {
   from {
     translate: 100% 0;
   }

@@ -172,7 +172,7 @@ select.ui-select:has(option:checked[value=""]) {
 /* Visually hidden but focusable-ish carrier of the custom select's value for form participation.
    type="text" keeps required validation working; the visual hiding follows the hidden-input
    pattern. */
-.ui-select-input {
+.ui-__select-input {
   position: fixed;
   width: 1px;
   height: 1px;

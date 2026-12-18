@@ -18,7 +18,7 @@ D-01 to D-10 decide the native migration planned in
 
 | ID | Decision | Date | Refined or superseded by |
 |---|---|---|---|
-| D-01 | [Public markup, state and event contract](docs/decisions/D-01-public-markup-state-and-event-contract.md) | 2026-11-29 | D-13 |
+| D-01 | [Public markup, state and event contract](docs/decisions/D-01-public-markup-state-and-event-contract.md) | 2026-11-29 | D-13, D-38 |
 | D-02 | [Browser and accessibility support](docs/decisions/D-02-browser-and-accessibility-support.md) | 2026-11-29 |  |
 | D-03 | [Packaging, release boundary and legacy line](docs/decisions/D-03-packaging-release-boundary-and-legacy-line.md) | 2026-11-29 |  |
 | D-04 | [Runtime dependency policy](docs/decisions/D-04-runtime-dependency-policy.md) | 2026-11-29 |  |
@@ -55,3 +55,4 @@ D-01 to D-10 decide the native migration planned in
 | D-35 | [Stylesheet budget at 6.5 KB](docs/decisions/D-35-stylesheet-budget-at-6-5-kb.md) | 2026-12-14 |  |
 | D-36 | [Combined ceiling at 20 KB](docs/decisions/D-36-combined-ceiling-at-20-kb.md) | 2026-12-17 |  |
 | D-37 | [Required checks on main, and the scoped admin bypass](docs/decisions/D-37-required-checks-on-main-and-the-scoped-admin-bypass.md) | 2026-12-18 |  |
+| D-38 | [Public classes and the `<prefix>__` private marker](docs/decisions/D-38-public-classes-and-the-private-marker.md) | 2026-12-18 |  |
