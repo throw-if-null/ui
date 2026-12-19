@@ -1,5 +1,26 @@
 # @throw-if-null/ui
 
+## 2.0.0
+
+### Major Changes
+
+- e5b5bdc: Retro is the package's only theme (D-39): its teal light-mode values are now the root semantic tokens, and the `data-theme` attribute leaves the public contract — no theme attribute exists and no `[data-theme="default"]` restore exists, so the stylesheet reads no theme attribute at all. The `data-palette` (`teal`, `blue`, `lavender`, `orange`, `brown`) and `data-mode` (`light`, `dark`) axes keep their names, values and defaults, and `retroPalettes`, `RetroPalette` and `ColorMode` are unchanged. Pages that rendered `data-theme="retro"` render identically with the attribute dropped.
+  
+  **Migration:** remove `data-theme` from your markup — a page that set `data-theme="retro"` (with any palette and mode) renders pixel-identical without it, and a page that relied on the default theme now renders retro. `[data-theme="default"]` no longer restores a second theme inside a subtree; scope color with `data-palette` and `data-mode` on the subtree element instead.
+- b9461d7: The package renames to `@throw-if-null/yesteryear` and the shipped namespace becomes `y2-` (D-40): classes are `y2-*`, custom properties `--y2-*`, the cascade layer is `y2`, custom events are `y2:*` with their TypeScript declarations, private-only selectors carry `y2-__*`, and the error export is the full word `YesteryearError` with the categories and codes unchanged. The documented configuration attributes take the prefix in the same break: `data-variant`, `data-size`, `data-tone`, `data-side`, `data-type` and `data-value` become `data-y2-variant`, `data-y2-size`, `data-y2-tone`, `data-y2-side`, `data-y2-type` and `data-y2-value`.
+  
+  **Migration:** the guide's "The y2- namespace" table maps every name mechanically — classes, tokens, layer, events, error names, attributes and import specifiers. `data-palette` and `data-mode` are unchanged, the `./components/*` subpaths keep their shape, and `styles.css` keeps its filename. The old `@throw-if-null/ui` name keeps serving the legacy 0.7 React line and will carry a deprecation pointer to this package.
+
+### Minor Changes
+
+- 87d1b13: `createSlider` keeps the filled part of a `ui-slider` range's track at its live value in the engines that have no live filled-track pseudo-element, writing the inline `--ui-slider-sync` custom property on every `input` event; the handle's `sync()` moves the fill after a value changed in script or by a form reset. The stylesheet no longer derives the fill from the `value` attribute with typed `attr()`, which the D-02 support floor engines do not parse and which went stale after keyboard or pointer interaction: Firefox paints its native live fill through `::-moz-range-progress` without any script, and an explicit `--ui-slider-fill` still takes the fill over on every engine. The entry exports `createSlider`, and the `./components/slider` subpath loads its module graph.
+
+### Patch Changes
+
+- d4b17a9: The public class contract is now explicit (D-38): the `ui-*` classes, configuration attributes and custom properties each component page documents are public; undocumented selectors carry the `ui-__` marker and may change in any release; palette token names are internal. The stylesheet's internal selectors are marked on landing — the hidden form input the select controller writes becomes `ui-__select-input`, the docked panel's keyframes become `ui-__docked-panel-in-left/right`, and the slider's internal gradient custom property becomes `--ui-__slider-gradient`. No documented hook changed, and a build-level test now protects every documented hook against the built stylesheet in both directions.
+- 3a85fd9: A toast added to a manager with `limit: 0` no longer runs a hidden timer: the manager started the new toast's timeout even though the limit held it, so a toast that was never shown removed itself when its timeout elapsed. A held toast's timer now starts only when the toast is shown, as documented; at `limit: 0` a held toast stays live and hidden until it is closed explicitly or the manager is destroyed.
+- ac37511: A Toolbar item with a native `disabled` attribute is now skipped by the roving focus: the arrow keys step over it in both directions and around the wrap, Home and End go to the first and last item without the attribute, and it never holds the tab stop. The source documentation previously promised that such an item stays focusable, which a disabled button cannot be. An item with `aria-disabled="true"` keeps its behavior: it joins the roving focus, can hold the tab stop, and the controller cancels its activation.
+
 ## 1.0.0
 
 ### Major Changes
