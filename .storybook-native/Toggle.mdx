@@ -65,7 +65,7 @@ markup. Without the controller, a click does not change `aria-pressed`.
 ## Controller
 
 ```js
-import { createToggle } from '…/native.js'
+import { createToggle } from '@throw-if-null/yesteryear'
 
 const button = document.querySelector('#hide-sold')
 const toggle = createToggle(button)
@@ -75,8 +75,7 @@ button.addEventListener('y2:toggle-change', event => showSold(!event.detail.pres
 toggle.destroy()
 ```
 
-- Import: `createToggle` is exported by the native entry, `src/index.ts`, which `npm run build` writes to
-  `dist/index.js`. The entry is not published before 1.0.0 (D-03).
+- Import: `import { createToggle } from '@throw-if-null/yesteryear'` (or the `./components/toggle` subpath). The package is published since 1.0.0 (D-03).
 - `createToggle(root)`: `root` is a `<button>` with `aria-pressed="true"` or `aria-pressed="false"`. It takes
   no options and returns a `ToggleHandle`.
 - `toggle.pressed`: `true` while `aria-pressed` is `"true"`. Read-only.

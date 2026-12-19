@@ -93,7 +93,8 @@
     "verify": "node scripts/verify.mjs",
     "test:native": "node --test \"src/**/*.test.mjs\" \"examples/**/*.test.mjs\"",
     "test:pack": "UI_PACK=1 node --test src/consumer/pack.test.mjs",
-    "test:visual": "vitest run --config vitest.native-visual.config.ts"
+    "test:visual": "vitest run --config vitest.native-visual.config.ts",
+    "test:docs": "node scripts/docs-check.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^3.1.0",

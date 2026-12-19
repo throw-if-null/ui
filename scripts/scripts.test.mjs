@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url'
 import { applyEdit, listFolder } from './test-mutations.mjs'
 import { assertStepsMatchCi, ciCheckCommands, STEPS } from './verify.mjs'
 import { BUDGETS, formatKib, gzipSize, measure, moduleGraph, overBudget } from './measure.mjs'
+import { brokenLinks, controllerGaps, markdownTables, markupGaps, missingSections, missingTokens, staleWording } from './docs-check.mjs'
 import { checkGate } from './gate.mjs'
 
 test('verify-matches-ci: the steps of verify are the run commands of the check job, in order', () => {
@@ -165,3 +166,66 @@ test('measure-report: the report carries the stylesheet, the controller graphs a
   }
 })
 
+
+test('docs-tables: a Markdown table is found, an HTML table and prose are not', () => {
+  assert.deepEqual(markdownTables('intro\n\n| Key | What |\n|---|---|\n| Tab | moves |\n'), [3])
+  assert.deepEqual(markdownTables('<table>\n  <tr><td>Tab</td></tr>\n</table>\n'), [])
+  // A row line without its delimiter is prose, not a table.
+  assert.deepEqual(markdownTables('| Key | What |\n| Tab | moves |\n'), [])
+})
+
+test('docs-stale: each placeholder and pre-release phrase is reported with its line', () => {
+  const files = [
+    { path: 'A.mdx', text: 'ok\n- Import: `from \'<entry>\'`\n' },
+    { path: 'B.mdx', text: 'The entry is not published before 1.0.0 (D-03).\n' },
+    { path: 'C.mdx', text: 'import { x } from \'…/native.js\'\n' },
+    { path: 'D.mdx', text: 'It stays out of package.json `exports`.\n' },
+  ]
+  assert.deepEqual(staleWording(files).map(({ path, line }) => [path, line]), [['A.mdx', 2], ['B.mdx', 1], ['C.mdx', 1], ['D.mdx', 1]])
+  assert.deepEqual(staleWording([{ path: 'E.mdx', text: 'The package is published since 1.0.0 (D-03).\n' }]), [])
+})
+
+test('docs-links: a missing relative target is broken, an absolute URL and an existing file are not', () => {
+  const files = [{
+    path: '/site/page.mdx',
+    text: '[a](../docs/A.md) [b](https://example.com/B.md) [c](C.mdx#anchor) [d](#local)\n',
+  }]
+  const exists = path => path === '/docs/A.md' || path === '/site/C.mdx'
+  assert.deepEqual(brokenLinks(files, exists), [])
+  assert.deepEqual(brokenLinks(files, () => false).map(({ target }) => target), ['../docs/A.md', 'C.mdx#anchor'])
+})
+
+test('docs-sections: the required headings are reported when absent', () => {
+  const page = '## Markup\n\n## Classes and attributes\n'
+  assert.deepEqual(missingSections(page, ['## Markup', '## Classes and attributes', '## Browser caveats']), ['## Browser caveats'])
+  assert.deepEqual(missingSections(page, ['## Markup']), [])
+})
+
+test('docs-markup: the first fence of the Markup section must be html', () => {
+  assert.deepEqual(markupGaps([{ page: 'A.mdx', text: '## Markup\n\n```html\n<input>\n```\n' }]), [])
+  assert.deepEqual(markupGaps([{ page: 'A.mdx', text: '## Markup\n\n```ts\ninput\n```\n' }]).map(({ page }) => page), ['A.mdx'])
+  assert.deepEqual(markupGaps([{ page: 'A.mdx', text: '## Markup\n\nno fence\n' }]).length, 1)
+  // A page without a Markup section is missingSections' report, not this one's.
+  assert.deepEqual(markupGaps([{ page: 'A.mdx', text: '## Other\n' }]), [])
+})
+
+test('docs-controllers: every component subpath needs a matching page with a Controller section', () => {
+  const pages = [
+    { page: 'Toggle.mdx', text: '## Controller\n' },
+    { page: 'ToggleGroup.mdx', text: '## Controller\n' },
+    { page: 'Slider.mdx', text: 'no controller section\n' },
+  ]
+  assert.deepEqual(controllerGaps(['./components/toggle', './components/toggle-group'], pages), [])
+  assert.deepEqual(controllerGaps(['./components/toggle', './components/slider', './components/toast'], pages), [
+    { family: 'slider', error: 'its page Slider.mdx has no Controller section' },
+    { family: 'toast', error: 'has no page' },
+  ])
+})
+
+test('docs-tokens: a semantic token must be named exactly or through a documented prefix glob', () => {
+  const css = ':root {\n  --y2-color-bg: red;\n  --y2-font-size-md: 1rem;\n  --y2-palette-primary: blue;\n}\n'
+  assert.deepEqual(missingTokens(css, '`--y2-color-bg` and `--y2-font-size-*`'), [])
+  // Palette tokens are raw values and need no entry of their own.
+  assert.deepEqual(missingTokens(css, '`--y2-color-bg` `--y2-font-size-*`'), [])
+  assert.deepEqual(missingTokens(css, '`--y2-color-bg`'), ['--y2-font-size-md'])
+})

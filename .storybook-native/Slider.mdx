@@ -60,11 +60,17 @@ The input has the `slider` role. The focus ring is a 2px outline in `--y2-color-
 
 The browser handles every key:
 
-| Key | What it does |
-|---|---|
-| Arrow Up, Arrow Down, Arrow Left, Arrow Right | step by `step` |
-| Page Up, Page Down | step by a tenth of the range, snapped to `step` |
-| Home, End | jump to `min` and `max` |
+<table>
+  <thead>
+    <tr><th>Key</th><th>What it does</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Arrow Up, Arrow Down, Arrow Left, Arrow Right</td><td>step by `step`</td></tr>
+    <tr><td>Page Up, Page Down</td><td>step by a tenth of the range, snapped to `step`</td></tr>
+    <tr><td>Home, End</td><td>jump to `min` and `max`</td></tr>
+  </tbody>
+</table>
+
 
 Dragging the thumb sets the value, snapped to `min`, `max` and `step`, as the browser does for every
 range input.
@@ -86,7 +92,7 @@ there the fill shows only when the consumer sets `--y2-slider-fill`.
 ## Controller
 
 ```js
-import { createSlider } from '…/native.js'
+import { createSlider } from '@throw-if-null/yesteryear'
 
 createSlider(document.querySelector('input.y2-slider'))
 ```

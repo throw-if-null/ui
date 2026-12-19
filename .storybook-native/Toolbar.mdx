@@ -88,9 +88,7 @@ own `tabindex` and every one is tabbable.
 
 ## Controller
 
-- Import: `import { createToolbar } from '<entry>'`, where the entry is the native entry
-  `src/index.ts`, which `npm run build` writes to `dist/index.js`. It is published with the
-  1.0.0 release (D-03).
+- Import: `import { createToolbar } from '@throw-if-null/yesteryear'` (or the `./components/toolbar` subpath). The package is published since 1.0.0 (D-03).
 - `createToolbar(root, options?)` takes the toolbar root and returns a handle.
   - `options` must be an object when it is given; it carries no option today. The orientation comes
     from the root's `aria-orientation`.

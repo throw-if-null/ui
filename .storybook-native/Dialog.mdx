@@ -122,8 +122,7 @@ dialog from its trigger without a script. The browsers at the support floor (D-0
 
 ## Controller
 
-- Import: `import { createDialog } from '<entry>'`, where the entry is the native entry `src/index.ts`, which
-  `npm run build` writes to `dist/index.js`. It is published with the 1.0.0 release (D-03).
+- Import: `import { createDialog } from '@throw-if-null/yesteryear'` (or the `./components/dialog` subpath). The package is published since 1.0.0 (D-03).
 - `createDialog(dialog, options?)` takes the `<dialog>` element and returns a handle.
   - `options.closeOnBackdropClick` (`boolean`, default `true`): a backdrop click closes the dialog.
 - When it is created, the controller finds each `<button>` whose `commandfor` is the dialog's `id` and whose
