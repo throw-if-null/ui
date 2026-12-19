@@ -101,16 +101,16 @@
       "id": "story-role-removed",
       "criterion": "alertdialog-named",
       "file": "src/alert-dialog/AlertDialog.stories.ts",
-      "find": "<dialog role=\"alertdialog\" class=\"ui-chrome ui-alert-dialog\" id=\"${id}\"",
-      "replace": "<dialog class=\"ui-chrome ui-alert-dialog\" id=\"${id}\"",
+      "find": "<dialog role=\"alertdialog\" class=\"y2-chrome y2-alert-dialog\" id=\"${id}\"",
+      "replace": "<dialog class=\"y2-chrome y2-alert-dialog\" id=\"${id}\"",
       "test": "open"
     },
     {
       "id": "node-role-removed",
       "criterion": "alertdialog-named",
       "file": "src/alert-dialog/alert-dialog.test.mjs",
-      "find": "<dialog role=\"alertdialog\" class=\"ui-chrome ui-alert-dialog\" id=\"${id}\"",
-      "replace": "<dialog class=\"ui-chrome ui-alert-dialog\" id=\"${id}\"",
+      "find": "<dialog role=\"alertdialog\" class=\"y2-chrome y2-alert-dialog\" id=\"${id}\"",
+      "replace": "<dialog class=\"y2-chrome y2-alert-dialog\" id=\"${id}\"",
       "test": "node-named"
     },
     {
@@ -133,64 +133,64 @@
       "id": "story-autofocus-delete",
       "criterion": "safe-initial-focus",
       "file": "src/alert-dialog/AlertDialog.stories.ts",
-      "find": "<button class=\"ui-button\" data-variant=\"danger\" value=\"confirm\">Delete item</button>",
-      "replace": "<button class=\"ui-button\" data-variant=\"danger\" value=\"confirm\" autofocus>Delete item</button>",
+      "find": "<button class=\"y2-button\" data-y2-variant=\"danger\" value=\"confirm\">Delete item</button>",
+      "replace": "<button class=\"y2-button\" data-y2-variant=\"danger\" value=\"confirm\" autofocus>Delete item</button>",
       "test": "open"
     },
     {
       "id": "node-autofocus-delete",
       "criterion": "safe-initial-focus",
       "file": "src/alert-dialog/alert-dialog.test.mjs",
-      "find": "<button class=\"ui-button\" data-variant=\"danger\" value=\"confirm\">Delete</button>",
-      "replace": "<button class=\"ui-button\" data-variant=\"danger\" value=\"confirm\" autofocus>Delete</button>",
+      "find": "<button class=\"y2-button\" data-y2-variant=\"danger\" value=\"confirm\">Delete</button>",
+      "replace": "<button class=\"y2-button\" data-y2-variant=\"danger\" value=\"confirm\" autofocus>Delete</button>",
       "test": "node-initial-focus"
     },
     {
       "id": "story-cancel-value-confirm",
       "criterion": "cancel-no-action",
       "file": "src/alert-dialog/AlertDialog.stories.ts",
-      "find": "<button class=\"ui-button\" data-variant=\"secondary\" value=\"cancel\">Cancel</button>",
-      "replace": "<button class=\"ui-button\" data-variant=\"secondary\" value=\"confirm\">Cancel</button>",
+      "find": "<button class=\"y2-button\" data-y2-variant=\"secondary\" value=\"cancel\">Cancel</button>",
+      "replace": "<button class=\"y2-button\" data-y2-variant=\"secondary\" value=\"confirm\">Cancel</button>",
       "test": "cancel-and-confirm"
     },
     {
       "id": "node-cancel-value-confirm",
       "criterion": "cancel-no-action",
       "file": "src/alert-dialog/alert-dialog.test.mjs",
-      "find": "<button class=\"ui-button\" data-variant=\"secondary\" value=\"cancel\">Cancel</button>",
-      "replace": "<button class=\"ui-button\" data-variant=\"secondary\" value=\"confirm\">Cancel</button>",
+      "find": "<button class=\"y2-button\" data-y2-variant=\"secondary\" value=\"cancel\">Cancel</button>",
+      "replace": "<button class=\"y2-button\" data-y2-variant=\"secondary\" value=\"confirm\">Cancel</button>",
       "test": "node-cancel"
     },
     {
       "id": "story-trigger-disabled",
       "criterion": "focus-returns",
       "file": "src/alert-dialog/AlertDialog.stories.ts",
-      "find": "<button type=\"button\" class=\"ui-button\" data-variant=\"danger\" commandfor=\"${id}\" command=\"show-modal\">Open delete dialog</button>",
-      "replace": "<button type=\"button\" class=\"ui-button\" data-variant=\"danger\" commandfor=\"${id}\" command=\"show-modal\" disabled>Open delete dialog</button>",
+      "find": "<button type=\"button\" class=\"y2-button\" data-y2-variant=\"danger\" commandfor=\"${id}\" command=\"show-modal\">Open delete dialog</button>",
+      "replace": "<button type=\"button\" class=\"y2-button\" data-y2-variant=\"danger\" commandfor=\"${id}\" command=\"show-modal\" disabled>Open delete dialog</button>",
       "test": "cancel-and-confirm"
     },
     {
       "id": "node-trigger-disabled",
       "criterion": "cancel-no-action: focus returns to the trigger",
       "file": "src/alert-dialog/alert-dialog.test.mjs",
-      "find": "<button type=\"button\" class=\"ui-button\" data-variant=\"danger\" commandfor=\"${id}\" command=\"show-modal\">Open ${id}</button>",
-      "replace": "<button type=\"button\" class=\"ui-button\" data-variant=\"danger\" commandfor=\"${id}\" command=\"show-modal\" disabled>Open ${id}</button>",
+      "find": "<button type=\"button\" class=\"y2-button\" data-y2-variant=\"danger\" commandfor=\"${id}\" command=\"show-modal\">Open ${id}</button>",
+      "replace": "<button type=\"button\" class=\"y2-button\" data-y2-variant=\"danger\" commandfor=\"${id}\" command=\"show-modal\" disabled>Open ${id}</button>",
       "test": "node-cancel"
     },
     {
       "id": "story-confirm-value-cancel",
       "criterion": "confirm-once",
       "file": "src/alert-dialog/AlertDialog.stories.ts",
-      "find": "<button class=\"ui-button\" data-variant=\"danger\" value=\"confirm\">Delete item</button>",
-      "replace": "<button class=\"ui-button\" data-variant=\"danger\" value=\"cancel\">Delete item</button>",
+      "find": "<button class=\"y2-button\" data-y2-variant=\"danger\" value=\"confirm\">Delete item</button>",
+      "replace": "<button class=\"y2-button\" data-y2-variant=\"danger\" value=\"cancel\">Delete item</button>",
       "test": "cancel-and-confirm"
     },
     {
       "id": "node-confirm-value-cancel",
       "criterion": "confirm-once",
       "file": "src/alert-dialog/alert-dialog.test.mjs",
-      "find": "<button class=\"ui-button\" data-variant=\"danger\" value=\"confirm\">Delete</button>",
-      "replace": "<button class=\"ui-button\" data-variant=\"danger\" value=\"cancel\">Delete</button>",
+      "find": "<button class=\"y2-button\" data-y2-variant=\"danger\" value=\"confirm\">Delete</button>",
+      "replace": "<button class=\"y2-button\" data-y2-variant=\"danger\" value=\"cancel\">Delete</button>",
       "test": "node-confirm"
     },
     {
@@ -254,7 +254,7 @@
       "criterion": "Invalid markup leaves the dialog unchanged",
       "file": "src/alert-dialog/alert-dialog.ts",
       "find": "  if (dialog.getAttribute('role') !== 'alertdialog') {",
-      "replace": "  dialog.setAttribute('data-ui-preview', 'true')\n  if (dialog.getAttribute('role') !== 'alertdialog') {",
+      "replace": "  dialog.setAttribute('data-y2-preview', 'true')\n  if (dialog.getAttribute('role') !== 'alertdialog') {",
       "test": "node-markup"
     },
     {
@@ -262,7 +262,7 @@
       "criterion": "The controller adds no attribute",
       "file": "src/alert-dialog/alert-dialog.ts",
       "find": "  const { signal } = lifecycle",
-      "replace": "  const { signal } = lifecycle\n  dialog.setAttribute('data-ui-enhanced', '')",
+      "replace": "  const { signal } = lifecycle\n  dialog.setAttribute('data-y2-enhanced', '')",
       "test": "node-destroy"
     },
     {
@@ -299,8 +299,8 @@
           "replace": ""
         },
         {
-          "find": "import { UiError } from '../ui-error/ui-error.js'\n",
-          "replace": "import { UiError } from '../ui-error/ui-error.js'\nlet destroyed = false\n"
+          "find": "import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'\n",
+          "replace": "import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'\nlet destroyed = false\n"
         }
       ],
       "test": "node-two"

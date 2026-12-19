@@ -4,7 +4,7 @@ import { createTooltip, createTooltipGroup, type TooltipHandle } from '../index.
 
 // The legacy story's trigger: the pin icon button of the DOM capture in
 // docs/migration/dom-baseline/components-tooltip.html. Native markup leaves out the
-// default-valued data-variant (D-19).
+// default-valued data-y2-variant (D-19).
 const pinGlyph = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
   <path d="M8 15s5-4.5 5-8.5a5 5 0 0 0-10 0C3 10.5 8 15 8 15z"></path>
 </svg>`
@@ -12,8 +12,8 @@ const pinGlyph = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" str
 // The canonical markup of a tooltip: the trigger names itself and references the tooltip through
 // aria-describedby; the tooltip is a manual popover with the tooltip role.
 const pinTooltip = (id: string, text: string, label = 'Place pin') => `
-  <button type="button" class="ui-button" data-size="icon" aria-label="${label}" aria-describedby="${id}">${pinGlyph}</button>
-  <div id="${id}" popover="manual" class="ui-tooltip" role="tooltip">${text}</div>`
+  <button type="button" class="y2-button" data-y2-size="icon" aria-label="${label}" aria-describedby="${id}">${pinGlyph}</button>
+  <div id="${id}" popover="manual" class="y2-tooltip" role="tooltip">${text}</div>`
 
 // The controllers that the play functions create. The cleanup that beforeEach returns destroys
 // them when Storybook leaves or re-renders the story.

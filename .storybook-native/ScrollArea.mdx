@@ -5,13 +5,13 @@ import * as ScrollAreaStories from '../src/scroll-area/ScrollArea.stories'
 
 # ScrollArea
 
-The `ui-scroll-area` class styles a bounded `<div>` whose content scrolls inside it. ScrollArea has no
+The `y2-scroll-area` class styles a bounded `<div>` whose content scrolls inside it. ScrollArea has no
 controller.
 
 ## Markup
 
 ```html
-<div class="ui-scroll-area" tabindex="0" style="height: 160px">
+<div class="y2-scroll-area" tabindex="0" style="height: 160px">
   <ul style="margin: 0; padding: 0 16px">
     <li>Item 1</li>
     <li>Item 2</li>
@@ -31,7 +31,7 @@ the region cannot take focus.
     <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
   </thead>
   <tbody>
-    <tr><td>`ui-scroll-area`</td><td>the scroll `<div>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-scroll-area`</td><td>the scroll `<div>`</td><td></td><td></td><td>consumer</td></tr>
     <tr><td>`tabindex`</td><td>the scroll element</td><td>`0`</td><td>not focusable</td><td>consumer</td></tr>
     <tr><td>a bounded height</td><td>the scroll element</td><td>any CSS height, or a flex constraint</td><td></td><td>consumer</td></tr>
     <tr><td>`role`</td><td>the scroll element</td><td>`region` with `aria-label` or `aria-labelledby`</td><td>generic container</td><td>consumer</td></tr>
@@ -39,9 +39,9 @@ the region cannot take focus.
 </table>
 
 - The browser draws a thin scrollbar at the element's right edge: `scrollbar-width: thin`, with a
-  thumb in `--ui-color-border` over a transparent track (see Browser caveats).
+  thumb in `--y2-color-border` over a transparent track (see Browser caveats).
 - `overscroll-behavior: contain` stops the scroll from chaining to the page at either end.
-- While the element has keyboard focus, the focus ring is a 2px outline in `--ui-color-focus`,
+- While the element has keyboard focus, the focus ring is a 2px outline in `--y2-color-focus`,
   shown on `:focus-visible`.
 
 ## Accessible name and keyboard
@@ -83,7 +83,7 @@ behavior are the browser's.
 ```
 
 ```html
-<div class="ui-scroll-area" tabindex="0" style="height: 160px; width: 240px">
+<div class="y2-scroll-area" tabindex="0" style="height: 160px; width: 240px">
   <ul><!-- … --></ul>
 </div>
 ```

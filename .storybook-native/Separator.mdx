@@ -5,13 +5,13 @@ import * as SeparatorStories from '../src/separator/Separator.stories'
 
 # Separator
 
-The `ui-separator` class styles an `<hr>` as a divider. Separator has no controller.
+The `y2-separator` class styles an `<hr>` as a divider. Separator has no controller.
 
 ## Markup
 
 ```html
 <p>Status</p>
-<hr class="ui-separator">
+<hr class="y2-separator">
 <p>Notes</p>
 ```
 
@@ -20,7 +20,7 @@ Vertical, between the items of a flex row:
 ```html
 <div style="display: flex; gap: 12px">
   <span>Areas</span>
-  <hr class="ui-separator" aria-orientation="vertical">
+  <hr class="y2-separator" aria-orientation="vertical">
   <span>Items</span>
 </div>
 ```
@@ -32,8 +32,8 @@ Vertical, between the items of a flex row:
     <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
   </thead>
   <tbody>
-    <tr><td>`ui-separator`</td><td>`<hr>`</td><td></td><td></td><td>consumer</td></tr>
-    <tr><td>`aria-orientation`</td><td>the `ui-separator` element</td><td>`vertical`</td><td>horizontal</td><td>consumer</td></tr>
+    <tr><td>`y2-separator`</td><td>`<hr>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`aria-orientation`</td><td>the `y2-separator` element</td><td>`vertical`</td><td>horizontal</td><td>consumer</td></tr>
   </tbody>
 </table>
 
@@ -59,8 +59,8 @@ Separator works without JavaScript.
 ```
 
 ```html
-<hr class="ui-separator">
-<hr class="ui-separator" aria-orientation="vertical">
+<hr class="y2-separator">
+<hr class="y2-separator" aria-orientation="vertical">
 ```
 
 - The legacy markup is a `<div role="separator" aria-orientation data-orientation>`. Write an `<hr>`: it has

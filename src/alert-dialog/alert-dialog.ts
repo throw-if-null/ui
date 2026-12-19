@@ -1,5 +1,5 @@
 import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'
-import { UiError } from '../ui-error/ui-error.js'
+import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'
 
 export interface AlertDialogHandle {
   /**
@@ -13,7 +13,7 @@ export interface AlertDialogHandle {
  * Opens an alert dialog from its trigger buttons, and does nothing else, because the browser does
  * the rest and a destructive confirmation must not gain an extra close path. The alert dialog is
  * the family's destructive-confirmation dialog: a `<dialog role="alertdialog"
- * class="ui-chrome ui-alert-dialog">` whose form's Cancel and confirm buttons carry
+ * class="y2-chrome y2-alert-dialog">` whose form's Cancel and confirm buttons carry
  * `value="cancel"` and `value="confirm"`.
  *
  * - A click on a `<button commandfor="<dialog id>" command="show-modal">`, the command in any
@@ -33,10 +33,10 @@ export interface AlertDialogHandle {
  * - A click on the backdrop closes nothing: a destructive action is never dismissed from outside
  *   the dialog (D-05).
  *
- * The controller adds no attribute, dispatches no `ui:` event and adds no listener outside the
+ * The controller adds no attribute, dispatches no `y2:` event and adds no listener outside the
  * dialog and its trigger buttons. The dialog's `close` and `cancel` events report what happened.
  *
- * Raises a `UiError`, before it changes anything:
+ * Raises a `YesteryearError`, before it changes anything:
  * - `invalid-markup`, `alert-dialog/not-a-dialog`: `dialog` is not a `<dialog>` element.
  * - `invalid-markup`, `alert-dialog/not-an-alert-dialog`: `dialog` has no `role="alertdialog"`.
  * - `invalid-state`, `alert-dialog/already-enhanced`: the dialog already has a controller.
@@ -44,10 +44,10 @@ export interface AlertDialogHandle {
 export function createAlertDialog(dialog: HTMLDialogElement): AlertDialogHandle {
   // The type tag rather than instanceof, so that a dialog from another window passes too.
   if (Object.prototype.toString.call(dialog) !== '[object HTMLDialogElement]') {
-    throw new UiError('invalid-markup', 'alert-dialog/not-a-dialog', 'createAlertDialog needs a <dialog> element.')
+    throw new YesteryearError('invalid-markup', 'alert-dialog/not-a-dialog', 'createAlertDialog needs a <dialog> element.')
   }
   if (dialog.getAttribute('role') !== 'alertdialog') {
-    throw new UiError('invalid-markup', 'alert-dialog/not-an-alert-dialog', 'The <dialog> of createAlertDialog needs role="alertdialog".')
+    throw new YesteryearError('invalid-markup', 'alert-dialog/not-an-alert-dialog', 'The <dialog> of createAlertDialog needs role="alertdialog".')
   }
   const lifecycle = createControllerLifecycle(dialog, 'alert-dialog')
   const { signal } = lifecycle

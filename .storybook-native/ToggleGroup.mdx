@@ -7,14 +7,14 @@ import * as ToggleGroupStories from '../src/toggle-group/ToggleGroup.stories'
 
 A toggle group is a row of toggles that share one value. The stylesheet lays the group out, and the
 controller, `createToggleGroup`, owns the toggles' `aria-pressed`, their one roving tab stop and the
-disabled state of the group, and reports the value in `ui:toggle-group-change`.
+disabled state of the group, and reports the value in `y2:toggle-group-change`.
 
 ## Markup
 
 ```html
-<div role="group" class="ui-toggle-group" aria-label="Status">
-  <button type="button" class="ui-button ui-toggle" value="new" aria-pressed="true">New</button>
-  <button type="button" class="ui-button ui-toggle" value="contacted" aria-pressed="false">Contacted</button>
+<div role="group" class="y2-toggle-group" aria-label="Status">
+  <button type="button" class="y2-button y2-toggle" value="new" aria-pressed="true">New</button>
+  <button type="button" class="y2-button y2-toggle" value="contacted" aria-pressed="false">Contacted</button>
 </div>
 ```
 
@@ -22,13 +22,13 @@ A disabled group disables every toggle, as `aria-disabled="true"` on the group a
 the toggles express:
 
 ```html
-<div role="group" class="ui-toggle-group" aria-label="Layers" aria-disabled="true">
-  <button type="button" class="ui-button ui-toggle" value="pins" aria-pressed="false" disabled>Pins</button>
-  <button type="button" class="ui-button ui-toggle" value="areas" aria-pressed="true" disabled>Areas</button>
+<div role="group" class="y2-toggle-group" aria-label="Layers" aria-disabled="true">
+  <button type="button" class="y2-button y2-toggle" value="pins" aria-pressed="false" disabled>Pins</button>
+  <button type="button" class="y2-button y2-toggle" value="areas" aria-pressed="true" disabled>Areas</button>
 </div>
 ```
 
-The group's toggles are its `<button>` elements that carry the `ui-toggle` class. Every one of them
+The group's toggles are its `<button>` elements that carry the `y2-toggle` class. Every one of them
 needs `aria-pressed="true"` or `"false"` and a non-empty `value`, which names it in the group's
 value. Another `<button>` inside the group is no toggle of it.
 
@@ -39,18 +39,18 @@ value. Another `<button>` inside the group is no toggle of it.
     <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
   </thead>
   <tbody>
-    <tr><td>`ui-toggle-group`</td><td>the group</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-toggle-group`</td><td>the group</td><td></td><td></td><td>consumer</td></tr>
     <tr><td>`role`</td><td>the group</td><td>`group`</td><td>required</td><td>consumer</td></tr>
     <tr><td>`aria-label`</td><td>the group</td><td>the name</td><td></td><td>consumer</td></tr>
     <tr><td>`aria-orientation`</td><td>the group</td><td>`horizontal`, `vertical`</td><td>`horizontal`</td><td>consumer</td></tr>
     <tr><td>`aria-disabled`</td><td>the group</td><td>`true`</td><td></td><td>consumer</td></tr>
-    <tr><td>`ui-button ui-toggle`</td><td>`<button>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-button y2-toggle`</td><td>`<button>`</td><td></td><td></td><td>consumer</td></tr>
     <tr><td>`type`</td><td>`<button>`</td><td>`button`</td><td>`submit`</td><td>consumer</td></tr>
     <tr><td>`value`</td><td>`<button>`</td><td>non-empty</td><td>required</td><td>consumer</td></tr>
     <tr><td>`aria-pressed`</td><td>`<button>`</td><td>`true`, `false`</td><td>required</td><td>consumer in the markup; the controller from `createToggleGroup` until `destroy()`</td></tr>
     <tr><td>`tabindex`</td><td>`<button>`</td><td>`0`, `-1`</td><td></td><td>the controller</td></tr>
     <tr><td>`disabled`</td><td>`<button>`</td><td></td><td></td><td>the controller while the group is disabled; the consumer on a static page</td></tr>
-    <tr><td>`data-variant`, `data-size`</td><td>`<button>`</td><td>as on Toggle</td><td>`secondary`, `md`</td><td>consumer</td></tr>
+    <tr><td>`data-y2-variant`, `data-y2-size`</td><td>`<button>`</td><td>as on Toggle</td><td>`secondary`, `md`</td><td>consumer</td></tr>
   </tbody>
 </table>
 
@@ -95,7 +95,7 @@ import { createToggleGroup } from '…/native.js'
 
 const groupElement = document.querySelector('#status')
 const group = createToggleGroup(groupElement)
-groupElement.addEventListener('ui:toggle-group-change', event => show(event.detail.value))
+groupElement.addEventListener('y2:toggle-group-change', event => show(event.detail.value))
 
 // Before the group leaves the page:
 group.destroy()
@@ -108,10 +108,10 @@ group.destroy()
 - `group.value`: the values of the pressed toggles, in the order of the markup. Read-only.
 - `group.destroy()`: removes the controller. It removes the `tabindex` of the toggles and the
   `disabled` it added, and `aria-pressed` keeps its value.
-- `ui:toggle-group-change`: after each click that changes the value, the controller writes
+- `y2:toggle-group-change`: after each click that changes the value, the controller writes
   `aria-pressed` and then dispatches this `CustomEvent` on the group. Its `detail` is a
   `ToggleGroupChangeDetail`, `{ value: string[] }`, the value after the change. It bubbles, is not
-  cancelable and is not composed. The name follows the `ui:` event rule in `docs/native-contract.md`
+  cancelable and is not composed. The name follows the `y2:` event rule in `docs/native-contract.md`
   (D-24).
 - The controller adds `tabindex` to every toggle, `"0"` on the tab stop and `"-1"` on the others,
   and, on a group with `aria-disabled="true"`, `disabled` on every toggle without it.
@@ -122,7 +122,7 @@ group.destroy()
   </thead>
   <tbody>
     <tr><td>`toggle-group/not-a-group`</td><td>`invalid-markup`</td><td>`root` has no `role="group"`.</td></tr>
-    <tr><td>`toggle-group/without-toggle`</td><td>`invalid-markup`</td><td>`root` holds no button with the `ui-toggle` class.</td></tr>
+    <tr><td>`toggle-group/without-toggle`</td><td>`invalid-markup`</td><td>`root` holds no button with the `y2-toggle` class.</td></tr>
     <tr><td>`toggle-group/invalid-pressed`</td><td>`invalid-markup`</td><td>A toggle's `aria-pressed` is missing, or is neither `true` nor `false`.</td></tr>
     <tr><td>`toggle-group/invalid-value`</td><td>`invalid-markup`</td><td>A toggle has no non-empty `value`.</td></tr>
     <tr><td>`toggle-group/invalid-option`</td><td>`invalid-argument`</td><td>`options` is not an object, or `multiple` is not a boolean.</td></tr>
@@ -158,26 +158,26 @@ The controller follows the native controller lifecycle (`docs/controller-lifecyc
 ```
 
 ```html
-<div role="group" class="ui-toggle-group" aria-label="Status" style="width: 320px">
-  <button type="button" class="ui-button ui-toggle" data-variant="secondary" data-size="sm" value="new" aria-pressed="true">New</button>
-  <button type="button" class="ui-button ui-toggle" data-variant="secondary" data-size="sm" value="contacted" aria-pressed="false">Contacted</button>
+<div role="group" class="y2-toggle-group" aria-label="Status" style="width: 320px">
+  <button type="button" class="y2-button y2-toggle" data-y2-variant="secondary" data-y2-size="sm" value="new" aria-pressed="true">New</button>
+  <button type="button" class="y2-button y2-toggle" data-y2-variant="secondary" data-y2-size="sm" value="contacted" aria-pressed="false">Contacted</button>
 </div>
-<div role="group" class="ui-toggle-group" aria-label="Layers">
-  <button type="button" class="ui-button ui-toggle" data-variant="secondary" data-size="sm" value="pins" aria-pressed="false">Pins</button>
+<div role="group" class="y2-toggle-group" aria-label="Layers">
+  <button type="button" class="y2-button y2-toggle" data-y2-variant="secondary" data-y2-size="sm" value="pins" aria-pressed="false">Pins</button>
 </div>
-<div role="group" class="ui-toggle-group" aria-label="Layers" aria-disabled="true">
-  <button type="button" class="ui-button ui-toggle" data-variant="secondary" data-size="sm" value="pins" aria-pressed="false" disabled>Pins</button>
+<div role="group" class="y2-toggle-group" aria-label="Layers" aria-disabled="true">
+  <button type="button" class="y2-button y2-toggle" data-y2-variant="secondary" data-y2-size="sm" value="pins" aria-pressed="false" disabled>Pins</button>
 </div>
 ```
 
 ```js
 const group = createToggleGroup(groupElement, { multiple: true })
-groupElement.addEventListener('ui:toggle-group-change', event => setValue(event.detail.value))
+groupElement.addEventListener('y2:toggle-group-change', event => setValue(event.detail.value))
 ```
 
 - `role="group"` and `aria-label` move into the markup; Base UI rendered the role.
 - `value` and `defaultValue` become the `aria-pressed` of the markup.
-- `onValueChange(value)` becomes a `ui:toggle-group-change` listener that reads
+- `onValueChange(value)` becomes a `y2:toggle-group-change` listener that reads
   `event.detail.value`. A click changes `aria-pressed` before the event, without waiting for the
   listener.
 - `multiple` becomes the option of `createToggleGroup`, `{ multiple: true }`.
@@ -185,7 +185,7 @@ groupElement.addEventListener('ui:toggle-group-change', event => setValue(event.
   `disabled` on the toggles. For a static page, write `disabled` on the toggles too.
 - `orientation` becomes `aria-orientation` on the group. The arrows follow it.
 - `loopFocus={false}` has no native equivalent: the arrows always wrap, as Base UI's default does.
-- The toggles keep the markup of a Toggle (`type="button"`, `data-variant`, `data-size`); their
+- The toggles keep the markup of a Toggle (`type="button"`, `data-y2-variant`, `data-y2-size`); their
   `value` prop becomes the `value` attribute, which must be non-empty. Write no `tabindex`: the
   controller owns the roving tab stop.
 - CSS that reads `[data-orientation]`, `[data-multiple]` or `[data-disabled]` on the group reads

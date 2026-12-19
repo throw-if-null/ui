@@ -1,10 +1,10 @@
 import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'
-import { UiError } from '../ui-error/ui-error.js'
+import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'
 
 export interface ToastManagerOptions {
   /**
    * The element that holds the toasts. Default: the manager creates a region named
-   * "Notifications" with the `ui-toast-viewport` class and appends it to the document body.
+   * "Notifications" with the `y2-toast-viewport` class and appends it to the document body.
    */
   viewport?: Element
   /** How many toasts show at once; toasts beyond it wait hidden until one closes. `0` holds every
@@ -24,7 +24,7 @@ export interface ToastOptions {
   description?: string
   /**
    * `'error'` marks the toast, its title, its description and its Close button with
-   * `data-type="error"`, which gives the title bar the danger colors.
+   * `data-y2-type="error"`, which gives the title bar the danger colors.
    */
   type?: 'error'
   /**
@@ -116,7 +116,7 @@ function closeGlyph(): SVGSVGElement {
 /** The viewport the manager creates when the caller supplies none (D-05: a named region). */
 function createViewport(): HTMLElement {
   const viewport = document.createElement('div')
-  viewport.className = 'ui-toast-viewport'
+  viewport.className = 'y2-toast-viewport'
   viewport.setAttribute('role', 'region')
   viewport.setAttribute('aria-label', 'Notifications')
   viewport.setAttribute('tabindex', '0')
@@ -126,7 +126,7 @@ function createViewport(): HTMLElement {
 
 /**
  * The milliseconds the exit transition of a toast runs, read from its computed style. Zero means
- * no transition runs, for example under `prefers-reduced-motion` or with `--ui-duration: 0s`, and
+ * no transition runs, for example under `prefers-reduced-motion` or with `--y2-duration: 0s`, and
  * the toast is removed at once.
  */
 function exitMs(element: HTMLElement): number {
@@ -143,12 +143,12 @@ function exitMs(element: HTMLElement): number {
  */
 function createAnnouncement(viewport: Element) {
   const alert = document.createElement('div')
-  alert.className = 'ui-toast-announce'
+  alert.className = 'y2-toast-announce'
   alert.setAttribute('role', 'alert')
   alert.setAttribute('aria-live', 'assertive')
   alert.setAttribute('aria-atomic', 'true')
   const status = document.createElement('div')
-  status.className = 'ui-toast-announce'
+  status.className = 'y2-toast-announce'
   status.setAttribute('role', 'status')
   status.setAttribute('aria-live', 'polite')
   status.setAttribute('aria-atomic', 'true')
@@ -199,7 +199,7 @@ function createAnnouncement(viewport: Element) {
  * nodes, no global handler and no timer that outlives it, and nothing runs when the module is
  * imported.
  *
- * Raises a `UiError` and leaves the DOM as it was:
+ * Raises a `YesteryearError` and leaves the DOM as it was:
  *
  * - `invalid-argument` `toast/invalid-option`: `options` is not an object, `limit` is not a
  *   non-negative integer, or `timeout` is not a non-negative number.
@@ -208,17 +208,17 @@ function createAnnouncement(viewport: Element) {
  */
 export function createToastManager(options: ToastManagerOptions = {}): ToastManagerHandle {
   if (typeof options !== 'object' || options === null) {
-    throw new UiError('invalid-argument', 'toast/invalid-option', 'The options of createToastManager must be an object.')
+    throw new YesteryearError('invalid-argument', 'toast/invalid-option', 'The options of createToastManager must be an object.')
   }
   const { viewport, limit = DEFAULT_LIMIT, timeout: defaultTimeout = DEFAULT_TIMEOUT } = options
   if (!(Number.isInteger(limit) && limit >= 0)) {
-    throw new UiError('invalid-argument', 'toast/invalid-option', 'limit must be a non-negative integer.')
+    throw new YesteryearError('invalid-argument', 'toast/invalid-option', 'limit must be a non-negative integer.')
   }
   if (!isTimeout(defaultTimeout)) {
-    throw new UiError('invalid-argument', 'toast/invalid-option', 'timeout must be a non-negative number of milliseconds.')
+    throw new YesteryearError('invalid-argument', 'toast/invalid-option', 'timeout must be a non-negative number of milliseconds.')
   }
   if (viewport !== undefined && !isElement(viewport)) {
-    throw new UiError('invalid-markup', 'toast/not-an-element', 'createToastManager needs an element as its viewport.')
+    throw new YesteryearError('invalid-markup', 'toast/not-an-element', 'createToastManager needs an element as its viewport.')
   }
 
   const ownsViewport = viewport === undefined
@@ -274,7 +274,7 @@ export function createToastManager(options: ToastManagerOptions = {}): ToastMana
     if (record.shown) {
       // D-13: a closing toast gets hidden. Where the browser keeps it rendered while `display`
       // transitions to none (the `allow-discrete` floor behavior), the node goes when the exit
-      // transition ends; where none runs (Firefox, reduced motion, a zero `--ui-duration`), it
+      // transition ends; where none runs (Firefox, reduced motion, a zero `--y2-duration`), it
       // goes at once (D-05: the close works without the transition). A toast that the limit holds
       // was never rendered, so there is nothing to fade out.
       record.element.hidden = true
@@ -313,52 +313,52 @@ export function createToastManager(options: ToastManagerOptions = {}): ToastMana
     add(options) {
       lifecycle.assertLive()
       if (typeof options !== 'object' || options === null) {
-        throw new UiError('invalid-argument', 'toast/invalid-toast', 'The options of add must be an object.')
+        throw new YesteryearError('invalid-argument', 'toast/invalid-toast', 'The options of add must be an object.')
       }
       const { title: titleText, description, type, priority, timeout } = options
       if (typeof titleText !== 'string') {
-        throw new UiError('invalid-argument', 'toast/invalid-toast', 'add needs a string title.')
+        throw new YesteryearError('invalid-argument', 'toast/invalid-toast', 'add needs a string title.')
       }
       if (description !== undefined && typeof description !== 'string') {
-        throw new UiError('invalid-argument', 'toast/invalid-toast', 'The description of add must be a string.')
+        throw new YesteryearError('invalid-argument', 'toast/invalid-toast', 'The description of add must be a string.')
       }
       if (type !== undefined && type !== 'error') {
-        throw new UiError('invalid-argument', 'toast/invalid-toast', 'The type of add must be "error".')
+        throw new YesteryearError('invalid-argument', 'toast/invalid-toast', 'The type of add must be "error".')
       }
       if (priority !== undefined && priority !== 'high') {
-        throw new UiError('invalid-argument', 'toast/invalid-toast', 'The priority of add must be "high".')
+        throw new YesteryearError('invalid-argument', 'toast/invalid-toast', 'The priority of add must be "high".')
       }
       if (timeout !== undefined && !isTimeout(timeout)) {
-        throw new UiError('invalid-argument', 'toast/invalid-toast', 'The timeout of add must be a non-negative number of milliseconds.')
+        throw new YesteryearError('invalid-argument', 'toast/invalid-toast', 'The timeout of add must be a non-negative number of milliseconds.')
       }
       const toastTimeout = timeout ?? defaultTimeout
 
       const element = document.createElement('div')
-      element.className = 'ui-chrome ui-toast'
+      element.className = 'y2-chrome y2-toast'
       const titlebar = document.createElement('div')
-      titlebar.className = 'ui-chrome-titlebar'
+      titlebar.className = 'y2-chrome-titlebar'
       const title = document.createElement('h2')
-      title.className = 'ui-chrome-title'
+      title.className = 'y2-chrome-title'
       title.textContent = titleText
       const close = document.createElement('button')
       close.type = 'button'
-      close.className = 'ui-button'
-      close.setAttribute('data-variant', 'ghost')
-      close.setAttribute('data-size', 'icon-sm')
+      close.className = 'y2-button'
+      close.setAttribute('data-y2-variant', 'ghost')
+      close.setAttribute('data-y2-size', 'icon-sm')
       close.setAttribute('aria-label', 'Close')
       close.append(closeGlyph())
       if (type !== undefined) {
-        element.setAttribute('data-type', type)
-        title.setAttribute('data-type', type)
-        close.setAttribute('data-type', type)
+        element.setAttribute('data-y2-type', type)
+        title.setAttribute('data-y2-type', type)
+        close.setAttribute('data-y2-type', type)
       }
       titlebar.append(title, close)
       element.append(titlebar)
       if (description !== undefined) {
         const text = document.createElement('p')
-        text.className = 'ui-toast-description'
+        text.className = 'y2-toast-description'
         text.textContent = description
-        if (type !== undefined) text.setAttribute('data-type', type)
+        if (type !== undefined) text.setAttribute('data-y2-type', type)
         element.append(text)
       }
 
@@ -423,7 +423,7 @@ export function createToastManager(options: ToastManagerOptions = {}): ToastMana
       lifecycle.assertLive()
       const record = records.get(id)
       if (!record) {
-        throw new UiError('invalid-argument', 'toast/unknown-id', `No live toast of this manager has the id ${id}.`)
+        throw new YesteryearError('invalid-argument', 'toast/unknown-id', `No live toast of this manager has the id ${id}.`)
       }
       closeToast(record)
     },

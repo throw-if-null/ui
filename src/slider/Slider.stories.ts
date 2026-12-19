@@ -23,7 +23,7 @@ export default meta
 type Story = StoryObj
 
 export const KeyboardStep: Story = {
-  render: () => '<input class="ui-slider" type="range" value="60" aria-label="Opacity" style="width: 240px">',
+  render: () => '<input class="y2-slider" type="range" value="60" aria-label="Opacity" style="width: 240px">',
   play: async ({ canvas, step }) => {
     const slider = canvas.getByRole('slider', { name: 'Opacity' })
     await step('keyboard-step: the range named "Opacity" renders at 60', async () => {
@@ -34,7 +34,7 @@ export const KeyboardStep: Story = {
 
 export const BoundsAndStep: Story = {
   render: () =>
-    '<input class="ui-slider" type="range" min="10" max="100" step="5" value="35" aria-label="Opacity" style="width: 240px">',
+    '<input class="y2-slider" type="range" min="10" max="100" step="5" value="35" aria-label="Opacity" style="width: 240px">',
   play: async ({ canvas, step }) => {
     const slider = canvas.getByRole('slider', { name: 'Opacity' })
     await step('bounds-and-step: the range renders at 35 within min 10, max 100 and step 5', async () => {
@@ -44,7 +44,7 @@ export const BoundsAndStep: Story = {
 }
 
 export const Disabled: Story = {
-  render: () => '<input class="ui-slider" type="range" value="60" aria-label="Opacity" disabled style="width: 240px">',
+  render: () => '<input class="y2-slider" type="range" value="60" aria-label="Opacity" disabled style="width: 240px">',
   play: async ({ canvas, step }) => {
     const slider = canvas.getByRole('slider', { name: 'Opacity' })
     await step('disabled: script focus reaches nothing', async () => {
@@ -59,7 +59,7 @@ export const Disabled: Story = {
 }
 
 export const FillShown: Story = {
-  render: () => '<input class="ui-slider" type="range" min="0" max="100" value="60" aria-label="Opacity" style="width: 240px">',
+  render: () => '<input class="y2-slider" type="range" min="0" max="100" value="60" aria-label="Opacity" style="width: 240px">',
   play: async ({ canvas, step }) => {
     const slider = canvas.getByRole('slider', { name: 'Opacity' }) as HTMLInputElement
     const handle = enhance(slider)
@@ -68,8 +68,8 @@ export const FillShown: Story = {
       // tokens off a styled element instead of the raw custom property values.
       const probe = document.createElement('span')
       probe.style.display = 'none'
-      probe.style.color = 'var(--ui-color-accent)'
-      probe.style.backgroundColor = 'var(--ui-color-track)'
+      probe.style.color = 'var(--y2-color-accent)'
+      probe.style.backgroundColor = 'var(--y2-color-track)'
       document.body.append(probe)
       const accent = getComputedStyle(probe).color
       const track = getComputedStyle(probe).backgroundColor
@@ -92,7 +92,7 @@ export const FillShown: Story = {
 export const FormValue: Story = {
   render: () => `
     <form>
-      <input class="ui-slider" type="range" min="0" max="100" value="60" name="opacity" aria-label="Opacity" style="width: 240px">
+      <input class="y2-slider" type="range" min="0" max="100" value="60" name="opacity" aria-label="Opacity" style="width: 240px">
       <button>Submit</button>
     </form>`,
   play: async ({ canvas, step }) => {

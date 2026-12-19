@@ -17,7 +17,7 @@
        specifier for typechecking against the source entry, so `tsc -b` needs no build output;
        the fixture's vite alias resolves the same specifier to the build output at run time. */
     "paths": {
-      "@throw-if-null/ui": ["./src/index.ts"]
+      "@throw-if-null/yesteryear": ["./src/index.ts"]
     },
 
     /* Linting */

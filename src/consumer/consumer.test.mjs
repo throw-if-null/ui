@@ -84,7 +84,7 @@ const servedModules = harness => harness.requests
 // The native module folder of each served JS path: the controller family, or a shared crosscut.
 const moduleFamilies = paths => [...new Set(paths.map(path => path.slice(MOUNT.length).split('/')[0]))]
 
-const SHARED_MODULES = new Set(['controller-lifecycle', 'ui-error', 'positioning', 'themes'])
+const SHARED_MODULES = new Set(['controller-lifecycle', 'yesteryear-error', 'positioning', 'themes'])
 
 // One page per controller family. `ready` is the mark the page sets after it initialized the
 // controller; `smoke` drives the family once; `withoutScripts` asserts the documented fallback.
@@ -157,8 +157,8 @@ const CONTROLLER_PAGES = [
     async smoke(page) {
       await page.click('#country-trigger')
       assert.equal(await page.locator('#country-popup').isVisible(), true, 'the trigger did not open the listbox')
-      await page.click('#country-list [data-value="GB"]')
-      await page.waitForFunction(() => document.querySelector('.ui-select-value').textContent === 'United Kingdom')
+      await page.click('#country-list [data-y2-value="GB"]')
+      await page.waitForFunction(() => document.querySelector('.y2-select-value').textContent === 'United Kingdom')
       assert.equal(await page.evaluate(() => window.lastCountry), 'GB')
     },
     async withoutScripts(page) {
@@ -184,13 +184,13 @@ const CONTROLLER_PAGES = [
     family: 'toast',
     ready: 'toastReady',
     async smoke(page) {
-      assert.equal(await page.locator('.ui-toast').first().isVisible(), true, 'the manager added no visible toast')
-      await page.click('.ui-toast [aria-label="Close"]')
-      await page.waitForSelector('.ui-toast', { state: 'detached' })
+      assert.equal(await page.locator('.y2-toast').first().isVisible(), true, 'the manager added no visible toast')
+      await page.click('.y2-toast [aria-label="Close"]')
+      await page.waitForSelector('.y2-toast', { state: 'detached' })
     },
     async withoutScripts(page) {
-      assert.equal(await page.locator('.ui-toast-viewport').count(), 0, 'a viewport exists without the manager')
-      assert.equal(await page.locator('.ui-toast').count(), 0, 'a toast exists without the manager')
+      assert.equal(await page.locator('.y2-toast-viewport').count(), 0, 'a viewport exists without the manager')
+      assert.equal(await page.locator('.y2-toast').count(), 0, 'a toast exists without the manager')
     },
   },
   {
@@ -218,16 +218,16 @@ const CONTROLLER_PAGES = [
     async smoke(page) {
       await page.evaluate(() => {
         window.changes = []
-        document.querySelector('.ui-toggle').addEventListener('ui:toggle-change', event => window.changes.push(event.detail))
+        document.querySelector('.y2-toggle').addEventListener('y2:toggle-change', event => window.changes.push(event.detail))
       })
-      await page.click('.ui-toggle')
-      assert.equal(await page.getAttribute('.ui-toggle', 'aria-pressed'), 'true')
+      await page.click('.y2-toggle')
+      assert.equal(await page.getAttribute('.y2-toggle', 'aria-pressed'), 'true')
       assert.deepEqual(await page.evaluate(() => window.changes), [{ pressed: true }])
     },
     async withoutScripts(page) {
-      assert.equal(await page.getAttribute('.ui-toggle', 'aria-pressed'), 'false')
-      await page.click('.ui-toggle')
-      assert.equal(await page.getAttribute('.ui-toggle', 'aria-pressed'), 'false', 'a click changed the state without the controller')
+      assert.equal(await page.getAttribute('.y2-toggle', 'aria-pressed'), 'false')
+      await page.click('.y2-toggle')
+      assert.equal(await page.getAttribute('.y2-toggle', 'aria-pressed'), 'false', 'a click changed the state without the controller')
     },
   },
   {
@@ -274,17 +274,17 @@ const CONTROLLER_FAMILIES = new Set(CONTROLLER_PAGES.flatMap(entry => entry.fami
 // The CSS-only page holds one root of every family that has no controller, so a family that
 // disappears from the page fails the test.
 const CSS_ONLY_ROOTS = [
-  '.ui-badge',
-  '.ui-button',
-  '.ui-input',
-  '.ui-input-group',
-  '.ui-label',
-  '.ui-scroll-area',
-  '.ui-separator',
-  '.ui-slider',
-  '.ui-text',
-  '.ui-textarea',
-  '.ui-window',
+  '.y2-badge',
+  '.y2-button',
+  '.y2-input',
+  '.y2-input-group',
+  '.y2-label',
+  '.y2-scroll-area',
+  '.y2-separator',
+  '.y2-slider',
+  '.y2-text',
+  '.y2-textarea',
+  '.y2-window',
 ]
 
 async function assertStaysClosedOrClosesNatively(page, trigger, dialog) {

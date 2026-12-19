@@ -16,7 +16,7 @@ exists only after a `create*` call.
 A component's `create*` function takes the component's root element and returns a handle that controls it.
 
 `create*` checks the element, the parts the component requires and the options before it changes the DOM. If a
-check fails, it raises a `UiError` and leaves the markup as it was:
+check fails, it raises a `YesteryearError` and leaves the markup as it was:
 
 | Mistake | `category` |
 |---|---|
@@ -24,8 +24,8 @@ check fails, it raises a `UiError` and leaves the markup as it was:
 | An option is out of range. | `invalid-argument` |
 | The element already has a controller of this component. | `invalid-state` |
 
-`UiError` is exported by the native entry. Its declaration in
-[`src/ui-error/ui-error.ts`](../src/ui-error/ui-error.ts) documents `category`, `code` and `message`.
+`YesteryearError` is exported by the native entry. Its declaration in
+[`src/yesteryear-error/yesteryear-error.ts`](../src/yesteryear-error/yesteryear-error.ts) documents `category`, `code` and `message`.
 
 ## One controller per element
 

@@ -13,7 +13,7 @@ export default meta
 type Story = StoryObj
 
 export const Secondary: Story = {
-  render: () => '<button type="button" class="ui-button">Enter</button>',
+  render: () => '<button type="button" class="y2-button">Enter</button>',
   play: async ({ canvas }) => {
     const button = canvas.getByRole('button', { name: 'Enter' })
     const onClick = fn()
@@ -24,30 +24,30 @@ export const Secondary: Story = {
 }
 
 export const Primary: Story = {
-  render: () => '<button type="button" class="ui-button" data-variant="primary">Enter</button>',
+  render: () => '<button type="button" class="y2-button" data-y2-variant="primary">Enter</button>',
 }
 
 export const Ghost: Story = {
-  render: () => '<button type="button" class="ui-button" data-variant="ghost">Enter</button>',
+  render: () => '<button type="button" class="y2-button" data-y2-variant="ghost">Enter</button>',
 }
 
 export const Danger: Story = {
-  render: () => '<button type="button" class="ui-button" data-variant="danger">Delete</button>',
+  render: () => '<button type="button" class="y2-button" data-y2-variant="danger">Delete</button>',
 }
 
 export const Small: Story = {
-  render: () => '<button type="button" class="ui-button" data-size="sm">Enter</button>',
+  render: () => '<button type="button" class="y2-button" data-y2-size="sm">Enter</button>',
 }
 
 export const IconOnly: Story = {
-  render: () => `<button type="button" class="ui-button" data-size="icon" aria-label="Close">${closeGlyph}</button>`,
+  render: () => `<button type="button" class="y2-button" data-y2-size="icon" aria-label="Close">${closeGlyph}</button>`,
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('button')).toHaveAccessibleName('Close')
   },
 }
 
 export const Disabled: Story = {
-  render: () => '<button type="button" class="ui-button" disabled>Enter</button>',
+  render: () => '<button type="button" class="y2-button" disabled>Enter</button>',
   play: async ({ canvas }) => {
     const button = canvas.getByRole('button', { name: 'Enter' })
     const onClick = fn()
@@ -59,12 +59,12 @@ export const Disabled: Story = {
   },
 }
 
-// A button without data-variant and data-size beside one with the default values written out.
+// A button without data-y2-variant and data-y2-size beside one with the default values written out.
 export const Defaults: Story = {
   render: () => `
     <div style="display: flex; gap: 8px">
-      <button type="button" class="ui-button">Enter</button>
-      <button type="button" class="ui-button" data-variant="secondary" data-size="md">Enter</button>
+      <button type="button" class="y2-button">Enter</button>
+      <button type="button" class="y2-button" data-y2-variant="secondary" data-y2-size="md">Enter</button>
     </div>`,
   play: async ({ canvas }) => {
     const [bare, explicit] = canvas.getAllByRole('button', { name: 'Enter' }).map(button => getComputedStyle(button))
@@ -74,11 +74,11 @@ export const Defaults: Story = {
 }
 
 export const IconOnlySmall: Story = {
-  render: () => `<button type="button" class="ui-button" data-size="icon-sm" aria-label="Close">${closeGlyph}</button>`,
+  render: () => `<button type="button" class="y2-button" data-y2-size="icon-sm" aria-label="Close">${closeGlyph}</button>`,
 }
 
 export const Link: Story = {
-  render: () => '<a class="ui-button" href="#map">Open map</a>',
+  render: () => '<a class="y2-button" href="#map">Open map</a>',
   play: async ({ canvas }) => {
     const link = canvas.getByRole('link', { name: 'Open map' })
     await expect(getComputedStyle(link).textDecorationLine).toBe('none')
@@ -90,7 +90,7 @@ export const Link: Story = {
 // click events that reach the input: in a browser, the default action of that click opens it.
 export const LabelAsButton: Story = {
   render: () => `
-    <label class="ui-button">
+    <label class="y2-button">
       Import
       <input type="file">
     </label>`,
@@ -124,7 +124,7 @@ export const LabelAsButton: Story = {
 
 export const LabelAsButtonDisabled: Story = {
   render: () => `
-    <label class="ui-button" aria-disabled="true">
+    <label class="y2-button" aria-disabled="true">
       Import
       <input type="file" disabled>
     </label>`,

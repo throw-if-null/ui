@@ -1,19 +1,19 @@
-.ui-text {
+.y2-text {
   margin: 0;
-  color: var(--ui-color-text);
-  font-family: var(--ui-font-body);
-  font-size: var(--ui-font-size-sm);
-  line-height: var(--ui-line-height);
+  color: var(--y2-color-text);
+  font-family: var(--y2-font-body);
+  font-size: var(--y2-font-size-sm);
+  line-height: var(--y2-line-height);
 }
 
-.ui-text[data-size="xs"] {
-  font-size: var(--ui-font-size-xs);
+.y2-text[data-y2-size="xs"] {
+  font-size: var(--y2-font-size-xs);
 }
 
-.ui-text[data-size="md"] {
-  font-size: var(--ui-font-size-md);
+.y2-text[data-y2-size="md"] {
+  font-size: var(--y2-font-size-md);
 }
 
-.ui-text[data-tone="muted"] {
-  color: var(--ui-color-text-muted);
+.y2-text[data-y2-tone="muted"] {
+  color: var(--y2-color-text-muted);
 }

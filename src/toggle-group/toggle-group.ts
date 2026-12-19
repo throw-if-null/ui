@@ -1,7 +1,7 @@
 import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'
-import { UiError } from '../ui-error/ui-error.js'
+import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'
 
-/** The `detail` of the `ui:toggle-group-change` event. */
+/** The `detail` of the `y2:toggle-group-change` event. */
 export interface ToggleGroupChangeDetail {
   /** The values of the pressed toggles after the change, in the order of the markup. */
   readonly value: string[]
@@ -9,7 +9,7 @@ export interface ToggleGroupChangeDetail {
 
 declare global {
   interface GlobalEventHandlersEventMap {
-    'ui:toggle-group-change': CustomEvent<ToggleGroupChangeDetail>
+    'y2:toggle-group-change': CustomEvent<ToggleGroupChangeDetail>
   }
 }
 
@@ -30,7 +30,7 @@ export interface ToggleGroupHandle {
 }
 
 /**
- * Makes the toggles of a group — the `<button class="ui-button ui-toggle">` elements with
+ * Makes the toggles of a group — the `<button class="y2-button y2-toggle">` elements with
  * `aria-pressed="true"` or `aria-pressed="false"` and a non-empty `value` inside an element with
  * `role="group"` — share one value. In single selection, pressing one releases the others; with
  * `multiple`, each toggle keeps its own state. The controller owns the toggles' `aria-pressed`,
@@ -38,13 +38,13 @@ export interface ToggleGroupHandle {
  * on a group with `aria-disabled="true"`, the `disabled` of its toggles. Arrows move focus to the
  * next or previous non-disabled toggle and wrap around, Home and End move it to the first and last,
  * and Tab enters and leaves the group at the one tab stop. Each click that changes the value writes
- * `aria-pressed` and then dispatches `ui:toggle-group-change` on the group. The event bubbles, is
+ * `aria-pressed` and then dispatches `y2:toggle-group-change` on the group. The event bubbles, is
  * not cancelable and is not composed. A disabled toggle receives no click.
  *
- * Raises a `UiError` and leaves the group as it was:
+ * Raises a `YesteryearError` and leaves the group as it was:
  *
  * - `invalid-markup` `toggle-group/not-a-group`: `root` has no `role="group"`.
- * - `invalid-markup` `toggle-group/without-toggle`: `root` holds no button with the `ui-toggle`
+ * - `invalid-markup` `toggle-group/without-toggle`: `root` holds no button with the `y2-toggle`
  *   class.
  * - `invalid-markup` `toggle-group/invalid-pressed`: a toggle's `aria-pressed` is missing, or is
  *   neither `true` nor `false`.
@@ -57,26 +57,26 @@ export interface ToggleGroupHandle {
  */
 export function createToggleGroup(root: Element, options: ToggleGroupOptions = {}): ToggleGroupHandle {
   if ((root as Element | null | undefined)?.getAttribute('role') !== 'group') {
-    throw new UiError('invalid-markup', 'toggle-group/not-a-group', 'createToggleGroup needs an element with role="group".')
+    throw new YesteryearError('invalid-markup', 'toggle-group/not-a-group', 'createToggleGroup needs an element with role="group".')
   }
   if (typeof options !== 'object' || options === null) {
-    throw new UiError('invalid-argument', 'toggle-group/invalid-option', 'The options of createToggleGroup must be an object.')
+    throw new YesteryearError('invalid-argument', 'toggle-group/invalid-option', 'The options of createToggleGroup must be an object.')
   }
   const { multiple = false } = options
   if (typeof multiple !== 'boolean') {
-    throw new UiError('invalid-argument', 'toggle-group/invalid-option', 'multiple must be a boolean.')
+    throw new YesteryearError('invalid-argument', 'toggle-group/invalid-option', 'multiple must be a boolean.')
   }
   const toggles = [...root.querySelectorAll('button')].filter(isToggle)
   if (toggles.length === 0) {
-    throw new UiError('invalid-markup', 'toggle-group/without-toggle', 'A toggle group needs a <button> with the ui-toggle class.')
+    throw new YesteryearError('invalid-markup', 'toggle-group/without-toggle', 'A toggle group needs a <button> with the y2-toggle class.')
   }
   for (const toggle of toggles) {
     const pressed = toggle.getAttribute('aria-pressed')
     if (pressed !== 'true' && pressed !== 'false') {
-      throw new UiError('invalid-markup', 'toggle-group/invalid-pressed', 'A toggle of the group needs aria-pressed="true" or aria-pressed="false".')
+      throw new YesteryearError('invalid-markup', 'toggle-group/invalid-pressed', 'A toggle of the group needs aria-pressed="true" or aria-pressed="false".')
     }
     if (!toggle.getAttribute('value')) {
-      throw new UiError('invalid-markup', 'toggle-group/invalid-value', 'A toggle of the group needs a non-empty value attribute.')
+      throw new YesteryearError('invalid-markup', 'toggle-group/invalid-value', 'A toggle of the group needs a non-empty value attribute.')
     }
   }
   const disabled = new Set<HTMLButtonElement>()
@@ -129,7 +129,7 @@ export function createToggleGroup(root: Element, options: ToggleGroupOptions = {
         if (other !== toggle) other.setAttribute('aria-pressed', 'false')
       }
     }
-    root.dispatchEvent(new CustomEvent<ToggleGroupChangeDetail>('ui:toggle-group-change', { bubbles: true, detail: { value: value() } }))
+    root.dispatchEvent(new CustomEvent<ToggleGroupChangeDetail>('y2:toggle-group-change', { bubbles: true, detail: { value: value() } }))
   }
   const onKeydown = (toggle: HTMLButtonElement) => (event: KeyboardEvent) => {
     // The group's orientation decides which arrows move, as Base UI moves in its orientation.
@@ -162,8 +162,8 @@ export function createToggleGroup(root: Element, options: ToggleGroupOptions = {
   }
 }
 
-// The group's toggles carry the `ui-toggle` class, as the stylesheet's rules for a toggle do.
+// The group's toggles carry the `y2-toggle` class, as the stylesheet's rules for a toggle do.
 // Another `<button>` inside the group is no toggle of it.
 function isToggle(button: Element): button is HTMLButtonElement {
-  return (button.getAttribute('class') ?? '').split(/\s+/).includes('ui-toggle')
+  return (button.getAttribute('class') ?? '').split(/\s+/).includes('y2-toggle')
 }

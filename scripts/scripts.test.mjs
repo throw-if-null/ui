@@ -83,25 +83,25 @@ test('measure-format: bytes format as the one-decimal KB the payload tables use'
 })
 
 test('measure-graph: a module graph is the entry and the modules its relative imports reach', () => {
-  const dist = mkdtempSync(join(tmpdir(), 'ui-measure-'))
+  const dist = mkdtempSync(join(tmpdir(), 'y2-measure-'))
   try {
     mkdirSync(join(dist, 'toggle'), { recursive: true })
-    mkdirSync(join(dist, 'ui-error'), { recursive: true })
+    mkdirSync(join(dist, 'yesteryear-error'), { recursive: true })
     mkdirSync(join(dist, 'themes'), { recursive: true })
-    writeFileSync(join(dist, 'ui-error', 'ui-error.js'), 'export class UiError {}\n')
-    writeFileSync(join(dist, 'toggle', 'toggle.js'), 'import { UiError } from "../ui-error/ui-error.js"\nexport const mark = Symbol.for("@throw-if-null/ui:toggle")\n')
+    writeFileSync(join(dist, 'yesteryear-error', 'yesteryear-error.js'), 'export class YesteryearError {}\n')
+    writeFileSync(join(dist, 'toggle', 'toggle.js'), 'import { YesteryearError } from "../yesteryear-error/yesteryear-error.js"\nexport const mark = Symbol.for("@throw-if-null/yesteryear:toggle")\n')
     writeFileSync(join(dist, 'themes', 'retro.js'), 'export const retroPalettes = {}\n')
     const graph = moduleGraph(join(dist, 'toggle', 'toggle.js'))
     assert.equal(graph.length, 2)
     assert.match(graph[0], /toggle[\\/]toggle\.js$/)
-    assert.match(graph[1], /ui-error[\\/]ui-error\.js$/)
+    assert.match(graph[1], /yesteryear-error[\\/]yesteryear-error\.js$/)
   } finally {
     rmSync(dist, { recursive: true, force: true })
   }
 })
 
 test('measure-report: the report carries the stylesheet, the controller graphs and the fonts', () => {
-  const dist = mkdtempSync(join(tmpdir(), 'ui-measure-'))
+  const dist = mkdtempSync(join(tmpdir(), 'y2-measure-'))
   try {
     mkdirSync(join(dist, 'toggle'), { recursive: true })
     mkdirSync(join(dist, 'dialog'), { recursive: true })
@@ -117,21 +117,21 @@ test('measure-report: the report carries the stylesheet, the controller graphs a
     mkdirSync(join(dist, 'docked-panel'), { recursive: true })
     mkdirSync(join(dist, 'positioning'), { recursive: true })
     mkdirSync(join(dist, 'controller-lifecycle'), { recursive: true })
-    mkdirSync(join(dist, 'ui-error'), { recursive: true })
+    mkdirSync(join(dist, 'yesteryear-error'), { recursive: true })
     mkdirSync(join(dist, 'fonts'), { recursive: true })
-    writeFileSync(join(dist, 'styles.css'), '@layer ui {}\n')
-    writeFileSync(join(dist, 'ui-error', 'ui-error.js'), 'export class UiError {}\n')
-    writeFileSync(join(dist, 'controller-lifecycle', 'controller-lifecycle.js'), 'import { UiError } from "../ui-error/ui-error.js"\n')
+    writeFileSync(join(dist, 'styles.css'), '@layer y2 {}\n')
+    writeFileSync(join(dist, 'yesteryear-error', 'yesteryear-error.js'), 'export class YesteryearError {}\n')
+    writeFileSync(join(dist, 'controller-lifecycle', 'controller-lifecycle.js'), 'import { YesteryearError } from "../yesteryear-error/yesteryear-error.js"\n')
     writeFileSync(join(dist, 'toggle', 'toggle.js'), 'import { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
     writeFileSync(join(dist, 'dialog', 'dialog.js'), 'import { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
     writeFileSync(join(dist, 'alert-dialog', 'alert-dialog.js'), 'import { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
     writeFileSync(join(dist, 'toggle-group', 'toggle-group.js'), 'import { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'toast', 'toast.js'), 'import { UiError } from "../ui-error/ui-error.js"\nimport { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'dropdown-menu', 'dropdown-menu.js'), 'import { UiError } from "../ui-error/ui-error.js"\nimport { positionPopup } from "../positioning/positioning.js"\nimport { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'select', 'select.js'), 'import { UiError } from "../ui-error/ui-error.js"\nimport { positionPopup } from "../positioning/positioning.js"\nimport { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
+    writeFileSync(join(dist, 'toast', 'toast.js'), 'import { YesteryearError } from "../yesteryear-error/yesteryear-error.js"\nimport { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
+    writeFileSync(join(dist, 'dropdown-menu', 'dropdown-menu.js'), 'import { YesteryearError } from "../yesteryear-error/yesteryear-error.js"\nimport { positionPopup } from "../positioning/positioning.js"\nimport { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
+    writeFileSync(join(dist, 'select', 'select.js'), 'import { YesteryearError } from "../yesteryear-error/yesteryear-error.js"\nimport { positionPopup } from "../positioning/positioning.js"\nimport { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
     writeFileSync(join(dist, 'sheet', 'sheet.js'), 'import { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
     writeFileSync(join(dist, 'slider', 'slider.js'), 'import { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
-    writeFileSync(join(dist, 'tooltip', 'tooltip.js'), 'import { UiError } from "../ui-error/ui-error.js"\nimport { positionPopup } from "../positioning/positioning.js"\nimport { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
+    writeFileSync(join(dist, 'tooltip', 'tooltip.js'), 'import { YesteryearError } from "../yesteryear-error/yesteryear-error.js"\nimport { positionPopup } from "../positioning/positioning.js"\nimport { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
     writeFileSync(join(dist, 'toolbar', 'toolbar.js'), 'import { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
     writeFileSync(join(dist, 'docked-panel', 'docked-panel.js'), 'import { createControllerLifecycle } from "../controller-lifecycle/controller-lifecycle.js"\n')
     writeFileSync(join(dist, 'positioning', 'positioning.js'), 'export const place = () => {}\n')
@@ -139,25 +139,25 @@ test('measure-report: the report carries the stylesheet, the controller graphs a
     writeFileSync(join(dist, 'fonts', 'space-mono-latin-ext-400-normal.woff2'), 'w')
     assert.deepEqual(measure(dist).rows.map(row => row.scenario), [
       'dist/styles.css (tokens, both themes, all components)',
-      'Toggle graph (toggle.js, controller-lifecycle.js, ui-error.js)',
-      'Dialog graph (dialog.js, controller-lifecycle.js, ui-error.js)',
-      'Alert dialog graph (alert-dialog.js, controller-lifecycle.js, ui-error.js)',
-      'ToggleGroup graph (toggle-group.js, controller-lifecycle.js, ui-error.js)',
-      'Toast graph (toast.js, controller-lifecycle.js, ui-error.js)',
-      'DropdownMenu graph (dropdown-menu.js, positioning.js, controller-lifecycle.js, ui-error.js)',
-      'Select graph (select.js, positioning.js, controller-lifecycle.js, ui-error.js)',
-      'Sheet graph (sheet.js, controller-lifecycle.js, ui-error.js)',
-      'Slider graph (slider.js, controller-lifecycle.js, ui-error.js)',
-      'Tooltip graph (tooltip.js, positioning.js, controller-lifecycle.js, ui-error.js)',
-      'Toolbar graph (toolbar.js, controller-lifecycle.js, ui-error.js)',
-      'DockedPanel graph (docked-panel.js, controller-lifecycle.js, ui-error.js)',
+      'Toggle graph (toggle.js, controller-lifecycle.js, yesteryear-error.js)',
+      'Dialog graph (dialog.js, controller-lifecycle.js, yesteryear-error.js)',
+      'Alert dialog graph (alert-dialog.js, controller-lifecycle.js, yesteryear-error.js)',
+      'ToggleGroup graph (toggle-group.js, controller-lifecycle.js, yesteryear-error.js)',
+      'Toast graph (toast.js, controller-lifecycle.js, yesteryear-error.js)',
+      'DropdownMenu graph (dropdown-menu.js, positioning.js, controller-lifecycle.js, yesteryear-error.js)',
+      'Select graph (select.js, positioning.js, controller-lifecycle.js, yesteryear-error.js)',
+      'Sheet graph (sheet.js, controller-lifecycle.js, yesteryear-error.js)',
+      'Slider graph (slider.js, controller-lifecycle.js, yesteryear-error.js)',
+      'Tooltip graph (tooltip.js, positioning.js, controller-lifecycle.js, yesteryear-error.js)',
+      'Toolbar graph (toolbar.js, controller-lifecycle.js, yesteryear-error.js)',
+      'DockedPanel graph (docked-panel.js, controller-lifecycle.js, yesteryear-error.js)',
       'All twelve controllers, shared modules once',
     ])
     const { fonts } = measure(dist)
     assert.equal(fonts.all.files.length, 2)
     assert.equal(fonts.latin.files.length, 1)
     // The combined row counts every shared module once: twelve graphs whose union is fifteen
-    // modules (twelve controller entries, the lifecycle, ui-error, and the three popups' shared
+    // modules (twelve controller entries, the lifecycle, yesteryear-error, and the three popups' shared
     // positioning).
     assert.equal(measure(dist).rows[13].files.length, 15)
   } finally {

@@ -1,4 +1,4 @@
-import { UiError } from '../ui-error/ui-error.js'
+import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'
 
 /**
  * The lifecycle parts that every native controller shares, as `docs/controller-lifecycle.md` states
@@ -24,9 +24,9 @@ export function createControllerLifecycle(
   component: string,
   onDestroy?: () => void,
 ): ControllerLifecycle {
-  const mark = Symbol.for(`@throw-if-null/ui:${component}`)
+  const mark = Symbol.for(`@throw-if-null/yesteryear:${component}`)
   if (Object.hasOwn(root, mark)) {
-    throw new UiError('invalid-state', `${component}/already-enhanced`, `This element already has a ${component} controller.`)
+    throw new YesteryearError('invalid-state', `${component}/already-enhanced`, `This element already has a ${component} controller.`)
   }
   const listeners = new AbortController()
   let destroyed = false
@@ -35,7 +35,7 @@ export function createControllerLifecycle(
     signal: listeners.signal,
     assertLive() {
       if (destroyed) {
-        throw new UiError('invalid-state', `${component}/destroyed`, `This ${component} controller is destroyed.`)
+        throw new YesteryearError('invalid-state', `${component}/destroyed`, `This ${component} controller is destroyed.`)
       }
     },
     destroy() {

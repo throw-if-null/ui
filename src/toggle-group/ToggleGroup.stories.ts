@@ -12,10 +12,10 @@ function enhance(group: HTMLElement, options?: Parameters<typeof createToggleGro
   return handle
 }
 
-// The detail of each ui:toggle-group-change that `group` dispatches from now on.
+// The detail of each y2:toggle-group-change that `group` dispatches from now on.
 function changes(group: HTMLElement) {
   const listener = fn<(event: CustomEvent<ToggleGroupChangeDetail>) => void>()
-  group.addEventListener('ui:toggle-group-change', listener)
+  group.addEventListener('y2:toggle-group-change', listener)
   return {
     details: () => listener.mock.calls.map(([event]) => event.detail),
     clear: () => listener.mockClear(),
@@ -26,26 +26,26 @@ function changes(group: HTMLElement) {
 // docs/migration/dom-baseline/components-togglegroup.html without what Base UI adds. The toggles
 // carry no tabindex: the controller owns the roving tab stop.
 const statusPicker = `
-  <div role="group" class="ui-toggle-group" aria-label="Status" style="width: 320px">
-    <button type="button" class="ui-button ui-toggle" data-variant="secondary" data-size="sm" value="new" aria-pressed="true">New</button>
-    <button type="button" class="ui-button ui-toggle" data-variant="secondary" data-size="sm" value="contacted" aria-pressed="false">Contacted</button>
-    <button type="button" class="ui-button ui-toggle" data-variant="secondary" data-size="sm" value="bid placed" aria-pressed="false">Bid placed</button>
-    <button type="button" class="ui-button ui-toggle" data-variant="secondary" data-size="sm" value="sold / gone" aria-pressed="false">Sold / gone</button>
+  <div role="group" class="y2-toggle-group" aria-label="Status" style="width: 320px">
+    <button type="button" class="y2-button y2-toggle" data-y2-variant="secondary" data-y2-size="sm" value="new" aria-pressed="true">New</button>
+    <button type="button" class="y2-button y2-toggle" data-y2-variant="secondary" data-y2-size="sm" value="contacted" aria-pressed="false">Contacted</button>
+    <button type="button" class="y2-button y2-toggle" data-y2-variant="secondary" data-y2-size="sm" value="bid placed" aria-pressed="false">Bid placed</button>
+    <button type="button" class="y2-button y2-toggle" data-y2-variant="secondary" data-y2-size="sm" value="sold / gone" aria-pressed="false">Sold / gone</button>
   </div>`
 
 const layersPicker = `
-  <div role="group" class="ui-toggle-group" aria-label="Layers">
-    <button type="button" class="ui-button ui-toggle" data-variant="secondary" data-size="sm" value="pins" aria-pressed="false">Pins</button>
-    <button type="button" class="ui-button ui-toggle" data-variant="secondary" data-size="sm" value="areas" aria-pressed="true">Areas</button>
+  <div role="group" class="y2-toggle-group" aria-label="Layers">
+    <button type="button" class="y2-button y2-toggle" data-y2-variant="secondary" data-y2-size="sm" value="pins" aria-pressed="false">Pins</button>
+    <button type="button" class="y2-button y2-toggle" data-y2-variant="secondary" data-y2-size="sm" value="areas" aria-pressed="true">Areas</button>
   </div>`
 
 // The disabled state, as a static page pins it: the toggles carry disabled, so the stylesheet
 // renders the disabled look without the controller too. The controller adds it from the group's
 // aria-disabled="true" when the markup does not carry it (toggle-group.test.mjs).
 const disabledPicker = `
-  <div role="group" class="ui-toggle-group" aria-label="Layers" aria-disabled="true">
-    <button type="button" class="ui-button ui-toggle" data-variant="secondary" data-size="sm" value="pins" aria-pressed="false" disabled>Pins</button>
-    <button type="button" class="ui-button ui-toggle" data-variant="secondary" data-size="sm" value="areas" aria-pressed="true" disabled>Areas</button>
+  <div role="group" class="y2-toggle-group" aria-label="Layers" aria-disabled="true">
+    <button type="button" class="y2-button y2-toggle" data-y2-variant="secondary" data-y2-size="sm" value="pins" aria-pressed="false" disabled>Pins</button>
+    <button type="button" class="y2-button y2-toggle" data-y2-variant="secondary" data-y2-size="sm" value="areas" aria-pressed="true" disabled>Areas</button>
   </div>`
 
 const meta = {

@@ -57,7 +57,7 @@
       "id": "css-only-family",
       "criterion": "css-only-page",
       "file": "src/consumer/css-only.html",
-      "find": "        <span class=\"ui-badge\">Status</span>\n        <span class=\"ui-badge\" data-variant=\"accent\">New</span>\n",
+      "find": "        <span class=\"y2-badge\">Status</span>\n        <span class=\"y2-badge\" data-y2-variant=\"accent\">New</span>\n",
       "replace": "",
       "test": "css-only-page"
     },
@@ -83,8 +83,8 @@
       "file": "src/toggle/toggle.ts",
       "edits": [
         {
-          "find": "import { UiError } from '../ui-error/ui-error.js'\n",
-          "replace": "import { UiError } from '../ui-error/ui-error.js'\nimport { createSelect } from '../select/select.js'\n"
+          "find": "import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'\n",
+          "replace": "import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'\nimport { createSelect } from '../select/select.js'\n"
         },
         {
           "find": "'createToggle needs a <button> element.'",
@@ -105,8 +105,8 @@
       "id": "no-js-toolbar-state",
       "criterion": "no-js",
       "file": "src/consumer/toolbar.html",
-      "find": "id=\"place-pin\" data-variant=\"ghost\" data-size=\"icon\" aria-label=\"Place pin\" aria-pressed=\"false\"",
-      "replace": "id=\"place-pin\" data-variant=\"ghost\" data-size=\"icon\" aria-label=\"Place pin\" aria-pressed=\"true\"",
+      "find": "id=\"place-pin\" data-y2-variant=\"ghost\" data-y2-size=\"icon\" aria-label=\"Place pin\" aria-pressed=\"false\"",
+      "replace": "id=\"place-pin\" data-y2-variant=\"ghost\" data-y2-size=\"icon\" aria-label=\"Place pin\" aria-pressed=\"true\"",
       "test": "no-js"
     },
     {

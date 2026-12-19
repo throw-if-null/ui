@@ -10,19 +10,19 @@ const closeGlyph = `<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stro
 // docs/migration/dom-baseline/components-dialog.html without what Base UI adds. The trigger opens
 // the dialog by its id, and the close button and Cancel close it through the form.
 const loginDialog = (id: string) => `
-  <button type="button" class="ui-button" data-variant="primary" commandfor="${id}" command="show-modal">Open dialog</button>
-  <dialog class="ui-chrome ui-dialog" id="${id}" aria-labelledby="${id}-title" aria-describedby="${id}-description">
-    <div class="ui-chrome-titlebar ui-dialog-header">
-      <h2 class="ui-chrome-title" id="${id}-title">Login</h2>
+  <button type="button" class="y2-button" data-y2-variant="primary" commandfor="${id}" command="show-modal">Open dialog</button>
+  <dialog class="y2-chrome y2-dialog" id="${id}" aria-labelledby="${id}-title" aria-describedby="${id}-description">
+    <div class="y2-chrome-titlebar y2-dialog-header">
+      <h2 class="y2-chrome-title" id="${id}-title">Login</h2>
     </div>
-    <p class="ui-dialog-description" id="${id}-description">Enter your name to continue.</p>
-    <input class="ui-input" aria-label="Name" placeholder="id_name">
+    <p class="y2-dialog-description" id="${id}-description">Enter your name to continue.</p>
+    <input class="y2-input" aria-label="Name" placeholder="id_name">
     <form method="dialog">
-      <div class="ui-dialog-footer">
-        <button class="ui-button">Cancel</button>
-        <button type="button" class="ui-button" data-variant="primary">Enter</button>
+      <div class="y2-dialog-footer">
+        <button class="y2-button">Cancel</button>
+        <button type="button" class="y2-button" data-y2-variant="primary">Enter</button>
       </div>
-      <button class="ui-button ui-dialog-close" data-variant="ghost" data-size="icon-sm" aria-label="Close">
+      <button class="y2-button y2-dialog-close" data-y2-variant="ghost" data-y2-size="icon-sm" aria-label="Close">
         ${closeGlyph}
       </button>
     </form>

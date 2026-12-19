@@ -163,8 +163,8 @@
       "id": "event-not-on-root",
       "criterion": "D-01: the event dispatches on the component root (D-24)",
       "file": "src/toggle-group/toggle-group.ts",
-      "find": "    root.dispatchEvent(new CustomEvent<ToggleGroupChangeDetail>('ui:toggle-group-change', { bubbles: true, detail: { value: value() } }))",
-      "replace": "    toggle.dispatchEvent(new CustomEvent<ToggleGroupChangeDetail>('ui:toggle-group-change', { bubbles: true, detail: { value: value() } }))",
+      "find": "    root.dispatchEvent(new CustomEvent<ToggleGroupChangeDetail>('y2:toggle-group-change', { bubbles: true, detail: { value: value() } }))",
+      "replace": "    toggle.dispatchEvent(new CustomEvent<ToggleGroupChangeDetail>('y2:toggle-group-change', { bubbles: true, detail: { value: value() } }))",
       "test": "single-selection-node"
     },
     {
@@ -179,8 +179,8 @@
       "id": "event-before-write",
       "criterion": "D-01: the event reports the state after the change",
       "file": "src/toggle-group/toggle-group.ts",
-      "find": "    const pressed = toggle.getAttribute('aria-pressed') !== 'true'\n    toggle.setAttribute('aria-pressed', String(pressed))\n    if (!multiple) {\n      for (const other of toggles) {\n        if (other !== toggle) other.setAttribute('aria-pressed', 'false')\n      }\n    }\n    root.dispatchEvent(new CustomEvent<ToggleGroupChangeDetail>('ui:toggle-group-change', { bubbles: true, detail: { value: value() } }))",
-      "replace": "    const pressed = toggle.getAttribute('aria-pressed') !== 'true'\n    root.dispatchEvent(new CustomEvent<ToggleGroupChangeDetail>('ui:toggle-group-change', { bubbles: true, detail: { value: value() } }))\n    toggle.setAttribute('aria-pressed', String(pressed))\n    if (!multiple) {\n      for (const other of toggles) {\n        if (other !== toggle) other.setAttribute('aria-pressed', 'false')\n      }\n    }",
+      "find": "    const pressed = toggle.getAttribute('aria-pressed') !== 'true'\n    toggle.setAttribute('aria-pressed', String(pressed))\n    if (!multiple) {\n      for (const other of toggles) {\n        if (other !== toggle) other.setAttribute('aria-pressed', 'false')\n      }\n    }\n    root.dispatchEvent(new CustomEvent<ToggleGroupChangeDetail>('y2:toggle-group-change', { bubbles: true, detail: { value: value() } }))",
+      "replace": "    const pressed = toggle.getAttribute('aria-pressed') !== 'true'\n    root.dispatchEvent(new CustomEvent<ToggleGroupChangeDetail>('y2:toggle-group-change', { bubbles: true, detail: { value: value() } }))\n    toggle.setAttribute('aria-pressed', String(pressed))\n    if (!multiple) {\n      for (const other of toggles) {\n        if (other !== toggle) other.setAttribute('aria-pressed', 'false')\n      }\n    }",
       "test": "single-selection-node"
     },
     {
@@ -211,16 +211,16 @@
       "id": "event-plain-event",
       "criterion": "D-01 event contract",
       "file": "src/toggle-group/toggle-group.ts",
-      "find": "new CustomEvent<ToggleGroupChangeDetail>('ui:toggle-group-change', { bubbles: true, detail: { value: value() } })",
-      "replace": "Object.assign(new Event('ui:toggle-group-change', { bubbles: true }), { detail: { value: value() } })",
+      "find": "new CustomEvent<ToggleGroupChangeDetail>('y2:toggle-group-change', { bubbles: true, detail: { value: value() } })",
+      "replace": "Object.assign(new Event('y2:toggle-group-change', { bubbles: true }), { detail: { value: value() } })",
       "test": "single-selection-node"
     },
     {
       "id": "event-twice",
       "criterion": "D-01: one event per change",
       "file": "src/toggle-group/toggle-group.ts",
-      "find": "    root.dispatchEvent(new CustomEvent<ToggleGroupChangeDetail>('ui:toggle-group-change', { bubbles: true, detail: { value: value() } }))\n  }",
-      "replace": "    root.dispatchEvent(new CustomEvent<ToggleGroupChangeDetail>('ui:toggle-group-change', { bubbles: true, detail: { value: value() } }))\n    root.dispatchEvent(new CustomEvent<ToggleGroupChangeDetail>('ui:toggle-group-change', { bubbles: true, detail: { value: value() } }))\n  }",
+      "find": "    root.dispatchEvent(new CustomEvent<ToggleGroupChangeDetail>('y2:toggle-group-change', { bubbles: true, detail: { value: value() } }))\n  }",
+      "replace": "    root.dispatchEvent(new CustomEvent<ToggleGroupChangeDetail>('y2:toggle-group-change', { bubbles: true, detail: { value: value() } }))\n    root.dispatchEvent(new CustomEvent<ToggleGroupChangeDetail>('y2:toggle-group-change', { bubbles: true, detail: { value: value() } }))\n  }",
       "test": "single-selection-node"
     },
     {
@@ -235,7 +235,7 @@
       "id": "plain-button-included",
       "criterion": "Invalid markup raises invalid-markup",
       "file": "src/toggle-group/toggle-group.ts",
-      "find": "function isToggle(button: Element): button is HTMLButtonElement {\n  return (button.getAttribute('class') ?? '').split(/\\s+/).includes('ui-toggle')\n}",
+      "find": "function isToggle(button: Element): button is HTMLButtonElement {\n  return (button.getAttribute('class') ?? '').split(/\\s+/).includes('y2-toggle')\n}",
       "replace": "function isToggle() {\n  return true\n}",
       "test": "invalid-markup"
     },
@@ -300,7 +300,7 @@
       "criterion": "Invalid markup leaves the group unchanged",
       "file": "src/toggle-group/toggle-group.ts",
       "find": "  const toggles = [...root.querySelectorAll('button')].filter(isToggle)\n",
-      "replace": "  Object.defineProperty(root, Symbol.for('@throw-if-null/ui:toggle-group'), { value: true, configurable: true })\n  const toggles = [...root.querySelectorAll('button')].filter(isToggle)\n",
+      "replace": "  Object.defineProperty(root, Symbol.for('@throw-if-null/yesteryear:toggle-group'), { value: true, configurable: true })\n  const toggles = [...root.querySelectorAll('button')].filter(isToggle)\n",
       "test": "invalid-markup"
     },
     {
@@ -393,8 +393,8 @@
           "replace": ""
         },
         {
-          "find": "import { UiError } from '../ui-error/ui-error.js'\n",
-          "replace": "import { UiError } from '../ui-error/ui-error.js'\nlet destroyed = false\n"
+          "find": "import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'\n",
+          "replace": "import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'\nlet destroyed = false\n"
         }
       ],
       "test": "two-groups"
@@ -435,7 +435,7 @@
       "id": "destroyed-guard-removed",
       "criterion": "Destroyed handle raises invalid-state",
       "file": "src/controller-lifecycle/controller-lifecycle.ts",
-      "find": "      if (destroyed) {\n        throw new UiError('invalid-state', `${component}/destroyed`, `This ${component} controller is destroyed.`)\n      }\n",
+      "find": "      if (destroyed) {\n        throw new YesteryearError('invalid-state', `${component}/destroyed`, `This ${component} controller is destroyed.`)\n      }\n",
       "replace": "",
       "test": "destroyed-handle"
     },
@@ -467,7 +467,7 @@
       "id": "declarations-event-map-removed",
       "criterion": "Declarations type the event",
       "file": "src/toggle-group/toggle-group.ts",
-      "find": "    'ui:toggle-group-change': CustomEvent<ToggleGroupChangeDetail>\n",
+      "find": "    'y2:toggle-group-change': CustomEvent<ToggleGroupChangeDetail>\n",
       "replace": "",
       "test": "declarations"
     },

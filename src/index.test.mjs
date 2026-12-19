@@ -170,7 +170,7 @@ test('class-contract: every documented class and hook is styled, and every style
   for (const page of readdirSync(join(ROOT, '.storybook-native')).filter(name => name.endsWith('.mdx'))) {
     const mdx = readFileSync(join(ROOT, '.storybook-native', page), 'utf8')
     for (const row of mdx.matchAll(/<tr><td>(.*?)<\/td>/g)) {
-      for (const name of row[1].match(/(?<![-\w])ui-[a-z0-9-]+/g) ?? []) documented.add(name)
+      for (const name of row[1].match(/(?<![-\w])y2-[a-z0-9-]+/g) ?? []) documented.add(name)
     }
   }
   assert.ok(documented.size >= 50, `the component pages documented only ${documented.size} classes`)
@@ -181,14 +181,14 @@ test('class-contract: every documented class and hook is styled, and every style
   }
 
   // Every class the stylesheet styles is documented or carries the internal marker.
-  const styled = new Set(css.match(/\.ui-[a-z0-9-]+/g)?.map(match => match.slice(1)) ?? [])
+  const styled = new Set(css.match(/\.y2-[a-z0-9-]+/g)?.map(match => match.slice(1)) ?? [])
   for (const name of styled) {
-    assert.ok(documented.has(name) || name.startsWith('ui-__'), `${name} is styled but neither documented nor marked internal`)
+    assert.ok(documented.has(name) || name.startsWith('y2-__'), `${name} is styled but neither documented nor marked internal`)
   }
 
   // No keyframe is documented, so each carries the internal marker.
-  for (const name of css.match(/@keyframes ui-[a-z0-9-]+/g) ?? []) {
-    assert.match(name, /^@keyframes ui-__/, `${name} is not marked internal`)
+  for (const name of css.match(/@keyframes y2-[a-z0-9-]+/g) ?? []) {
+    assert.match(name, /^@keyframes y2-__/, `${name} is not marked internal`)
   }
 
   // The retro theme is the only theme (D-39): no selector reads a theme attribute, and no
@@ -198,7 +198,7 @@ test('class-contract: every documented class and hook is styled, and every style
   // The configuration attributes and state hooks the stylesheet reads are the documented ones
   // (D-01); native and ARIA state is public by web standard, not by this list.
   for (const hook of [
-    'data-variant', 'data-size', 'data-tone', 'data-side', 'data-type',
+    'data-y2-variant', 'data-y2-size', 'data-y2-tone', 'data-y2-side', 'data-y2-type',
     'data-palette', 'data-mode', 'aria-orientation', 'popover',
     'aria-pressed', 'aria-disabled', 'aria-selected', 'aria-checked',
     '[hidden]', '[open]', ':popover-open', ':disabled',

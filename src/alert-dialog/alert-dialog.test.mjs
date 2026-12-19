@@ -27,24 +27,24 @@ const ENGINES = (process.env.UI_ENGINES ?? 'chromium').split(',').map(name => na
 // The markup of the AlertDialog stories. The footer's submit buttons carry `value="cancel"` and
 // `value="confirm"`, so the dialog's `returnValue` reports which one the user activated.
 const deleteDialog = (id, { title = 'Delete this item?', description = 'The item and its log are deleted for all users.' } = {}) => `
-  <button type="button" class="ui-button" data-variant="danger" commandfor="${id}" command="show-modal">Open ${id}</button>
-  <dialog role="alertdialog" class="ui-chrome ui-alert-dialog" id="${id}" aria-labelledby="${id}-title" aria-describedby="${id}-description">
-    <div class="ui-chrome-titlebar ui-alert-dialog-header">
-      <h2 class="ui-chrome-title" id="${id}-title">${title}</h2>
+  <button type="button" class="y2-button" data-y2-variant="danger" commandfor="${id}" command="show-modal">Open ${id}</button>
+  <dialog role="alertdialog" class="y2-chrome y2-alert-dialog" id="${id}" aria-labelledby="${id}-title" aria-describedby="${id}-description">
+    <div class="y2-chrome-titlebar y2-alert-dialog-header">
+      <h2 class="y2-chrome-title" id="${id}-title">${title}</h2>
     </div>
-    <p class="ui-alert-dialog-description" id="${id}-description">${description}</p>
+    <p class="y2-alert-dialog-description" id="${id}-description">${description}</p>
     <form method="dialog">
-      <div class="ui-alert-dialog-footer">
-        <button class="ui-button" data-variant="secondary" value="cancel">Cancel</button>
-        <button class="ui-button" data-variant="danger" value="confirm">Delete</button>
+      <div class="y2-alert-dialog-footer">
+        <button class="y2-button" data-y2-variant="secondary" value="cancel">Cancel</button>
+        <button class="y2-button" data-y2-variant="danger" value="confirm">Delete</button>
       </div>
     </form>
   </dialog>`
 
 // A dialog without the alertdialog role, for the markup check.
 const plainDialog = `
-  <dialog class="ui-chrome ui-dialog" id="plain" aria-label="Plain">
-    <form method="dialog"><button class="ui-button">Cancel</button></form>
+  <dialog class="y2-chrome y2-dialog" id="plain" aria-label="Plain">
+    <form method="dialog"><button class="y2-button">Cancel</button></form>
   </dialog>`
 
 // Playwright's browsers support invoker commands, so a trigger would open its dialog without the
@@ -88,17 +88,17 @@ async function openPage(browser, body, { invokerCommands = false } = {}) {
 }
 
 // Creates a controller in the page and keeps its handle as window.handles[selector]. Returns the
-// UiError it raises, as plain data, or null.
+// YesteryearError it raises, as plain data, or null.
 function create(page, selector) {
   return page.evaluate(async selector => {
-    const { createAlertDialog, UiError } = await import('/index.js')
+    const { createAlertDialog, YesteryearError } = await import('/index.js')
     const element = selector === null ? null : document.querySelector(selector)
     try {
       window.handles ??= {}
       window.handles[selector] = createAlertDialog(element)
       return null
     } catch (error) {
-      return { isUiError: error instanceof UiError, name: error.name, category: error.category, code: error.code, message: error.message }
+      return { isYesteryearError: error instanceof YesteryearError, name: error.name, category: error.category, code: error.code, message: error.message }
     }
   }, selector)
 }
@@ -349,7 +349,7 @@ for (const engine of ENGINES) {
       const error = await create(page, '#item')
       assert.deepEqual(
         { ...error, message: undefined },
-        { isUiError: true, name: 'UiError', category: 'invalid-state', code: 'alert-dialog/already-enhanced', message: undefined },
+        { isYesteryearError: true, name: 'YesteryearError', category: 'invalid-state', code: 'alert-dialog/already-enhanced', message: undefined },
       )
       assert.ok(error.message.length > 0)
       assert.deepEqual(await listeners(page, engine, listenerTargets('item')), once)
@@ -367,11 +367,11 @@ for (const engine of ENGINES) {
       const initial = await html(page)
       const initialListeners = await listeners(page, engine, listenerTargets('item'))
 
-      for (const selector of [null, '.ui-alert-dialog-description']) {
+      for (const selector of [null, '.y2-alert-dialog-description']) {
         const error = await create(page, selector)
         assert.deepEqual(
           { ...error, message: undefined },
-          { isUiError: true, name: 'UiError', category: 'invalid-markup', code: 'alert-dialog/not-a-dialog', message: undefined },
+          { isYesteryearError: true, name: 'YesteryearError', category: 'invalid-markup', code: 'alert-dialog/not-a-dialog', message: undefined },
           `createAlertDialog(${selector})`,
         )
         assert.ok(error.message.length > 0)
@@ -379,7 +379,7 @@ for (const engine of ENGINES) {
       const error = await create(page, '#plain')
       assert.deepEqual(
         { ...error, message: undefined },
-        { isUiError: true, name: 'UiError', category: 'invalid-markup', code: 'alert-dialog/not-an-alert-dialog', message: undefined },
+        { isYesteryearError: true, name: 'YesteryearError', category: 'invalid-markup', code: 'alert-dialog/not-an-alert-dialog', message: undefined },
       )
       assert.ok(error.message.length > 0)
 
@@ -462,9 +462,9 @@ for (const engine of ENGINES) {
 
     test('controller: only a show-modal button for the dialog opens it', async () => {
       const page = await openPage(browser, `
-        <button type="button" class="ui-button" commandfor="item" command="close">Close command</button>
-        <button type="button" class="ui-button" commandfor="other" command="show-modal">Other dialog</button>
-        <button type="button" class="ui-button" commandfor="item">No command</button>
+        <button type="button" class="y2-button" commandfor="item" command="close">Close command</button>
+        <button type="button" class="y2-button" commandfor="other" command="show-modal">Other dialog</button>
+        <button type="button" class="y2-button" commandfor="item">No command</button>
         ${deleteDialog('item')}`)
       await create(page, '#item')
       for (const name of ['Close command', 'Other dialog', 'No command']) {

@@ -7,7 +7,7 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   resolve: {
     alias: {
-      '@throw-if-null/ui': fileURLToPath(new URL('../../dist/index.js', import.meta.url)),
+      '@throw-if-null/yesteryear': fileURLToPath(new URL('../../dist/index.js', import.meta.url)),
     },
   },
   server: {

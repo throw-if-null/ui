@@ -14,7 +14,7 @@ DOM commits and destroy them on unmount, under `createRoot` and `StrictMode`:
 - **Strict Mode.** A development build invokes every effect as setup, cleanup, setup. The wrapper
   destroys the controller in the cleanup, so the second setup creates a fresh controller on the
   same element instead of raising `invalid-state` `toggle/already-enhanced` (D-08). One click is
-  one `ui:toggle-change` event (D-24), not two.
+  one `y2:toggle-change` event (D-24), not two.
 - **Remount and props.** A real unmount and mount (the Remount button changes the component's
   key) starts a fresh controller on a fresh element; the app re-applies its data through
   `setPressed`, which writes `aria-pressed` and dispatches no event. The controller owns the
@@ -42,5 +42,5 @@ To open the app in a browser instead: `npm run build && npx vite` in this folder
 the package stylesheet from `/ui/styles.css`, which the test's server provides; an installed
 consumer serves the stylesheet it ships beside its app. Until cutover the native entry is outside
 the package's `exports` (D-25), so the fixture's [vite config](vite.config.ts) aliases
-`@throw-if-null/ui` to the repo's `dist/index.js`; an installed consumer maps the
+`@throw-if-null/yesteryear` to the repo's `dist/index.js`; an installed consumer maps the
 same specifier to the package's file.

@@ -5,25 +5,25 @@ import * as TextStories from '../src/text/Text.stories'
 
 # Text
 
-The `ui-text` class styles a `<p>`, a `<span>` or a `<div>` as body text in the theme's body font, without
+The `y2-text` class styles a `<p>`, a `<span>` or a `<div>` as body text in the theme's body font, without
 margins. Text has no controller.
 
 ## Markup
 
 ```html
-<p class="ui-text">Small body text</p>
+<p class="y2-text">Small body text</p>
 ```
 
 With a size and a tone:
 
 ```html
-<p class="ui-text" data-size="md" data-tone="muted">Medium muted text</p>
+<p class="y2-text" data-y2-size="md" data-y2-tone="muted">Medium muted text</p>
 ```
 
 A span inside other markup:
 
 ```html
-<span class="ui-text" data-size="xs" data-tone="muted">Muted caption as a span</span>
+<span class="y2-text" data-y2-size="xs" data-y2-tone="muted">Muted caption as a span</span>
 ```
 
 ## Classes and attributes
@@ -33,9 +33,9 @@ A span inside other markup:
     <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
   </thead>
   <tbody>
-    <tr><td>`ui-text`</td><td>`<p>`, `<span>` or `<div>`</td><td></td><td></td><td>consumer</td></tr>
-    <tr><td>`data-size`</td><td>the `ui-text` element</td><td>`xs`, `sm`, `md`</td><td>`sm`</td><td>consumer</td></tr>
-    <tr><td>`data-tone`</td><td>the `ui-text` element</td><td>`default`, `muted`</td><td>`default`</td><td>consumer</td></tr>
+    <tr><td>`y2-text`</td><td>`<p>`, `<span>` or `<div>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`data-y2-size`</td><td>the `y2-text` element</td><td>`xs`, `sm`, `md`</td><td>`sm`</td><td>consumer</td></tr>
+    <tr><td>`data-y2-tone`</td><td>the `y2-text` element</td><td>`default`, `muted`</td><td>`default`</td><td>consumer</td></tr>
   </tbody>
 </table>
 
@@ -57,8 +57,8 @@ Text works without JavaScript.
 ```
 
 ```html
-<span class="ui-text" data-size="xs" data-tone="muted">Muted caption as a span</span>
+<span class="y2-text" data-y2-size="xs" data-y2-tone="muted">Muted caption as a span</span>
 ```
 
 - `as` becomes the element itself: write `<p>`, `<span>` or `<div>`.
-- `size` and `tone` keep their values as `data-size` and `data-tone`.
+- `size` and `tone` keep their values as `data-y2-size` and `data-y2-tone`.

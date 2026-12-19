@@ -11,7 +11,7 @@
       "id": "group-focus-ring-removed",
       "criterion": "group-icon-hidden",
       "file": "src/input/input.css",
-      "find": ".ui-input-group:focus-within {\n  outline: 2px solid var(--ui-color-focus);\n  outline-offset: 1px;\n}\n\n",
+      "find": ".y2-input-group:focus-within {\n  outline: 2px solid var(--y2-color-focus);\n  outline-offset: 1px;\n}\n\n",
       "replace": "",
       "test": "search-with-icon"
     },

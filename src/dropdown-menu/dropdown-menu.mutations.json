@@ -37,8 +37,8 @@
       "id": "action-never-opens",
       "criterion": "action-once-and-close",
       "file": "src/dropdown-menu/DropdownMenu.stories.ts",
-      "find": "data-variant=\"ghost\" popovertarget=\"menu\"",
-      "replace": "data-variant=\"ghost\" popovertarget=\"other\"",
+      "find": "data-y2-variant=\"ghost\" popovertarget=\"menu\"",
+      "replace": "data-y2-variant=\"ghost\" popovertarget=\"other\"",
       "test": "action"
     },
     {
@@ -53,8 +53,8 @@
       "id": "action-item-not-a-button",
       "criterion": "action-once-and-close",
       "file": "src/dropdown-menu/DropdownMenu.stories.ts",
-      "find": "<button type=\"button\" class=\"ui-menu-item\" role=\"menuitem\" id=\"menu-add\">Add country…</button>",
-      "replace": "<div class=\"ui-menu-item\" role=\"menuitem\" id=\"menu-add\">Add country…</div>",
+      "find": "<button type=\"button\" class=\"y2-menu-item\" role=\"menuitem\" id=\"menu-add\">Add country…</button>",
+      "replace": "<div class=\"y2-menu-item\" role=\"menuitem\" id=\"menu-add\">Add country…</div>",
       "test": "action"
     },
     {
@@ -233,8 +233,8 @@
       "id": "duplicate-wrong-category",
       "criterion": "Duplicate enhancement raises invalid-state",
       "file": "src/controller-lifecycle/controller-lifecycle.ts",
-      "find": "new UiError('invalid-state', `${component}/already-enhanced`",
-      "replace": "new UiError('invalid-argument', `${component}/already-enhanced`",
+      "find": "new YesteryearError('invalid-state', `${component}/already-enhanced`",
+      "replace": "new YesteryearError('invalid-argument', `${component}/already-enhanced`",
       "test": "node-duplicate"
     },
     {
@@ -350,10 +350,10 @@
       "test": "node-destroy"
     },
     {
-      "id": "destroy-data-side-kept",
+      "id": "destroy-data-y2-side-kept",
       "criterion": "After destroy() no added attribute remains",
       "file": "src/dropdown-menu/dropdown-menu.ts",
-      "find": "    menu.removeAttribute('data-side')\n    menu.removeAttribute('data-align')\n",
+      "find": "    menu.removeAttribute('data-y2-side')\n    menu.removeAttribute('data-align')\n",
       "replace": "",
       "test": "node-destroy"
     },
@@ -438,10 +438,10 @@
       "test": "node-placement-flip"
     },
     {
-      "id": "placement-data-side",
+      "id": "placement-data-y2-side",
       "criterion": "placement",
       "file": "src/positioning/positioning.ts",
-      "find": "    popup.dataset.side = placed\n",
+      "find": "    popup.dataset.y2Side = placed\n",
       "replace": "",
       "test": "node-placement-default"
     },
@@ -497,7 +497,7 @@
       "id": "css-focus-rule-removed",
       "criterion": "the highlight styles the focused item (D-13)",
       "file": "src/dropdown-menu/dropdown-menu.css",
-      "find": ".ui-menu-item:focus {\n  background-color: var(--ui-color-highlight);\n  color: var(--ui-color-highlight-text);\n}\n\n",
+      "find": ".y2-menu-item:focus {\n  background-color: var(--y2-color-highlight);\n  color: var(--y2-color-highlight-text);\n}\n\n",
       "replace": "",
       "test": "keyboard-nav"
     },
@@ -505,7 +505,7 @@
       "id": "css-disabled-rule-removed",
       "criterion": "the disabled item renders at half opacity",
       "file": "src/dropdown-menu/dropdown-menu.css",
-      "find": ".ui-menu-item:disabled {\n  opacity: 0.5;\n}\n",
+      "find": ".y2-menu-item:disabled {\n  opacity: 0.5;\n}\n",
       "replace": "",
       "test": "keyboard-nav"
     },
@@ -521,7 +521,7 @@
       "id": "css-item-reset-removed",
       "criterion": "the real button items carry no browser button style",
       "file": "src/dropdown-menu/dropdown-menu.css",
-      "find": "button.ui-menu-item {\n  appearance: none;\n  border: none;\n  background-color: transparent;\n  color: inherit;\n  font: inherit;\n  text-align: start;\n}\n\n",
+      "find": "button.y2-menu-item {\n  appearance: none;\n  border: none;\n  background-color: transparent;\n  color: inherit;\n  font: inherit;\n  text-align: start;\n}\n\n",
       "replace": "",
       "test": "keyboard-nav"
     },
@@ -545,7 +545,7 @@
       "id": "radio-event-not-dispatched",
       "criterion": "radio-selects-and-closes",
       "file": "src/dropdown-menu/dropdown-menu.ts",
-      "find": "    menu.dispatchEvent(new CustomEvent<DropdownMenuChangeDetail>('ui:dropdown-menu-change', { bubbles: true, detail: { value: lastValue } }))",
+      "find": "    menu.dispatchEvent(new CustomEvent<DropdownMenuChangeDetail>('y2:dropdown-menu-change', { bubbles: true, detail: { value: lastValue } }))",
       "replace": "    void menu",
       "test": "node-radio-select"
     },
@@ -651,8 +651,8 @@
       "file": "src/dropdown-menu/DropdownMenu.stories.ts",
       "edits": [
         {
-          "find": "<button type=\"button\" class=\"ui-menu-item\" role=\"menuitemradio\" aria-checked=\"false\" value=\"United Kingdom\" id=\"radio-menu-uk\">",
-          "replace": "<div class=\"ui-menu-item\" role=\"menuitemradio\" aria-checked=\"false\" value=\"United Kingdom\" id=\"radio-menu-uk\">"
+          "find": "<button type=\"button\" class=\"y2-menu-item\" role=\"menuitemradio\" aria-checked=\"false\" value=\"United Kingdom\" id=\"radio-menu-uk\">",
+          "replace": "<div class=\"y2-menu-item\" role=\"menuitemradio\" aria-checked=\"false\" value=\"United Kingdom\" id=\"radio-menu-uk\">"
         },
         {
           "find": "        United Kingdom\n      </button>",
@@ -665,7 +665,7 @@
       "id": "css-radio-dot-visibility-removed",
       "criterion": "radio-selects-and-closes",
       "file": "src/dropdown-menu/dropdown-menu.css",
-      "find": ".ui-menu-item[aria-checked=\"false\"] .ui-menu-radio-dot {\n  display: none;\n}\n\n",
+      "find": ".y2-menu-item[aria-checked=\"false\"] .y2-menu-radio-dot {\n  display: none;\n}\n\n",
       "replace": "",
       "test": "radio"
     }

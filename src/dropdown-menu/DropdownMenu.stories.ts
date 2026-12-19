@@ -7,16 +7,16 @@ import type { DropdownMenuChangeDetail } from '../index.js'
 // docs/migration/dom-baseline/components-dropdownmenu.html without what Base UI adds. The items are
 // real buttons; Archive is disabled, which the keyboard navigation skips.
 const menuMarkup = `
-  <button type="button" class="ui-button" data-variant="ghost" popovertarget="menu" aria-haspopup="menu">Sweden</button>
-  <div popover class="ui-chrome ui-menu" id="menu" role="menu" tabindex="-1" aria-label="Country">
-    <button type="button" class="ui-menu-item" role="menuitem" id="menu-add">Add country…</button>
-    <button type="button" class="ui-menu-item" role="menuitem" id="menu-copy">Copy</button>
-    <button type="button" class="ui-menu-item" role="menuitem" id="menu-cut">Cut</button>
-    <button type="button" class="ui-menu-item" role="menuitem" id="menu-archive" disabled>Archive</button>
-    <div class="ui-menu-separator" role="separator"></div>
-    <button type="button" class="ui-menu-item" role="menuitem" id="menu-paste">Paste</button>
+  <button type="button" class="y2-button" data-y2-variant="ghost" popovertarget="menu" aria-haspopup="menu">Sweden</button>
+  <div popover class="y2-chrome y2-menu" id="menu" role="menu" tabindex="-1" aria-label="Country">
+    <button type="button" class="y2-menu-item" role="menuitem" id="menu-add">Add country…</button>
+    <button type="button" class="y2-menu-item" role="menuitem" id="menu-copy">Copy</button>
+    <button type="button" class="y2-menu-item" role="menuitem" id="menu-cut">Cut</button>
+    <button type="button" class="y2-menu-item" role="menuitem" id="menu-archive" disabled>Archive</button>
+    <div class="y2-menu-separator" role="separator"></div>
+    <button type="button" class="y2-menu-item" role="menuitem" id="menu-paste">Paste</button>
   </div>
-  <button type="button" class="ui-button" id="outside" style="margin-left: 16px">Outside</button>`
+  <button type="button" class="y2-button" id="outside" style="margin-left: 16px">Outside</button>`
 
 // Renders the markup and creates the controller, as a consumer's script does. `open` shows the
 // popover in a microtask, once Storybook has put the root on the page.
@@ -33,20 +33,20 @@ function renderMenu(open = false): HTMLElement {
 // dot is always in the markup; the stylesheet shows it only inside an item with
 // `aria-checked="true"`.
 const radioMenuMarkup = `
-  <button type="button" class="ui-button" data-variant="ghost" popovertarget="radio-menu" aria-haspopup="menu" id="radio-menu-trigger">Sweden</button>
-  <div popover class="ui-chrome ui-menu" id="radio-menu" role="menu" tabindex="-1" aria-label="Country">
+  <button type="button" class="y2-button" data-y2-variant="ghost" popovertarget="radio-menu" aria-haspopup="menu" id="radio-menu-trigger">Sweden</button>
+  <div popover class="y2-chrome y2-menu" id="radio-menu" role="menu" tabindex="-1" aria-label="Country">
     <div role="group">
-      <button type="button" class="ui-menu-item" role="menuitemradio" aria-checked="true" value="Sweden" id="radio-menu-sweden">
-        <span class="ui-menu-radio-mark" aria-hidden="true"><span class="ui-menu-radio-dot"></span></span>
+      <button type="button" class="y2-menu-item" role="menuitemradio" aria-checked="true" value="Sweden" id="radio-menu-sweden">
+        <span class="y2-menu-radio-mark" aria-hidden="true"><span class="y2-menu-radio-dot"></span></span>
         Sweden
       </button>
-      <button type="button" class="ui-menu-item" role="menuitemradio" aria-checked="false" value="United Kingdom" id="radio-menu-uk">
-        <span class="ui-menu-radio-mark" aria-hidden="true"><span class="ui-menu-radio-dot"></span></span>
+      <button type="button" class="y2-menu-item" role="menuitemradio" aria-checked="false" value="United Kingdom" id="radio-menu-uk">
+        <span class="y2-menu-radio-mark" aria-hidden="true"><span class="y2-menu-radio-dot"></span></span>
         United Kingdom
       </button>
     </div>
-    <div class="ui-menu-separator" role="separator"></div>
-    <button type="button" class="ui-menu-item" role="menuitem" id="radio-menu-add">Add country…</button>
+    <div class="y2-menu-separator" role="separator"></div>
+    <button type="button" class="y2-menu-item" role="menuitem" id="radio-menu-add">Add country…</button>
   </div>`
 
 // Renders the markup and creates the controller, as a consumer's script does.
@@ -114,14 +114,14 @@ export const RadioItemSelectsAndCloses: Story = {
       await expect(screen.getByRole('menuitemradio', { name: 'Sweden' })).toHaveAttribute('aria-checked', 'true')
       await expect(screen.getByRole('menuitemradio', { name: 'United Kingdom' })).toHaveAttribute('aria-checked', 'false')
       // The radio dot is the markup of both states; the stylesheet shows it only in the checked one.
-      await expect(getComputedStyle(screen.getByRole('menuitemradio', { name: 'Sweden' }).querySelector('.ui-menu-radio-dot')!).display).toBe('block')
-      await expect(getComputedStyle(screen.getByRole('menuitemradio', { name: 'United Kingdom' }).querySelector('.ui-menu-radio-dot')!).display).toBe('none')
+      await expect(getComputedStyle(screen.getByRole('menuitemradio', { name: 'Sweden' }).querySelector('.y2-menu-radio-dot')!).display).toBe('block')
+      await expect(getComputedStyle(screen.getByRole('menuitemradio', { name: 'United Kingdom' }).querySelector('.y2-menu-radio-dot')!).display).toBe('none')
     })
 
     // The consumer's reaction to the change event: the legacy trigger label follows the selected
     // value, as its onValueChange sets the React state that the trigger renders.
     const changes: DropdownMenuChangeDetail['value'][] = []
-    screen.getByRole('menu', { name: 'Country' }).addEventListener('ui:dropdown-menu-change', event => {
+    screen.getByRole('menu', { name: 'Country' }).addEventListener('y2:dropdown-menu-change', event => {
       changes.push(event.detail.value)
       trigger.textContent = event.detail.value
     })
@@ -241,7 +241,7 @@ export const KeyboardNavigates: Story = {
     await step('keyboard-navigate: the focused item carries the highlight, the others the transparent surface', async () => {
       const probe = document.createElement('span')
       probe.style.display = 'none'
-      probe.style.backgroundColor = 'var(--ui-color-highlight)'
+      probe.style.backgroundColor = 'var(--y2-color-highlight)'
       document.body.append(probe)
       const highlight = getComputedStyle(probe).backgroundColor
       probe.remove()

@@ -1,11 +1,11 @@
 /* Repeats :hover so that a pressed toggle keeps its color under the pointer. */
-.ui-toggle[aria-pressed="true"],
-.ui-toggle[aria-pressed="true"]:hover {
-  background-color: var(--ui-color-accent);
-  color: var(--ui-color-accent-text);
+.y2-toggle[aria-pressed="true"],
+.y2-toggle[aria-pressed="true"]:hover {
+  background-color: var(--y2-color-accent);
+  color: var(--y2-color-accent-text);
 }
 
-.ui-toggle[aria-pressed="true"]:not([data-variant="ghost"]) {
-  translate: var(--ui-press-offset) var(--ui-press-offset);
-  box-shadow: var(--ui-shadow-pressed);
+.y2-toggle[aria-pressed="true"]:not([data-y2-variant="ghost"]) {
+  translate: var(--y2-press-offset) var(--y2-press-offset);
+  box-shadow: var(--y2-shadow-pressed);
 }

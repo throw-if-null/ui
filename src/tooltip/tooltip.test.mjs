@@ -28,32 +28,32 @@ const ENGINES = (process.env.UI_ENGINES ?? 'chromium').split(',').map(name => na
 // The canonical markup: the trigger names itself and references the tooltip through
 // aria-describedby; the tooltip is a manual popover with the tooltip role.
 const pinTooltip = (id, { label = 'Place pin', text = 'Place pin (P)', triggerStyle = '', tooltipStyle = '' } = {}) => `
-  <button type="button" class="ui-button" aria-label="${label}" aria-describedby="${id}" id="${id}-trigger"${triggerStyle ? ` style="${triggerStyle}"` : ''}>${label}</button>
-  <div id="${id}" popover="manual" class="ui-tooltip" role="tooltip"${tooltipStyle ? ` style="${tooltipStyle}"` : ''}>${text}</div>`
+  <button type="button" class="y2-button" aria-label="${label}" aria-describedby="${id}" id="${id}-trigger"${triggerStyle ? ` style="${triggerStyle}"` : ''}>${label}</button>
+  <div id="${id}" popover="manual" class="y2-tooltip" role="tooltip"${tooltipStyle ? ` style="${tooltipStyle}"` : ''}>${text}</div>`
 
 // The markup of the wrong-markup cases.
 const brokenTriggers = `
-  <div id="not-a-button" class="ui-tooltip">not a trigger</div>
-  <button type="button" class="ui-button" id="no-describedby">${'Pin'}</button>
-  <button type="button" class="ui-button" id="empty-describedby" aria-describedby=" ">${'Pin'}</button>
-  <button type="button" class="ui-button" id="missing-target" aria-describedby="missing">${'Pin'}</button>
-  <button type="button" class="ui-button" id="plain-target" aria-describedby="plain">${'Pin'}</button>
+  <div id="not-a-button" class="y2-tooltip">not a trigger</div>
+  <button type="button" class="y2-button" id="no-describedby">${'Pin'}</button>
+  <button type="button" class="y2-button" id="empty-describedby" aria-describedby=" ">${'Pin'}</button>
+  <button type="button" class="y2-button" id="missing-target" aria-describedby="missing">${'Pin'}</button>
+  <button type="button" class="y2-button" id="plain-target" aria-describedby="plain">${'Pin'}</button>
   <div id="plain">no popover attribute</div>
   ${pinTooltip('tooltip')}`
 
 // A trigger pinned against the top edge, with too little space above to hold the tooltip.
 const flipTrigger = `
-  <button type="button" class="ui-button" aria-label="Place pin" aria-describedby="tooltip" id="tooltip-trigger" style="position: absolute; top: 8px; left: 24px">Place pin</button>
-  <div id="tooltip" popover="manual" class="ui-tooltip" role="tooltip">Place pin (P)</div>`
+  <button type="button" class="y2-button" aria-label="Place pin" aria-describedby="tooltip" id="tooltip-trigger" style="position: absolute; top: 8px; left: 24px">Place pin</button>
+  <div id="tooltip" popover="manual" class="y2-tooltip" role="tooltip">Place pin (P)</div>`
 
 // A trigger pinned against the right edge, with a tooltip wider than the space left.
 const shiftTrigger = `
-  <button type="button" class="ui-button" aria-label="Place pin" aria-describedby="tooltip" id="tooltip-trigger" style="position: absolute; right: 8px; top: 160px; width: 240px">Place pin</button>
-  <div id="tooltip" popover="manual" class="ui-tooltip" role="tooltip" style="width: 320px">Place pin (P)</div>`
+  <button type="button" class="y2-button" aria-label="Place pin" aria-describedby="tooltip" id="tooltip-trigger" style="position: absolute; right: 8px; top: 160px; width: 240px">Place pin</button>
+  <div id="tooltip" popover="manual" class="y2-tooltip" role="tooltip" style="width: 320px">Place pin (P)</div>`
 
 // A trigger inside a scrollable container, so that a scroll of the container moves it.
 const scroller = `
-  <div id="scroller" style="height: 200px; overflow: auto; border: var(--ui-border-width) solid var(--ui-color-border)">
+  <div id="scroller" style="height: 200px; overflow: auto; border: var(--y2-border-width) solid var(--y2-color-border)">
     <div style="height: 600px; padding: 8px">
       <div style="height: 120px"></div>
       ${pinTooltip('tooltip')}
@@ -94,12 +94,12 @@ async function openPage(browser, body) {
 }
 
 // Creates a controller in the page and keeps its handle as window.handles[selector]. Returns the
-// UiError it raises, as plain data, or null. A `groupOptions` in `options` creates the group in the
+// YesteryearError it raises, as plain data, or null. A `groupOptions` in `options` creates the group in the
 // page, in the same evaluate as the tooltip, so that the group object never leaves the page's
 // realm: a group that crossed to Node and back would lose its mark.
 function create(page, selector, options) {
   return page.evaluate(async ([selector, options]) => {
-    const { createTooltip, createTooltipGroup, UiError } = await import('/index.js')
+    const { createTooltip, createTooltipGroup, YesteryearError } = await import('/index.js')
     const element = selector === null ? null : document.querySelector(selector)
     try {
       window.handles ??= {}
@@ -120,7 +120,7 @@ function create(page, selector, options) {
       window.handles[selector] = callOptions === undefined ? createTooltip(element) : createTooltip(element, callOptions)
       return null
     } catch (error) {
-      return { isUiError: error instanceof UiError, name: error.name, category: error.category, code: error.code, message: error.message }
+      return { isYesteryearError: error instanceof YesteryearError, name: error.name, category: error.category, code: error.code, message: error.message }
     }
   }, [selector, options])
 }
@@ -200,7 +200,7 @@ const geometry = (page, selector) => page.evaluate(elementSelector => {
     bottom: rect.bottom,
     width: rect.width,
     height: rect.height,
-    side: element.dataset.side ?? null,
+    side: element.dataset.y2Side ?? null,
     align: element.dataset.align ?? null,
     availableHeight: style.getPropertyValue('--available-height').trim(),
     anchorWidth: style.getPropertyValue('--anchor-width').trim(),
@@ -417,7 +417,7 @@ for (const engine of ENGINES) {
     })
 
     test('blur-hides: the focus leaving the trigger hides the tooltip', async () => {
-      const page = await openPage(browser, `<div style="padding: 300px 0 0 24px">${pinTooltip('tooltip')}<input class="ui-input" id="after" aria-label="After"></div>`)
+      const page = await openPage(browser, `<div style="padding: 300px 0 0 24px">${pinTooltip('tooltip')}<input class="y2-input" id="after" aria-label="After"></div>`)
       await create(page, '#tooltip-trigger')
 
       await page.keyboard.press('Tab')
@@ -436,7 +436,7 @@ for (const engine of ENGINES) {
 
       const tooltip = await geometry(page, '#tooltip')
       const trigger = await geometry(page, '#tooltip-trigger')
-      assert.equal(tooltip.side, 'bottom', `data-side is ${tooltip.side}`)
+      assert.equal(tooltip.side, 'bottom', `data-y2-side is ${tooltip.side}`)
       assert.ok(tooltip.top >= trigger.bottom + 5.5, `the tooltip top ${tooltip.top} is not below the trigger bottom ${trigger.bottom}`)
       assert.ok(tooltip.bottom <= tooltip.innerHeight - 8 + 0.5, `the tooltip bottom ${tooltip.bottom} overflows the viewport`)
       await page.context().close()
@@ -504,10 +504,10 @@ for (const engine of ENGINES) {
 
     test('reduced-motion: prefers-reduced-motion turns the fade off, and without it back on', async () => {
       const page = await openPage(browser, `<div style="padding: 300px 0 0 24px">${pinTooltip('tooltip')}</div>`)
-      // The retro theme runs the motion at its own --ui-duration; read the token, not a number.
+      // The retro theme runs the motion at its own --y2-duration; read the token, not a number.
       const duration = await page.evaluate(() => {
         const probe = document.createElement('span')
-        probe.style.transitionDuration = 'var(--ui-duration)'
+        probe.style.transitionDuration = 'var(--y2-duration)'
         document.body.append(probe)
         const resolved = getComputedStyle(probe).transitionDuration
         probe.remove()
@@ -552,7 +552,7 @@ for (const engine of ENGINES) {
       const error = await create(page, '#tooltip-trigger', {})
       assert.deepEqual(
         { ...error, message: undefined },
-        { isUiError: true, name: 'UiError', category: 'invalid-state', code: 'tooltip/already-enhanced', message: undefined },
+        { isYesteryearError: true, name: 'YesteryearError', category: 'invalid-state', code: 'tooltip/already-enhanced', message: undefined },
       )
       assert.ok(error.message.length > 0)
       assert.deepEqual(await listeners(page, engine, listenerTargets('tooltip-trigger', 'tooltip')), once)
@@ -588,7 +588,7 @@ for (const engine of ENGINES) {
         const error = await create(page, selector, options)
         assert.deepEqual(
           { ...error, message: undefined },
-          { isUiError: true, name: 'UiError', category: code === 'tooltip/invalid-option' ? 'invalid-argument' : 'invalid-markup', code, message: undefined },
+          { isYesteryearError: true, name: 'YesteryearError', category: code === 'tooltip/invalid-option' ? 'invalid-argument' : 'invalid-markup', code, message: undefined },
           `createTooltip(${JSON.stringify(selector)}, ${JSON.stringify(options)})`,
         )
         assert.ok(error.message.length > 0)

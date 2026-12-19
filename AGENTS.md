@@ -2,7 +2,7 @@
 
 ## Project overview
 
-`@throw-if-null/ui` is a design system package: CSS design tokens, themes and framework-free HTML
+`@throw-if-null/yesteryear` is a design system package: CSS design tokens, themes and framework-free HTML
 components. The markup is plain HTML, the stylesheet styles it, and small controllers add the few
 interaction patterns HTML does not provide. `README.md` describes the public contract and how
 consumers install and use the package.
@@ -14,11 +14,11 @@ Layout:
   React or Base UI, and relative imports end in `.js`. The `*.test.mjs` files beside them test
   `dist/` with `node --test`. Every controller follows `docs/controller-lifecycle.md`.
   `docs/native-contract.md` holds the markup contract and the template of a family's documentation.
-- `src/ui-error/`: the crosscut `UiError`, the error model (`DECISIONS.md` D-07).
+- `src/yesteryear-error/`: the crosscut `YesteryearError`, the error model (`DECISIONS.md` D-07).
 - `src/controller-lifecycle/`, `src/positioning/`: internal crosscuts. The lifecycle owns the
   one-controller mark, the listener group, the destroyed guard and idempotent `destroy()`; the
   positioning module places popups for the menu, select and tooltip.
-- `src/styles.css`: the package stylesheet. It imports every CSS file into the cascade layer `ui`.
+- `src/styles.css`: the package stylesheet. It imports every CSS file into the cascade layer `y2`.
 - `src/tokens/`: palette and semantic tokens with the root values of the one theme.
 - `src/themes/`: the palette and mode overrides of the one theme, under `[data-palette=…]` and
   `[data-mode=…]`.
@@ -53,7 +53,7 @@ Layout:
 
 Rules for this package:
 
-- Component CSS reads only semantic tokens, never `--ui-palette-*`. A new visual property that
+- Component CSS reads only semantic tokens, never `--y2-palette-*`. A new visual property that
   palettes or modes must control becomes a semantic token in `src/tokens/tokens.css` and in every
   palette and mode.
 - Component CSS keys on native and ARIA state (`[aria-pressed="true"]`, `:disabled`, `[open]`,

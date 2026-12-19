@@ -1,33 +1,33 @@
 /*
- * The package stylesheet. Everything is in the cascade layer `ui`, so a consumer's unlayered CSS
+ * The package stylesheet. Everything is in the cascade layer `y2`, so a consumer's unlayered CSS
  * overrides it. A consumer that uses layers (for example Tailwind) declares `ui` before its own
- * utility layer: @layer theme, base, ui, components, utilities;
+ * utility layer: @layer theme, base, y2, components, utilities;
  */
-@layer ui;
+@layer y2;
 
-@import "./tokens/tokens.css" layer(ui);
-@import "./themes/retro.css" layer(ui);
-@import "./window-chrome/window-chrome.css" layer(ui);
+@import "./tokens/tokens.css" layer(y2);
+@import "./themes/retro.css" layer(y2);
+@import "./window-chrome/window-chrome.css" layer(y2);
 
-@import "./alert-dialog/alert-dialog.css" layer(ui);
-@import "./badge/badge.css" layer(ui);
-@import "./button/button.css" layer(ui);
-@import "./dialog/dialog.css" layer(ui);
-@import "./docked-panel/docked-panel.css" layer(ui);
-@import "./dropdown-menu/dropdown-menu.css" layer(ui);
-@import "./input/input.css" layer(ui);
-@import "./label/label.css" layer(ui);
-@import "./overline/overline.css" layer(ui);
-@import "./scroll-area/scroll-area.css" layer(ui);
-@import "./select/select.css" layer(ui);
-@import "./separator/separator.css" layer(ui);
-@import "./sheet/sheet.css" layer(ui);
-@import "./slider/slider.css" layer(ui);
-@import "./text/text.css" layer(ui);
-@import "./textarea/textarea.css" layer(ui);
-@import "./toggle/toggle.css" layer(ui);
-@import "./toggle-group/toggle-group.css" layer(ui);
-@import "./toast/toast.css" layer(ui);
-@import "./toolbar/toolbar.css" layer(ui);
-@import "./tooltip/tooltip.css" layer(ui);
-@import "./window/window.css" layer(ui);
+@import "./alert-dialog/alert-dialog.css" layer(y2);
+@import "./badge/badge.css" layer(y2);
+@import "./button/button.css" layer(y2);
+@import "./dialog/dialog.css" layer(y2);
+@import "./docked-panel/docked-panel.css" layer(y2);
+@import "./dropdown-menu/dropdown-menu.css" layer(y2);
+@import "./input/input.css" layer(y2);
+@import "./label/label.css" layer(y2);
+@import "./overline/overline.css" layer(y2);
+@import "./scroll-area/scroll-area.css" layer(y2);
+@import "./select/select.css" layer(y2);
+@import "./separator/separator.css" layer(y2);
+@import "./sheet/sheet.css" layer(y2);
+@import "./slider/slider.css" layer(y2);
+@import "./text/text.css" layer(y2);
+@import "./textarea/textarea.css" layer(y2);
+@import "./toggle/toggle.css" layer(y2);
+@import "./toggle-group/toggle-group.css" layer(y2);
+@import "./toast/toast.css" layer(y2);
+@import "./toolbar/toolbar.css" layer(y2);
+@import "./tooltip/tooltip.css" layer(y2);
+@import "./window/window.css" layer(y2);

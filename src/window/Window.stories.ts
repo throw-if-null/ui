@@ -7,19 +7,19 @@ const closeGlyph = `<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stro
   <path d="M4 4l8 8M12 4l-8 8"></path>
 </svg>`
 
-const closeButton = `<button type="button" class="ui-button" data-variant="ghost" data-size="icon-sm" aria-label="Close">
+const closeButton = `<button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" aria-label="Close">
   ${closeGlyph}
 </button>`
 
 // The legacy Window as native markup: the DOM capture in
 // docs/migration/dom-baseline/components-window.html without what React and Base UI add.
 const windowMarkup = (titleId: string, body: string, titlebar = '') => `
-  <section class="ui-chrome ui-window" aria-labelledby="${titleId}" style="width: 320px">
-    <div class="ui-chrome-titlebar">
-      <span class="ui-chrome-title" id="${titleId}">Copy</span>
+  <section class="y2-chrome y2-window" aria-labelledby="${titleId}" style="width: 320px">
+    <div class="y2-chrome-titlebar">
+      <span class="y2-chrome-title" id="${titleId}">Copy</span>
       ${titlebar}
     </div>
-    <div class="ui-window-body">${body}</div>
+    <div class="y2-window-body">${body}</div>
   </section>`
 
 const meta = {
@@ -42,7 +42,7 @@ export const Closable: Story = {
   render: () =>
     windowMarkup(
       'copy-title',
-      '<button type="button" class="ui-button" data-variant="primary">Ok</button>',
+      '<button type="button" class="y2-button" data-y2-variant="primary">Ok</button>',
       closeButton,
     ),
   play: async ({ canvas, step }) => {

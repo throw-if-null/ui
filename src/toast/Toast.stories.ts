@@ -8,8 +8,8 @@ const managers: ToastManagerHandle[] = []
 
 const triggers = `
   <div style="display: flex; gap: 8px">
-    <button type="button" class="ui-button" data-variant="secondary">Show toast</button>
-    <button type="button" class="ui-button" data-variant="danger">Show error</button>
+    <button type="button" class="y2-button" data-y2-variant="secondary">Show toast</button>
+    <button type="button" class="y2-button" data-y2-variant="danger">Show error</button>
   </div>`
 
 // The computed value of `property` for `value`, such as a token, in the theme of `element`.
@@ -46,14 +46,14 @@ export const ShowsAndCloses: Story = {
 
     await step('shows-window: a toast with its title and description appears bottom-right, newest nearest the corner', async () => {
       await userEvent.click(button)
-      const viewport = document.querySelector('.ui-toast-viewport')!
-      const toast = viewport.querySelector('.ui-toast')!
-      await expect(toast.querySelector('.ui-chrome-title')).toHaveTextContent('Item saved')
-      await expect(toast.querySelector('.ui-toast-description')).toHaveTextContent('The item is now a top pick.')
+      const viewport = document.querySelector('.y2-toast-viewport')!
+      const toast = viewport.querySelector('.y2-toast')!
+      await expect(toast.querySelector('.y2-chrome-title')).toHaveTextContent('Item saved')
+      await expect(toast.querySelector('.y2-toast-description')).toHaveTextContent('The item is now a top pick.')
       manager.add({ title: 'Second', description: 'Also saved.' })
-      const [newest, older] = [...viewport.querySelectorAll('.ui-toast')]
+      const [newest, older] = [...viewport.querySelectorAll('.y2-toast')]
       await expect(newest.getBoundingClientRect().bottom).toBeGreaterThan(older.getBoundingClientRect().bottom)
-      // The viewport is fixed to the bottom-right corner, one --ui-space-4 from each edge.
+      // The viewport is fixed to the bottom-right corner, one --y2-space-4 from each edge.
       const rect = viewport.getBoundingClientRect()
       await expect(Math.abs(window.innerWidth - 16 - rect.right)).toBeLessThan(2)
       await expect(Math.abs(window.innerHeight - 16 - rect.bottom)).toBeLessThan(2)
@@ -71,8 +71,8 @@ export const ShowsAndCloses: Story = {
 
     await step('text-only: a title containing markup renders as text', async () => {
       manager.add({ title: '<b>Item</b> saved', timeout: 0 })
-      const toast = document.querySelector('.ui-toast')!
-      await expect(toast.querySelector('.ui-chrome-title')).toHaveTextContent('<b>Item</b> saved')
+      const toast = document.querySelector('.y2-toast')!
+      await expect(toast.querySelector('.y2-chrome-title')).toHaveTextContent('<b>Item</b> saved')
       await expect(toast.querySelector('b')).toBeNull()
     })
 
@@ -80,7 +80,7 @@ export const ShowsAndCloses: Story = {
     // tests in src/toast/toast.test.mjs assert it (the dialog.test.mjs precedent).
     await step('times-out: a toast closes after its timeout', async () => {
       manager.add({ title: 'Timed' })
-      const toast = document.querySelector('.ui-toast')!
+      const toast = document.querySelector('.y2-toast')!
       await expect(toast.isConnected).toBe(true)
       await waitFor(() => expect(toast.isConnected).toBe(false))
     })
@@ -106,8 +106,8 @@ export const ErrorStaysUntilClosed: Story = {
 
     await step('error-announced: a high-priority toast is announced through the assertive alert region', async () => {
       await userEvent.click(button)
-      const toast = document.querySelector('.ui-toast')!
-      await expect(toast).toHaveAttribute('data-type', 'error')
+      const toast = document.querySelector('.y2-toast')!
+      await expect(toast).toHaveAttribute('data-y2-type', 'error')
       const alert = document.querySelector('[role="alert"]')!
       await expect(alert).toHaveAttribute('aria-live', 'assertive')
       await expect(alert).toHaveTextContent('Could not save the item')
@@ -115,13 +115,13 @@ export const ErrorStaysUntilClosed: Story = {
     })
 
     await step('error-persists: the title bar takes the danger colors and the toast stays until the user activates Close', async () => {
-      const toast = document.querySelector('.ui-toast')!
+      const toast = document.querySelector('.y2-toast')!
       // The manager's timeout is 300 ms; the error toast has none, so it outlives the timeout and
       // its exit transition, which a 300 ms toast would not.
       await new Promise(resolve => setTimeout(resolve, 800))
       await expect(toast.isConnected).toBe(true)
-      const titlebar = toast.querySelector('.ui-chrome-titlebar')!
-      await expect(getComputedStyle(titlebar).backgroundColor).toBe(resolve(toast, 'background-color', 'var(--ui-color-danger)'))
+      const titlebar = toast.querySelector('.y2-chrome-titlebar')!
+      await expect(getComputedStyle(titlebar).backgroundColor).toBe(resolve(toast, 'background-color', 'var(--y2-color-danger)'))
       await userEvent.click(toast.querySelector('button[aria-label="Close"]')!)
       await waitFor(() => expect(toast.isConnected).toBe(false))
     })
@@ -138,19 +138,19 @@ export const Limit: Story = {
         manager.add({ title, timeout: 0 })
       }
       const viewport = manager.viewport
-      await expect(viewport.querySelectorAll('.ui-toast:not([hidden])')).toHaveLength(3)
-      await expect(viewport.querySelector('.ui-toast[hidden] .ui-chrome-title')).toHaveTextContent('One')
-      await userEvent.click(viewport.querySelector('.ui-toast:not([hidden]) button[aria-label="Close"]')!)
-      await waitFor(() => expect(viewport.querySelectorAll('.ui-toast:not([hidden])')).toHaveLength(3))
+      await expect(viewport.querySelectorAll('.y2-toast:not([hidden])')).toHaveLength(3)
+      await expect(viewport.querySelector('.y2-toast[hidden] .y2-chrome-title')).toHaveTextContent('One')
+      await userEvent.click(viewport.querySelector('.y2-toast:not([hidden]) button[aria-label="Close"]')!)
+      await waitFor(() => expect(viewport.querySelectorAll('.y2-toast:not([hidden])')).toHaveLength(3))
       // The closing toast fades out before the manager removes its node.
-      await waitFor(() => expect(viewport.querySelectorAll('.ui-toast[hidden]')).toHaveLength(0))
+      await waitFor(() => expect(viewport.querySelectorAll('.y2-toast[hidden]')).toHaveLength(0))
     })
   },
 }
 
 export const TwoManagers: Story = {
   render: () =>
-    `${triggers}<div class="ui-toast-viewport" id="own-viewport" role="region" aria-label="Server notifications" tabindex="0"></div>`,
+    `${triggers}<div class="y2-toast-viewport" id="own-viewport" role="region" aria-label="Server notifications" tabindex="0"></div>`,
   play: async ({ step }) => {
     // One manager creates its viewport; one uses the caller's. The caller names its own region,
     // so that the two regions stay distinguishable.
@@ -175,8 +175,8 @@ export const Shown: Story = {
   render: () => {
     const root = document.createElement('div')
     root.innerHTML = `<p style="margin: 0 0 200px 0">Toasts shown by a toast manager.</p>
-      <div class="ui-toast-viewport" role="region" aria-label="Notifications" tabindex="0"></div>`
-    const manager = createToastManager({ viewport: root.querySelector('.ui-toast-viewport')! })
+      <div class="y2-toast-viewport" role="region" aria-label="Notifications" tabindex="0"></div>`
+    const manager = createToastManager({ viewport: root.querySelector('.y2-toast-viewport')! })
     managers.push(manager)
     manager.add({ title: 'Item saved', description: 'The item is now a top pick.' })
     manager.add({ title: 'Could not save the item', description: 'TypeError: Failed to fetch', type: 'error', timeout: 0 })

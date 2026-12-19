@@ -1,12 +1,12 @@
 import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'
-import { UiError } from '../ui-error/ui-error.js'
+import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'
 import { positionPopup } from '../positioning/positioning.js'
 import type { PopupPlacement } from '../positioning/positioning.js'
 
 /** The `placement` option of `createDropdownMenu`, from the positioning crosscut's placements. */
 export type DropdownMenuPlacement = PopupPlacement
 
-/** The `detail` of the `ui:dropdown-menu-change` event. */
+/** The `detail` of the `y2:dropdown-menu-change` event. */
 export interface DropdownMenuChangeDetail {
   /** The `value` of the radio item the controller checked. */
   readonly value: string
@@ -14,7 +14,7 @@ export interface DropdownMenuChangeDetail {
 
 declare global {
   interface GlobalEventHandlersEventMap {
-    'ui:dropdown-menu-change': CustomEvent<DropdownMenuChangeDetail>
+    'y2:dropdown-menu-change': CustomEvent<DropdownMenuChangeDetail>
   }
 }
 
@@ -69,12 +69,12 @@ const ITEM_SELECTOR = 'button[role="menuitem"], button[role="menuitemradio"]'
  * `<button role="menuitemradio">` with a `value` and an initial `aria-checked`; its checked state is
  * state the controller owns: activating it makes it the only checked item of its group — the item's
  * nearest `role="group"` ancestor inside the menu, or the menu — and the controller dispatches
- * `ui:dropdown-menu-change` on the menu with `detail: { value }`, the checked value, after it
+ * `y2:dropdown-menu-change` on the menu with `detail: { value }`, the checked value, after it
  * applied the state (D-01, D-24). The platform has no event for that state; the item's `click` and
  * the menu's `toggle` stay the platform's events, which the controller does not duplicate. The menu
  * closes on the activation of an item, radio or not, unless `closeOnClick` is `false`. The
  * controller adds `aria-expanded` on the trigger and, through the positioning crosscut, `left`,
- * `top`, `--available-height`, `--anchor-width`, `--transform-origin`, `data-side` and `data-align`
+ * `top`, `--available-height`, `--anchor-width`, `--transform-origin`, `data-y2-side` and `data-align`
  * on the menu.
  *
  * Keys on the trigger: Enter, Space and a click open the menu through the button's native
@@ -84,7 +84,7 @@ const ITEM_SELECTOR = 'button[role="menuitem"], button[role="menuitemradio"]'
  * starts with it, disabled items are skipped, hovering an item focuses it, Escape closes the menu
  * and cancels the `keydown`, and Tab closes the menu and lets focus move on.
  *
- * Raises a `UiError` before it changes anything:
+ * Raises a `YesteryearError` before it changes anything:
  *
  * - `invalid-markup` `dropdown-menu/not-a-button`: `trigger` is not a `<button>`.
  * - `invalid-argument` `dropdown-menu/invalid-option`: `options` is not an object, `placement` is
@@ -98,24 +98,24 @@ const ITEM_SELECTOR = 'button[role="menuitem"], button[role="menuitemradio"]'
 export function createDropdownMenu(trigger: HTMLButtonElement, options: DropdownMenuOptions = {}): DropdownMenuHandle {
   // The type tag rather than instanceof, so that a trigger from another window passes too.
   if (Object.prototype.toString.call(trigger) !== '[object HTMLButtonElement]') {
-    throw new UiError('invalid-markup', 'dropdown-menu/not-a-button', 'createDropdownMenu needs a <button> element as the trigger.')
+    throw new YesteryearError('invalid-markup', 'dropdown-menu/not-a-button', 'createDropdownMenu needs a <button> element as the trigger.')
   }
   if (typeof options !== 'object' || options === null) {
-    throw new UiError('invalid-argument', 'dropdown-menu/invalid-option', 'The options of createDropdownMenu must be an object.')
+    throw new YesteryearError('invalid-argument', 'dropdown-menu/invalid-option', 'The options of createDropdownMenu must be an object.')
   }
   const { placement = 'bottom-start', sideOffset = 6 } = options
   const closeOnClick = options.closeOnClick ?? true
   if (!PLACEMENTS.includes(placement)) {
-    throw new UiError('invalid-argument', 'dropdown-menu/invalid-option', `placement is ${JSON.stringify(placement)}; use one of ${PLACEMENTS.join(', ')}.`)
+    throw new YesteryearError('invalid-argument', 'dropdown-menu/invalid-option', `placement is ${JSON.stringify(placement)}; use one of ${PLACEMENTS.join(', ')}.`)
   }
   if (typeof sideOffset !== 'number' || !Number.isFinite(sideOffset) || sideOffset < 0) {
-    throw new UiError('invalid-argument', 'dropdown-menu/invalid-option', 'sideOffset must be a number of px, 0 or more.')
+    throw new YesteryearError('invalid-argument', 'dropdown-menu/invalid-option', 'sideOffset must be a number of px, 0 or more.')
   }
   if (typeof closeOnClick !== 'boolean') {
-    throw new UiError('invalid-argument', 'dropdown-menu/invalid-option', 'closeOnClick must be a boolean.')
+    throw new YesteryearError('invalid-argument', 'dropdown-menu/invalid-option', 'closeOnClick must be a boolean.')
   }
   if (trigger.getAttribute('aria-haspopup') !== 'menu') {
-    throw new UiError('invalid-markup', 'dropdown-menu/not-a-trigger', 'A menu trigger needs aria-haspopup="menu".')
+    throw new YesteryearError('invalid-markup', 'dropdown-menu/not-a-trigger', 'A menu trigger needs aria-haspopup="menu".')
   }
   const menuId = trigger.getAttribute('popovertarget')
   const root = trigger.getRootNode()
@@ -127,7 +127,7 @@ export function createDropdownMenu(trigger: HTMLButtonElement, options: Dropdown
         : (root as ParentNode).querySelector(`#${CSS.escape(menuId)}`)) as HTMLElement | null
     : null
   if (menu === null || !menu.hasAttribute('popover')) {
-    throw new UiError('invalid-markup', 'dropdown-menu/no-menu', `No <div popover> with id "${menuId ?? ''}" sits where the trigger's popovertarget points.`)
+    throw new YesteryearError('invalid-markup', 'dropdown-menu/no-menu', `No <div popover> with id "${menuId ?? ''}" sits where the trigger's popovertarget points.`)
   }
 
   // The listeners a controller holds only while its menu is open (D-08).
@@ -171,7 +171,7 @@ export function createDropdownMenu(trigger: HTMLButtonElement, options: Dropdown
   const select = (item: HTMLButtonElement) => {
     for (const radio of radiosOf(groupOf(item))) radio.setAttribute('aria-checked', radio === item ? 'true' : 'false')
     lastValue = valueOf(item)
-    menu.dispatchEvent(new CustomEvent<DropdownMenuChangeDetail>('ui:dropdown-menu-change', { bubbles: true, detail: { value: lastValue } }))
+    menu.dispatchEvent(new CustomEvent<DropdownMenuChangeDetail>('y2:dropdown-menu-change', { bubbles: true, detail: { value: lastValue } }))
   }
 
   const listenWhileOpen = () => {
@@ -232,7 +232,7 @@ export function createDropdownMenu(trigger: HTMLButtonElement, options: Dropdown
     for (const property of ['left', 'top', '--available-height', '--anchor-width', '--transform-origin']) {
       menu.style.removeProperty(property)
     }
-    menu.removeAttribute('data-side')
+    menu.removeAttribute('data-y2-side')
     menu.removeAttribute('data-align')
     // removeProperty leaves an empty style attribute, which the browser serializes as style="".
     if (menu.getAttribute('style') === '') menu.removeAttribute('style')

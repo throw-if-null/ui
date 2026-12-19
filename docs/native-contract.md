@@ -4,7 +4,7 @@ The native API is HTML that the consumer writes and the package stylesheet style
 HTML does not provide also has a controller, which follows [`controller-lifecycle.md`](controller-lifecycle.md).
 [`DECISIONS.md`](../DECISIONS.md) D-01 defines the public contract: which classes, configuration attributes, state
 and events it includes; D-38 draws its boundary: the classes, configuration attributes and custom properties a
-component page's Classes and attributes table documents are public, undocumented selectors carry the `ui-__`
+component page's Classes and attributes table documents are public, undocumented selectors carry the `y2-__`
 marker and may change in any release, and native and ARIA state is public by web standard.
 [`component-inventory.md`](migration/component-inventory.md) section 3 maps each state hook
 of the Base UI markup to its native replacement. The native API is the package's API since 1.0.0 (D-03); the 0.7
@@ -14,7 +14,7 @@ React line stays available from the `legacy` dist-tag.
 
 The native API keeps these parts of 0.7 as they are (D-01):
 
-- The cascade layer `ui`, which holds all package CSS. README's
+- The cascade layer `y2`, which holds all package CSS. README's
   [Cascade layers and Tailwind](../README.md#cascade-layers-and-tailwind) says how to order it with the consumer's
   layers.
 - The root styling in [`src/tokens/tokens.css`](../src/tokens/tokens.css): the text color, background, body font and
@@ -27,13 +27,13 @@ The native API keeps these parts of 0.7 as they are (D-01):
 
 ## Custom events
 
-A controller dispatches a `ui:` event only for a user-initiated transition the platform has no event for (D-01).
+A controller dispatches a `y2:` event only for a user-initiated transition the platform has no event for (D-01).
 It dispatches the event on the component root after the state is applied, with `bubbles: true`,
 `cancelable: false` and `composed: false`; a programmatic setter dispatches no event. The transitions the
 platform has events for (`click`, `input`, `change`, `toggle`, `close`, `cancel`) stay native: a controller
 dispatches no duplicate.
 
-The name is `ui:<component>-<transition>` (D-24):
+The name is `y2:<component>-<transition>` (D-24):
 
 - `<component>` is the component's kebab-case name, the string its error-code prefix uses, for example `toggle`,
   `toggle-group`, `dropdown-menu`, `select` or `docked-panel`.
@@ -41,8 +41,8 @@ The name is `ui:<component>-<transition>` (D-24):
 
 | Transition | Fires when | Example |
 |---|---|---|
-| `change` | the controller applied new state it owns, as the native `change` event reports a form control's value | `ui:toggle-change`, `detail: { pressed: boolean }` |
-| `close-request` | the user asks for a close the controller does not perform itself | `ui:docked-panel-close-request`, `detail: { reason: 'escape' }` |
+| `change` | the controller applied new state it owns, as the native `change` event reports a form control's value | `y2:toggle-change`, `detail: { pressed: boolean }` |
+| `close-request` | the user asks for a close the controller does not perform itself | `y2:docked-panel-close-request`, `detail: { reason: 'escape' }` |
 
 `detail` is a flat object. For a `change`, its properties are the state names the handle exposes, in camelCase,
 and carry the state after the transition. For a request, it names the gesture. A new transition kind is added to
@@ -76,10 +76,10 @@ attribute.>
 
 | Name | On | Values | Default | Owner |
 |---|---|---|---|---|
-| `ui-<component>` | `<element>` | | | consumer |
+| `y2-<component>` | `<element>` | | | consumer |
 
 <One row for each class, configuration attribute, native or ARIA state and custom property the stylesheet
-reads. Every documented one is public (D-38); an internal selector carries the `ui-__` marker and never
+reads. Every documented one is public (D-38); an internal selector carries the `y2-__` marker and never
 appears here. The owner is the consumer or the controller (D-01). Name the IDs and relationships
 the consumer supplies, such as the target of `aria-labelledby`.>
 
@@ -103,7 +103,7 @@ controller handles it.>
 - Import: `import { create<Component> } from '<entry>'`.
 - `create<Component>(root, options)`: each option with its type, default and valid range.
 - Each method of the handle, and what it changes.
-- Each `ui:` event: when it fires, and the type of its `detail`.
+- Each `y2:` event: when it fires, and the type of its `detail`.
 - The attributes the controller adds.
 - Each error code, with its category and the mistake that raises it.
 

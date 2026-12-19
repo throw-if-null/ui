@@ -1,58 +1,58 @@
-.ui-button {
+.y2-button {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--ui-space-2);
-  height: var(--ui-control-height);
-  padding: 0 var(--ui-space-3);
-  border: var(--ui-border-width) solid var(--ui-color-border);
-  border-radius: var(--ui-radius-sm);
-  background-color: var(--ui-color-surface-raised);
-  color: var(--ui-color-text);
-  box-shadow: var(--ui-shadow-sm);
-  font-family: var(--ui-font-heading);
-  font-size: var(--ui-font-size-sm);
-  font-weight: var(--ui-font-weight-bold);
+  gap: var(--y2-space-2);
+  height: var(--y2-control-height);
+  padding: 0 var(--y2-space-3);
+  border: var(--y2-border-width) solid var(--y2-color-border);
+  border-radius: var(--y2-radius-sm);
+  background-color: var(--y2-color-surface-raised);
+  color: var(--y2-color-text);
+  box-shadow: var(--y2-shadow-sm);
+  font-family: var(--y2-font-heading);
+  font-size: var(--y2-font-size-sm);
+  font-weight: var(--y2-font-weight-bold);
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
   transition:
-    background-color var(--ui-duration),
-    box-shadow var(--ui-duration),
-    translate var(--ui-duration);
+    background-color var(--y2-duration),
+    box-shadow var(--y2-duration),
+    translate var(--y2-duration);
 }
 
-.ui-button:hover {
-  background-color: var(--ui-color-surface-hover);
+.y2-button:hover {
+  background-color: var(--y2-color-surface-hover);
 }
 
-.ui-button:active:not(:disabled, [aria-disabled="true"]) {
-  translate: var(--ui-press-offset) var(--ui-press-offset);
-  box-shadow: var(--ui-shadow-pressed);
+.y2-button:active:not(:disabled, [aria-disabled="true"]) {
+  translate: var(--y2-press-offset) var(--y2-press-offset);
+  box-shadow: var(--y2-shadow-pressed);
 }
 
 /* A <label> button is not focusable. Tab reaches the file input inside it, and the label shows the
    focus ring while that input has keyboard focus. */
-.ui-button:focus-visible,
-.ui-button:has(> input[type="file"]:focus-visible) {
-  outline: 2px solid var(--ui-color-focus);
+.y2-button:focus-visible,
+.y2-button:has(> input[type="file"]:focus-visible) {
+  outline: 2px solid var(--y2-color-focus);
   outline-offset: 2px;
 }
 
 /* :disabled on a <button>; aria-disabled="true" on a <label>, which has no disabled
    attribute. */
-.ui-button:disabled,
-.ui-button[aria-disabled="true"] {
+.y2-button:disabled,
+.y2-button[aria-disabled="true"] {
   cursor: not-allowed;
   opacity: 0.5;
 }
 
 /* Visually hidden but focusable, so that Tab, Enter and Space reach it and a click on the label
    opens it. The hidden attribute or display: none would take it out of the focus order. */
-.ui-button > input[type="file"] {
+.y2-button > input[type="file"] {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -64,65 +64,65 @@
   border: 0;
 }
 
-.ui-button svg {
+.y2-button svg {
   flex-shrink: 0;
-  width: var(--ui-icon-size);
-  height: var(--ui-icon-size);
+  width: var(--y2-icon-size);
+  height: var(--y2-icon-size);
 }
 
-.ui-button[data-variant="primary"] {
-  background-color: var(--ui-color-accent);
-  color: var(--ui-color-accent-text);
+.y2-button[data-y2-variant="primary"] {
+  background-color: var(--y2-color-accent);
+  color: var(--y2-color-accent-text);
 }
 
-.ui-button[data-variant="primary"]:hover {
-  background-color: var(--ui-color-accent-hover);
+.y2-button[data-y2-variant="primary"]:hover {
+  background-color: var(--y2-color-accent-hover);
 }
 
-.ui-button[data-variant="danger"] {
-  background-color: var(--ui-color-danger);
-  color: var(--ui-color-danger-text);
+.y2-button[data-y2-variant="danger"] {
+  background-color: var(--y2-color-danger);
+  color: var(--y2-color-danger-text);
 }
 
-.ui-button[data-variant="danger"]:hover {
-  background-color: var(--ui-color-danger-hover);
+.y2-button[data-y2-variant="danger"]:hover {
+  background-color: var(--y2-color-danger-hover);
 }
 
-.ui-button[data-variant="ghost"] {
+.y2-button[data-y2-variant="ghost"] {
   border-color: transparent;
   background-color: transparent;
   box-shadow: none;
 }
 
 /* A ghost button has no surface of its own, so it takes the text color of what it sits on, such as a
-   title bar or a colored toolbar. :where() keeps the specificity of .ui-button, so a component's own
+   title bar or a colored toolbar. :where() keeps the specificity of .y2-button, so a component's own
    color rule for a ghost button, such as a close button, still applies. */
-.ui-button:where([data-variant="ghost"]) {
+.y2-button:where([data-y2-variant="ghost"]) {
   color: inherit;
 }
 
-.ui-button[data-variant="ghost"]:hover {
-  background-color: var(--ui-color-surface-hover);
+.y2-button[data-y2-variant="ghost"]:hover {
+  background-color: var(--y2-color-surface-hover);
 }
 
-.ui-button[data-variant="ghost"]:active:not(:disabled, [aria-disabled="true"]) {
+.y2-button[data-y2-variant="ghost"]:active:not(:disabled, [aria-disabled="true"]) {
   translate: none;
   box-shadow: none;
 }
 
-.ui-button[data-size="sm"] {
-  height: var(--ui-control-height-sm);
-  padding: 0 var(--ui-space-2);
-  font-size: var(--ui-font-size-xs);
+.y2-button[data-y2-size="sm"] {
+  height: var(--y2-control-height-sm);
+  padding: 0 var(--y2-space-2);
+  font-size: var(--y2-font-size-xs);
 }
 
-.ui-button[data-size="icon"] {
-  width: var(--ui-control-height);
+.y2-button[data-y2-size="icon"] {
+  width: var(--y2-control-height);
   padding: 0;
 }
 
-.ui-button[data-size="icon-sm"] {
-  width: var(--ui-control-height-sm);
-  height: var(--ui-control-height-sm);
+.y2-button[data-y2-size="icon-sm"] {
+  width: var(--y2-control-height-sm);
+  height: var(--y2-control-height-sm);
   padding: 0;
 }

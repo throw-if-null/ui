@@ -1,9 +1,9 @@
-.ui-toolbar {
+.y2-toolbar {
   display: inline-flex;
-  gap: var(--ui-space-1);
-  padding: var(--ui-space-1);
+  gap: var(--y2-space-1);
+  padding: var(--y2-space-1);
 }
 
-.ui-toolbar[aria-orientation="vertical"] {
+.y2-toolbar[aria-orientation="vertical"] {
   flex-direction: column;
 }

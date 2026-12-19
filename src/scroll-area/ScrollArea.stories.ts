@@ -19,7 +19,7 @@ ${Array.from({ length: count }, (_, i) => `        <li>Item ${i + 1}</li>`).join
 // thumb (D-18).
 export const LongList: Story = {
   render: () => `
-    <div class="ui-scroll-area" tabindex="0" style="height: 160px; width: 240px">
+    <div class="y2-scroll-area" tabindex="0" style="height: 160px; width: 240px">
 ${items(30)}
     </div>`,
 }
@@ -27,7 +27,7 @@ ${items(30)}
 export const BoundedScroll: Story = {
   render: LongList.render,
   play: async ({ canvas, step }) => {
-    const area = canvas.getByText('Item 1').closest('.ui-scroll-area')!
+    const area = canvas.getByText('Item 1').closest('.y2-scroll-area')!
 
     await step('bounded-scroll: the content is taller than the bounded element and scrolls inside it', async () => {
       await expect(area.scrollHeight).toBeGreaterThan(area.clientHeight)
@@ -52,13 +52,13 @@ export const BoundedScroll: Story = {
 export const KeyboardScroll: Story = {
   render: () => `
     <div style="display: grid; gap: 8px; justify-items: start">
-      <button type="button" class="ui-button" data-variant="secondary">Before</button>
-      <div class="ui-scroll-area" tabindex="0" style="height: 160px; width: 240px">
+      <button type="button" class="y2-button" data-y2-variant="secondary">Before</button>
+      <div class="y2-scroll-area" tabindex="0" style="height: 160px; width: 240px">
 ${items(30)}
       </div>
     </div>`,
   play: async ({ canvas, step }) => {
-    const area = canvas.getByText('Item 1').closest('.ui-scroll-area')!
+    const area = canvas.getByText('Item 1').closest('.y2-scroll-area')!
 
     await step('keyboard-scroll: Tab reaches the scroll area', async () => {
       await userEvent.tab()
@@ -80,15 +80,15 @@ ${items(30)}
 export const ScrollbarApproved: Story = {
   render: LongList.render,
   play: async ({ canvas, step }) => {
-    const area = canvas.getByText('Item 1').closest('.ui-scroll-area')!
+    const area = canvas.getByText('Item 1').closest('.y2-scroll-area')!
 
     await step('scrollbar-approved: the browser draws a thin scrollbar with the thumb in the border color', async () => {
       const style = getComputedStyle(area)
       await expect(style.scrollbarWidth).toBe('thin')
-      // The thumb takes --ui-color-border, the token the legacy thumb's background uses; the
+      // The thumb takes --y2-color-border, the token the legacy thumb's background uses; the
       // track is transparent, as the legacy scrollbar has none.
       const probe = document.body.appendChild(document.createElement('span'))
-      probe.style.color = 'var(--ui-color-border)'
+      probe.style.color = 'var(--y2-color-border)'
       const border = getComputedStyle(probe).color
       probe.remove()
       await expect(style.scrollbarColor).toBe(`${border} rgba(0, 0, 0, 0)`)

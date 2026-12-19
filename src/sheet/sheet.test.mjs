@@ -24,7 +24,7 @@ const ORIGIN = 'http://ui.test'
 const ENGINES = (process.env.UI_ENGINES ?? 'chromium').split(',').map(name => name.trim())
 
 const closeButton = `
-    <button class="ui-button ui-sheet-close" data-variant="ghost" data-size="icon-sm" aria-label="Close">
+    <button class="y2-button y2-sheet-close" data-y2-variant="ghost" data-y2-size="icon-sm" aria-label="Close">
       <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
         <path d="M4 4l8 8M12 4l-8 8"></path>
       </svg>
@@ -33,23 +33,23 @@ const closeButton = `
 // The markup of the Sheet stories: the settings sheet of either side. The trigger opens it by its
 // id, and the close button closes it through the form.
 const settingsSheet = (id, side) => `
-  <button type="button" class="ui-button" data-variant="secondary" commandfor="${id}" command="show-modal">Open ${id}</button>
-  <dialog class="ui-chrome ui-sheet" data-side="${side}" id="${id}" aria-labelledby="${id}-title" aria-describedby="${id}-description">
-    <div class="ui-chrome-titlebar ui-sheet-header">
-      <h2 class="ui-chrome-title" id="${id}-title">Settings</h2>
+  <button type="button" class="y2-button" data-y2-variant="secondary" commandfor="${id}" command="show-modal">Open ${id}</button>
+  <dialog class="y2-chrome y2-sheet" data-y2-side="${side}" id="${id}" aria-labelledby="${id}-title" aria-describedby="${id}-description">
+    <div class="y2-chrome-titlebar y2-sheet-header">
+      <h2 class="y2-chrome-title" id="${id}-title">Settings</h2>
     </div>
-    <p class="ui-sheet-description" id="${id}-description">Display preferences for this browser.</p>
+    <p class="y2-sheet-description" id="${id}-description">Display preferences for this browser.</p>
     <form method="dialog">${closeButton}</form>
   </dialog>`
 
 // A sheet named by its aria-label, without the close button (roach's second sheet).
 const labeledSheet = `
-  <button type="button" class="ui-button" data-variant="secondary" commandfor="filters" command="show-modal">Filters</button>
-  <dialog class="ui-chrome ui-sheet" data-side="right" id="filters" aria-label="Filters">
-    <div class="ui-chrome-titlebar ui-sheet-header">
-      <h2 class="ui-chrome-title">Filters</h2>
+  <button type="button" class="y2-button" data-y2-variant="secondary" commandfor="filters" command="show-modal">Filters</button>
+  <dialog class="y2-chrome y2-sheet" data-y2-side="right" id="filters" aria-label="Filters">
+    <div class="y2-chrome-titlebar y2-sheet-header">
+      <h2 class="y2-chrome-title">Filters</h2>
     </div>
-    <p class="ui-sheet-description">Narrow the list below.</p>
+    <p class="y2-sheet-description">Narrow the list below.</p>
   </dialog>`
 
 const tallContent = '<div style="height: 3000px"></div>'
@@ -59,7 +59,7 @@ const tallContent = '<div style="height: 3000px"></div>'
 // sheet, as in the browsers at the support floor (Chrome 130, Firefox 132, Safari 18.2), which
 // have no invoker commands.
 const pageHtml = (body, { duration }) => `<!doctype html>
-<html lang="en" data-palette="teal" data-mode="light"${duration ? ` style="--ui-duration: ${duration}"` : ''}>
+<html lang="en" data-palette="teal" data-mode="light"${duration ? ` style="--y2-duration: ${duration}"` : ''}>
 <head>
   <meta charset="utf-8">
   <title>Sheet</title>
@@ -90,18 +90,18 @@ async function openPage(browser, body, { duration } = {}) {
   return page
 }
 
-// Creates a controller in the page and keeps its handle as window.handles[id]. Returns the UiError
+// Creates a controller in the page and keeps its handle as window.handles[id]. Returns the YesteryearError
 // it raises, as plain data, or null.
 function create(page, selector, options) {
   return page.evaluate(async ([selector, options]) => {
-    const { createSheet, UiError } = await import('/index.js')
+    const { createSheet, YesteryearError } = await import('/index.js')
     const element = selector === null ? null : document.querySelector(selector)
     try {
       window.handles ??= {}
       window.handles[selector] = options === undefined ? createSheet(element) : createSheet(element, options)
       return null
     } catch (error) {
-      return { isUiError: error instanceof UiError, name: error.name, category: error.category, code: error.code, message: error.message }
+      return { isYesteryearError: error instanceof YesteryearError, name: error.name, category: error.category, code: error.code, message: error.message }
     }
   }, [selector, options])
 }
@@ -175,7 +175,7 @@ const geometry = (page, id) => page.evaluate(id => {
     innerHeight: document.documentElement.clientHeight,
     borderLeft: style.borderLeftWidth,
     borderRight: style.borderRightWidth,
-    token: style.getPropertyValue('--ui-border-width'),
+    token: style.getPropertyValue('--y2-border-width'),
   }
 }, id)
 
@@ -196,7 +196,7 @@ for (const engine of ENGINES) {
 
       await page.getByRole('button', { name: 'Open sheet-right' }).click()
       assert.equal(await isOpen(page, 'sheet-right', true), true)
-      // The slide-in lasts 2 * --ui-duration; measure after it has finished.
+      // The slide-in lasts 2 * --y2-duration; measure after it has finished.
       await page.evaluate(() => Promise.all(document.getAnimations().map(animation => animation.finished.catch(() => {}))))
       let sides = await geometry(page, 'sheet-right')
       assert.equal(sides.top, 0)
@@ -352,7 +352,7 @@ for (const engine of ENGINES) {
       assert.equal(await isOpen(page, 'filters', true), true)
 
       assert.equal(await page.getByRole('dialog', { name: 'Filters' }).count(), 1)
-      assert.equal(await page.locator('#filters .ui-sheet-close').count(), 0)
+      assert.equal(await page.locator('#filters .y2-sheet-close').count(), 0)
       await page.keyboard.press('Escape')
       assert.equal(await isOpen(page, 'filters', false), false)
       await page.context().close()
@@ -385,7 +385,7 @@ for (const engine of ENGINES) {
       const error = await create(page, '#sheet-dup', {})
       assert.deepEqual(
         { ...error, message: undefined },
-        { isUiError: true, name: 'UiError', category: 'invalid-state', code: 'sheet/already-enhanced', message: undefined },
+        { isYesteryearError: true, name: 'YesteryearError', category: 'invalid-state', code: 'sheet/already-enhanced', message: undefined },
       )
       assert.ok(error.message.length > 0)
       assert.deepEqual(await listeners(page, engine, listenerTargets('sheet-dup')), once)
@@ -403,11 +403,11 @@ for (const engine of ENGINES) {
       const initial = await html(page)
       const initialListeners = await listeners(page, engine, listenerTargets('sheet-invalid'))
 
-      for (const selector of [null, '.ui-sheet-description', '[commandfor="sheet-invalid"]']) {
+      for (const selector of [null, '.y2-sheet-description', '[commandfor="sheet-invalid"]']) {
         const error = await create(page, selector)
         assert.deepEqual(
           { ...error, message: undefined },
-          { isUiError: true, name: 'UiError', category: 'invalid-markup', code: 'sheet/not-a-dialog', message: undefined },
+          { isYesteryearError: true, name: 'YesteryearError', category: 'invalid-markup', code: 'sheet/not-a-dialog', message: undefined },
           `createSheet(${selector})`,
         )
         assert.ok(error.message.length > 0)
@@ -416,7 +416,7 @@ for (const engine of ENGINES) {
         const error = await create(page, '#sheet-invalid', options)
         assert.deepEqual(
           { ...error, message: undefined },
-          { isUiError: true, name: 'UiError', category: 'invalid-argument', code: 'sheet/invalid-option', message: undefined },
+          { isYesteryearError: true, name: 'YesteryearError', category: 'invalid-argument', code: 'sheet/invalid-option', message: undefined },
           `createSheet(sheet, ${JSON.stringify(options)})`,
         )
         assert.ok(error.message.length > 0)

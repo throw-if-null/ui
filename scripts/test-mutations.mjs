@@ -259,7 +259,7 @@ async function main(argv) {
   }
 
   const started = Date.now()
-  workdir = mkdtempSync(join(tmpdir(), 'ui-mutations-'))
+  workdir = mkdtempSync(join(tmpdir(), 'y2-mutations-'))
   let failures = 0
   try {
     copyWorkingTree(workdir)

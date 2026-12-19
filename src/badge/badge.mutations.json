@@ -11,7 +11,7 @@
       "id": "variants-neutral-background",
       "criterion": "badge-variants",
       "file": "src/badge/badge.css",
-      "find": "  background-color: var(--ui-color-surface-raised);",
+      "find": "  background-color: var(--y2-color-surface-raised);",
       "replace": "  background-color: transparent;",
       "test": "variants"
     },
@@ -19,15 +19,15 @@
       "id": "variants-neutral-color",
       "criterion": "badge-variants",
       "file": "src/badge/badge.css",
-      "find": "  color: var(--ui-color-text);",
-      "replace": "  color: var(--ui-color-text-muted);",
+      "find": "  color: var(--y2-color-text);",
+      "replace": "  color: var(--y2-color-text-muted);",
       "test": "variants"
     },
     {
       "id": "variants-accent-background",
       "criterion": "badge-variants",
       "file": "src/badge/badge.css",
-      "find": "  background-color: var(--ui-color-accent);",
+      "find": "  background-color: var(--y2-color-accent);",
       "replace": "  background-color: transparent;",
       "test": "variants"
     },
@@ -35,7 +35,7 @@
       "id": "variants-accent-color",
       "criterion": "badge-variants",
       "file": "src/badge/badge.css",
-      "find": "  color: var(--ui-color-accent-text);\n",
+      "find": "  color: var(--y2-color-accent-text);\n",
       "replace": "",
       "test": "variants"
     },
@@ -43,8 +43,8 @@
       "id": "variants-role-added",
       "criterion": "badge-variants",
       "file": "src/badge/Badge.stories.ts",
-      "find": "<span class=\"ui-badge\">Status</span>",
-      "replace": "<span class=\"ui-badge\" role=\"status\">Status</span>",
+      "find": "<span class=\"y2-badge\">Status</span>",
+      "replace": "<span class=\"y2-badge\" role=\"status\">Status</span>",
       "test": "variants"
     }
   ]

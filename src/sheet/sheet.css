@@ -1,62 +1,62 @@
-.ui-sheet {
+.y2-sheet {
   position: fixed;
   top: 0;
   bottom: 0;
-  z-index: var(--ui-z-overlay);
+  z-index: var(--y2-z-overlay);
   display: flex;
   flex-direction: column;
   width: min(24rem, 100vw);
   border-radius: 0;
   transition:
-    translate calc(2 * var(--ui-duration)) ease-out,
-    opacity calc(2 * var(--ui-duration));
+    translate calc(2 * var(--y2-duration)) ease-out,
+    opacity calc(2 * var(--y2-duration));
 }
 
-.ui-sheet[data-side="right"] {
+.y2-sheet[data-y2-side="right"] {
   right: 0;
-  border-width: 0 0 0 var(--ui-border-width);
+  border-width: 0 0 0 var(--y2-border-width);
 }
 
-.ui-sheet[data-side="left"] {
+.y2-sheet[data-y2-side="left"] {
   left: 0;
-  border-width: 0 var(--ui-border-width) 0 0;
+  border-width: 0 var(--y2-border-width) 0 0;
 }
 
-.ui-sheet-header {
-  padding-right: calc(var(--ui-control-height-sm) + 2 * var(--ui-space-2));
+.y2-sheet-header {
+  padding-right: calc(var(--y2-control-height-sm) + 2 * var(--y2-space-2));
 }
 
 /* The close button sits over the title bar but outside it, so it sets the title bar's colors itself. */
-.ui-sheet-close {
+.y2-sheet-close {
   position: absolute;
-  top: var(--ui-space-1);
-  right: var(--ui-space-2);
-  color: var(--ui-color-titlebar-text);
-  --ui-color-surface-hover: var(--ui-color-titlebar-hover);
-  --ui-color-focus: var(--ui-color-titlebar-focus);
+  top: var(--y2-space-1);
+  right: var(--y2-space-2);
+  color: var(--y2-color-titlebar-text);
+  --y2-color-surface-hover: var(--y2-color-titlebar-hover);
+  --y2-color-focus: var(--y2-color-titlebar-focus);
 }
 
-.ui-sheet-description {
+.y2-sheet-description {
   margin: 0;
-  padding: var(--ui-space-3) var(--ui-space-4) 0;
-  color: var(--ui-color-text-muted);
+  padding: var(--y2-space-3) var(--y2-space-4) 0;
+  color: var(--y2-color-text-muted);
 }
 
-.ui-sheet-footer {
+.y2-sheet-footer {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: var(--ui-space-2);
+  gap: var(--y2-space-2);
   margin-top: auto;
-  padding: var(--ui-space-3) var(--ui-space-4);
-  border-top: var(--ui-border-width) solid var(--ui-color-border);
+  padding: var(--y2-space-3) var(--y2-space-4);
+  border-top: var(--y2-border-width) solid var(--y2-color-border);
 }
 
 /* The native <dialog>. The browser's stylesheet centers a modal dialog with `inset` and
    `margin: auto`, sizes it to its content and limits its size, which the side anchoring and
    the full height replace. `display: flex` in the first rule would show a closed dialog, so a
    closed one is hidden again; the closed translate is the target of the slide-out. */
-dialog.ui-sheet {
+dialog.y2-sheet {
   height: auto;
   max-width: none;
   max-height: none;
@@ -65,30 +65,30 @@ dialog.ui-sheet {
 
 /* The browser's stylesheet sets both inline insets, so the side without the anchor goes back
    to `auto`. */
-dialog.ui-sheet[data-side="right"] {
+dialog.y2-sheet[data-y2-side="right"] {
   left: auto;
 }
 
-dialog.ui-sheet[data-side="left"] {
+dialog.y2-sheet[data-y2-side="left"] {
   right: auto;
 }
 
-dialog.ui-sheet[data-side="right"]:not([open]) {
+dialog.y2-sheet[data-y2-side="right"]:not([open]) {
   display: none;
   translate: 100% 0;
 }
 
-dialog.ui-sheet[data-side="left"]:not([open]) {
+dialog.y2-sheet[data-y2-side="left"]:not([open]) {
   display: none;
   translate: -100% 0;
 }
 
 @starting-style {
-  dialog.ui-sheet[data-side="right"][open] {
+  dialog.y2-sheet[data-y2-side="right"][open] {
     translate: 100% 0;
   }
 
-  dialog.ui-sheet[data-side="left"][open] {
+  dialog.y2-sheet[data-y2-side="left"][open] {
     translate: -100% 0;
   }
 }
@@ -97,23 +97,23 @@ dialog.ui-sheet[data-side="left"]:not([open]) {
    without `overlay` removes it from the top layer at once, so there it closes without the
    transition (D-05). */
 @supports (overlay: auto) {
-  dialog.ui-sheet {
+  dialog.y2-sheet {
     transition:
-      translate calc(2 * var(--ui-duration)) ease-out,
-      opacity calc(2 * var(--ui-duration)),
-      display var(--ui-duration) allow-discrete,
-      overlay var(--ui-duration) allow-discrete;
+      translate calc(2 * var(--y2-duration)) ease-out,
+      opacity calc(2 * var(--y2-duration)),
+      display var(--y2-duration) allow-discrete,
+      overlay var(--y2-duration) allow-discrete;
   }
 }
 
 /* The page behind an open modal sheet does not scroll. */
-:root:has(dialog.ui-sheet:modal) {
+:root:has(dialog.y2-sheet:modal) {
   overflow: hidden;
 }
 
 /* Reduced motion turns the slide-in off; the backdrop's fade stays (window-chrome.css). */
 @media (prefers-reduced-motion: reduce) {
-  dialog.ui-sheet {
+  dialog.y2-sheet {
     transition: none;
   }
 }

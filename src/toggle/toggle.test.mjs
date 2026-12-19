@@ -1,4 +1,4 @@
-// Feature: the Toggle controller's lifecycle, event and errors. Boundary: createToggle and UiError,
+// Feature: the Toggle controller's lifecycle, event and errors. Boundary: createToggle and YesteryearError,
 // imported from the native entry in dist/ as a consumer imports them, controlling a stand-in
 // for a <button>, because Node has no DOM. Run `npm run build` first.
 //
@@ -16,7 +16,7 @@ const NATIVE = fileURLToPath(new URL('../../dist/', import.meta.url))
 
 assert.ok(existsSync(join(NATIVE, 'index.js')), 'dist/index.js is missing: run `npm run build` first')
 
-const { createToggle, UiError } = await import(new URL('../../dist/index.js', import.meta.url).href)
+const { createToggle, YesteryearError } = await import(new URL('../../dist/index.js', import.meta.url).href)
 
 // The parts of an element that a controller can change: its attributes, its own properties and its
 // listeners. `listeners` lists the types of the listeners added and not removed yet, either by
@@ -86,7 +86,7 @@ class FakeElement extends EventTarget {
 }
 
 const toggleButton = (pressed, attributes = {}) =>
-  new FakeElement('button', { type: 'button', class: 'ui-button ui-toggle', 'aria-pressed': pressed, ...attributes })
+  new FakeElement('button', { type: 'button', class: 'y2-button y2-toggle', 'aria-pressed': pressed, ...attributes })
 
 // What a controller can leave on an element. The mark is an own property.
 const traces = element => ({
@@ -97,17 +97,17 @@ const traces = element => ({
 
 const click = element => element.dispatchEvent(new Event('click'))
 
-// The `detail` of each ui:toggle-change on `element`, from a listener that `listeners` does not
+// The `detail` of each y2:toggle-change on `element`, from a listener that `listeners` does not
 // list, so that `listeners` lists only the controller's.
 function changes(element) {
   const details = []
-  EventTarget.prototype.addEventListener.call(element, 'ui:toggle-change', event => details.push(event.detail))
+  EventTarget.prototype.addEventListener.call(element, 'y2:toggle-change', event => details.push(event.detail))
   return details
 }
 
-function assertUiError(run, category, code) {
+function assertYesteryearError(run, category, code) {
   assert.throws(run, error => {
-    assert.ok(error instanceof UiError, `expected a UiError, got ${error}`)
+    assert.ok(error instanceof YesteryearError, `expected a YesteryearError, got ${error}`)
     assert.equal(error.category, category)
     assert.equal(error.code, code)
     assert.match(error.message, /\S/)
@@ -159,7 +159,7 @@ function typeErrors(source) {
 }
 
 test('lifecycle: two toggles with different markup keep their own state and events [LIB-13]', () => {
-  const favorites = toggleButton('false', { 'data-variant': 'ghost', 'data-size': 'icon' })
+  const favorites = toggleButton('false', { 'data-y2-variant': 'ghost', 'data-y2-size': 'icon' })
   const sold = toggleButton('true')
   const favoritesToggle = createToggle(favorites)
   const soldToggle = createToggle(sold)
@@ -183,11 +183,11 @@ test('lifecycle: two toggles with different markup keep their own state and even
   assert.deepEqual(favoritesChanges, [{ pressed: true }])
 })
 
-test('event: a click writes aria-pressed, then dispatches one ui:toggle-change as D-01 defines it', () => {
+test('event: a click writes aria-pressed, then dispatches one y2:toggle-change as D-01 defines it', () => {
   const element = toggleButton('false')
   createToggle(element)
   const seen = []
-  EventTarget.prototype.addEventListener.call(element, 'ui:toggle-change', event => seen.push({
+  EventTarget.prototype.addEventListener.call(element, 'y2:toggle-change', event => seen.push({
     ariaPressed: element.getAttribute('aria-pressed'),
     customEvent: event instanceof CustomEvent,
     target: event.target === element,
@@ -215,7 +215,7 @@ test('lifecycle: a second createToggle raises invalid-state, and the first contr
   const first = createToggle(element)
   const before = traces(element)
 
-  assertUiError(() => createToggle(element), 'invalid-state', 'toggle/already-enhanced')
+  assertYesteryearError(() => createToggle(element), 'invalid-state', 'toggle/already-enhanced')
 
   assert.deepEqual(traces(element), before)
   const details = changes(element)
@@ -227,14 +227,14 @@ test('lifecycle: a second createToggle raises invalid-state, and the first contr
 test('lifecycle: invalid markup raises invalid-markup and leaves the element unchanged', () => {
   const cases = [
     ['no element', null, 'toggle/not-a-button'],
-    ['a <div> with aria-pressed', new FakeElement('div', { class: 'ui-toggle', 'aria-pressed': 'false' }), 'toggle/not-a-button'],
+    ['a <div> with aria-pressed', new FakeElement('div', { class: 'y2-toggle', 'aria-pressed': 'false' }), 'toggle/not-a-button'],
     ['a <button> without aria-pressed', new FakeElement('button', { type: 'button' }), 'toggle/invalid-pressed'],
     ['a <button> with aria-pressed="mixed"', toggleButton('mixed'), 'toggle/invalid-pressed'],
     ['a <button> with an empty aria-pressed', toggleButton(''), 'toggle/invalid-pressed'],
   ]
   for (const [name, element, code] of cases) {
     const before = element && traces(element)
-    assertUiError(() => createToggle(element), 'invalid-markup', code)
+    assertYesteryearError(() => createToggle(element), 'invalid-markup', code)
     if (element) assert.deepEqual(traces(element), before, name)
   }
 })
@@ -254,7 +254,7 @@ test('lifecycle: destroy() leaves no listener, timer, mark or added attribute, a
 
   // While the controller lives, the element has its listener and the mark of D-08.
   assert.notDeepEqual(live.listeners, [])
-  assert.deepEqual(live.properties.filter(key => !before.properties.includes(key)), ['Symbol(@throw-if-null/ui:toggle)'])
+  assert.deepEqual(live.properties.filter(key => !before.properties.includes(key)), ['Symbol(@throw-if-null/yesteryear:toggle)'])
   assert.deepEqual(timers, [])
   assert.deepEqual(traces(element), {
     ...before,
@@ -272,8 +272,8 @@ test('lifecycle: a destroyed handle raises invalid-state, and a second destroy()
   toggle.destroy()
   const after = traces(element)
 
-  assertUiError(() => toggle.pressed, 'invalid-state', 'toggle/destroyed')
-  assertUiError(() => toggle.setPressed(false), 'invalid-state', 'toggle/destroyed')
+  assertYesteryearError(() => toggle.pressed, 'invalid-state', 'toggle/destroyed')
+  assertYesteryearError(() => toggle.setPressed(false), 'invalid-state', 'toggle/destroyed')
   toggle.destroy()
 
   assert.deepEqual(traces(element), after)
@@ -293,8 +293,8 @@ test('lifecycle: after destroy(), createToggle on the same button returns a new 
 
   assert.equal(toggle.pressed, false)
   assert.deepEqual(details, [{ pressed: true }, { pressed: false }])
-  assertUiError(() => old.pressed, 'invalid-state', 'toggle/destroyed')
-  assertUiError(() => createToggle(element), 'invalid-state', 'toggle/already-enhanced')
+  assertYesteryearError(() => old.pressed, 'invalid-state', 'toggle/destroyed')
+  assertYesteryearError(() => createToggle(element), 'invalid-state', 'toggle/already-enhanced')
 })
 
 test('setPressed raises invalid-argument for a value that is not a boolean, and changes nothing', () => {
@@ -303,7 +303,7 @@ test('setPressed raises invalid-argument for a value that is not a boolean, and 
   const before = traces(element)
 
   for (const value of ['true', 1, null, undefined]) {
-    assertUiError(() => toggle.setPressed(value), 'invalid-argument', 'toggle/not-a-boolean')
+    assertYesteryearError(() => toggle.setPressed(value), 'invalid-argument', 'toggle/not-a-boolean')
   }
 
   assert.deepEqual(traces(element), before)
@@ -318,14 +318,14 @@ test('the declarations type the handle, the event and its detail for a consumer'
     const pressed: boolean = toggle.pressed
     toggle.setPressed(!pressed)
     toggle.destroy()
-    createToggle(document.querySelector('.ui-toggle')!)
+    createToggle(document.querySelector('.y2-toggle')!)
 
-    button.addEventListener('ui:toggle-change', event => {
+    button.addEventListener('y2:toggle-change', event => {
       const detail: ToggleChangeDetail = event.detail
       const now: boolean = event.detail.pressed
       void [detail, now]
     })
-    document.addEventListener('ui:toggle-change', event => {
+    document.addEventListener('y2:toggle-change', event => {
       const now: boolean = event.detail.pressed
       void now
     })

@@ -1,10 +1,10 @@
-.ui-label {
+.y2-label {
   display: inline-flex;
   align-items: center;
-  gap: var(--ui-space-2);
-  color: var(--ui-color-text);
-  font-family: var(--ui-font-body);
-  font-size: var(--ui-font-size-sm);
-  font-weight: var(--ui-font-weight-semibold);
+  gap: var(--y2-space-2);
+  color: var(--y2-color-text);
+  font-family: var(--y2-font-body);
+  font-size: var(--y2-font-size-sm);
+  font-weight: var(--y2-font-weight-semibold);
   line-height: 1.25;
 }

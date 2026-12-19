@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { createToggle } from '@throw-if-null/ui'
-import type { ToggleHandle } from '@throw-if-null/ui'
+import { createToggle } from '@throw-if-null/yesteryear'
+import type { ToggleHandle } from '@throw-if-null/yesteryear'
 
 interface Props {
   label: string
@@ -30,9 +30,9 @@ export function UiToggle({ label, pressed, onChange }: Props) {
     const listener = (event: Event) => {
       onChangeRef.current((event as CustomEvent<{ pressed: boolean }>).detail.pressed)
     }
-    button.addEventListener('ui:toggle-change', listener)
+    button.addEventListener('y2:toggle-change', listener)
     return () => {
-      button.removeEventListener('ui:toggle-change', listener)
+      button.removeEventListener('y2:toggle-change', listener)
       handleRef.current?.destroy()
       handleRef.current = null
     }
@@ -45,7 +45,7 @@ export function UiToggle({ label, pressed, onChange }: Props) {
   }, [pressed])
 
   return (
-    <button ref={buttonRef} type="button" className="ui-button ui-toggle" aria-pressed="false">
+    <button ref={buttonRef} type="button" className="y2-button y2-toggle" aria-pressed="false">
       {label}
     </button>
   )

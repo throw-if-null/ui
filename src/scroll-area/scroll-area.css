@@ -1,14 +1,14 @@
-.ui-scroll-area {
+.y2-scroll-area {
   position: relative;
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: var(--ui-color-border) transparent;
+  scrollbar-color: var(--y2-color-border) transparent;
 }
 
 /* The scroll element is focusable with tabindex="0", and shows the ring on keyboard focus. */
-.ui-scroll-area:focus-visible {
-  outline: 2px solid var(--ui-color-focus);
+.y2-scroll-area:focus-visible {
+  outline: 2px solid var(--y2-color-focus);
   outline-offset: -2px;
 }

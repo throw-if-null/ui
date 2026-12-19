@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite'
 import { expect, fn, userEvent } from 'storybook/test'
-import { createToggle, retroPalettes, UiError, type ToggleChangeDetail, type ToggleHandle } from '../index.js'
+import { createToggle, retroPalettes, YesteryearError, type ToggleChangeDetail, type ToggleHandle } from '../index.js'
 
 const starGlyph = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
   <path d="M8 1.5l1.9 4 4.3.5-3.2 3 .9 4.3L8 11.1l-3.9 2.2.9-4.3-3.2-3 4.3-.5z"></path>
@@ -16,10 +16,10 @@ function enhance(button: HTMLElement): ToggleHandle {
   return handle
 }
 
-// The detail of each ui:toggle-change that `button` dispatches from now on.
+// The detail of each y2:toggle-change that `button` dispatches from now on.
 function changes(button: HTMLElement) {
   const listener = fn<(event: CustomEvent<ToggleChangeDetail>) => void>()
-  button.addEventListener('ui:toggle-change', listener)
+  button.addEventListener('y2:toggle-change', listener)
   return {
     details: () => listener.mock.calls.map(([event]) => event.detail),
     clear: () => listener.mockClear(),
@@ -43,8 +43,8 @@ const themes = [
 ]
 
 // Runs `check` on a copy of `element` in each theme, inside a scope with the theme's attributes. In
-// one theme, two tokens can have the same value, such as --ui-color-text and
-// --ui-color-accent-text in retro light. A new copy has no transition running.
+// one theme, two tokens can have the same value, such as --y2-color-text and
+// --y2-color-accent-text in retro light. A new copy has no transition running.
 async function inEachTheme(element: HTMLElement, check: (copy: HTMLElement, theme: string) => Promise<void>) {
   for (const attributes of themes) {
     const scope = document.createElement('div')
@@ -71,7 +71,7 @@ type Story = StoryObj
 
 export const Ghost: Story = {
   render: () =>
-    `<button type="button" class="ui-button ui-toggle" data-variant="ghost" data-size="icon" aria-label="Favorites only" aria-pressed="false">${starGlyph}</button>`,
+    `<button type="button" class="y2-button y2-toggle" data-y2-variant="ghost" data-y2-size="icon" aria-label="Favorites only" aria-pressed="false">${starGlyph}</button>`,
   play: async ({ canvas, step }) => {
     const button = canvas.getByRole('button', { name: 'Favorites only' })
     const toggle = enhance(button)
@@ -130,17 +130,17 @@ export const Ghost: Story = {
 
 // Without a controller: the stylesheet renders the pressed state from aria-pressed alone.
 export const SecondaryPressed: Story = {
-  render: () => '<button type="button" class="ui-button ui-toggle" aria-pressed="true">Hide sold</button>',
+  render: () => '<button type="button" class="y2-button y2-toggle" aria-pressed="true">Hide sold</button>',
   play: async ({ canvas, step }) => {
     const button = canvas.getByRole('button', { name: 'Hide sold' })
     await step('toggle-pressed-look: a pressed secondary toggle has the accent colors and the press offset', async () => {
       await inEachTheme(button, async (copy, theme) => {
         const look = getComputedStyle(copy)
-        await expect(look.backgroundColor, theme).toBe(resolve(copy, 'background-color', 'var(--ui-color-accent)'))
-        await expect(look.color, theme).toBe(resolve(copy, 'color', 'var(--ui-color-accent-text)'))
+        await expect(look.backgroundColor, theme).toBe(resolve(copy, 'background-color', 'var(--y2-color-accent)'))
+        await expect(look.color, theme).toBe(resolve(copy, 'color', 'var(--y2-color-accent-text)'))
         await expect(look.translate, theme).not.toBe('none')
-        await expect(look.translate, theme).toBe(resolve(copy, 'translate', 'var(--ui-press-offset) var(--ui-press-offset)'))
-        await expect(look.boxShadow, theme).toBe(resolve(copy, 'box-shadow', 'var(--ui-shadow-pressed)'))
+        await expect(look.translate, theme).toBe(resolve(copy, 'translate', 'var(--y2-press-offset) var(--y2-press-offset)'))
+        await expect(look.boxShadow, theme).toBe(resolve(copy, 'box-shadow', 'var(--y2-shadow-pressed)'))
       })
     })
   },
@@ -148,14 +148,14 @@ export const SecondaryPressed: Story = {
 
 export const GhostPressed: Story = {
   render: () =>
-    `<button type="button" class="ui-button ui-toggle" data-variant="ghost" data-size="icon" aria-label="Favorites only" aria-pressed="true">${starGlyph}</button>`,
+    `<button type="button" class="y2-button y2-toggle" data-y2-variant="ghost" data-y2-size="icon" aria-label="Favorites only" aria-pressed="true">${starGlyph}</button>`,
   play: async ({ canvas, step }) => {
     const button = canvas.getByRole('button', { name: 'Favorites only' })
     await step('toggle-pressed-look: a pressed ghost toggle has the accent colors and no press offset', async () => {
       await inEachTheme(button, async (copy, theme) => {
         const look = getComputedStyle(copy)
-        await expect(look.backgroundColor, theme).toBe(resolve(copy, 'background-color', 'var(--ui-color-accent)'))
-        await expect(look.color, theme).toBe(resolve(copy, 'color', 'var(--ui-color-accent-text)'))
+        await expect(look.backgroundColor, theme).toBe(resolve(copy, 'background-color', 'var(--y2-color-accent)'))
+        await expect(look.color, theme).toBe(resolve(copy, 'color', 'var(--y2-color-accent-text)'))
         await expect(look.translate, theme).toBe('none')
         await expect(look.boxShadow, theme).toBe('none')
       })
@@ -164,7 +164,7 @@ export const GhostPressed: Story = {
 }
 
 export const Disabled: Story = {
-  render: () => '<button type="button" class="ui-button ui-toggle" aria-pressed="false" disabled>Hide sold</button>',
+  render: () => '<button type="button" class="y2-button y2-toggle" aria-pressed="false" disabled>Hide sold</button>',
   play: async ({ canvas, step }) => {
     const button = canvas.getByRole('button', { name: 'Hide sold' })
     enhance(button)
@@ -179,20 +179,20 @@ export const Disabled: Story = {
 
 // The toggle's classes on an element that is not a <button>.
 export const NotAButton: Story = {
-  render: () => '<div class="ui-button ui-toggle">Hide sold</div>',
+  render: () => '<div class="y2-button y2-toggle">Hide sold</div>',
   play: async ({ canvas, step }) => {
     const div = canvas.getByText('Hide sold')
     const before = div.outerHTML
-    await step('toggle-not-a-button: createToggle raises a UiError and leaves the <div> unchanged', async () => {
+    await step('toggle-not-a-button: createToggle raises a YesteryearError and leaves the <div> unchanged', async () => {
       let error: unknown
       try {
         createToggle(div)
       } catch (caught) {
         error = caught
       }
-      await expect(error).toBeInstanceOf(UiError)
+      await expect(error).toBeInstanceOf(YesteryearError)
       await expect(error).toMatchObject({ category: 'invalid-markup', code: 'toggle/not-a-button' })
-      await expect((error as UiError).message).toMatch(/\S/)
+      await expect((error as YesteryearError).message).toMatch(/\S/)
       await expect(div.outerHTML).toBe(before)
       await expect(Object.getOwnPropertySymbols(div)).toEqual([])
     })

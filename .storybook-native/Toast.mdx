@@ -20,21 +20,21 @@ the window chrome of the component's markup; the caller writes no toast markup:
 
 ```html
 <!-- The viewport the manager creates, appended to the document body -->
-<div class="ui-toast-viewport" role="region" aria-label="Notifications" tabindex="0">
-  <div class="ui-chrome ui-toast">
-    <div class="ui-chrome-titlebar">
-      <h2 class="ui-chrome-title">Item saved</h2>
-      <button type="button" class="ui-button" data-variant="ghost" data-size="icon-sm" aria-label="Close">
+<div class="y2-toast-viewport" role="region" aria-label="Notifications" tabindex="0">
+  <div class="y2-chrome y2-toast">
+    <div class="y2-chrome-titlebar">
+      <h2 class="y2-chrome-title">Item saved</h2>
+      <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" aria-label="Close">
         <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
           <path d="M4 4l8 8M12 4l-8 8"></path>
         </svg>
       </button>
     </div>
-    <p class="ui-toast-description">The item is now a top pick.</p>
+    <p class="y2-toast-description">The item is now a top pick.</p>
   </div>
   <!-- The announcement regions, visually hidden -->
-  <div class="ui-toast-announce" role="alert" aria-live="assertive" aria-atomic="true"></div>
-  <div class="ui-toast-announce" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div class="y2-toast-announce" role="alert" aria-live="assertive" aria-atomic="true"></div>
+  <div class="y2-toast-announce" role="status" aria-live="polite" aria-atomic="true"></div>
 </div>
 ```
 
@@ -43,7 +43,7 @@ same classes and region attributes, with the name the caller chooses, and the ma
 two announcement regions to it as well:
 
 ```html
-<div class="ui-toast-viewport" role="region" aria-label="Server notifications" tabindex="0"></div>
+<div class="y2-toast-viewport" role="region" aria-label="Server notifications" tabindex="0"></div>
 ```
 
 ## Classes and attributes
@@ -53,17 +53,17 @@ two announcement regions to it as well:
     <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
   </thead>
   <tbody>
-    <tr><td>`ui-toast-viewport`</td><td>the viewport</td><td></td><td></td><td>the manager when it creates the viewport; the caller on their own</td></tr>
+    <tr><td>`y2-toast-viewport`</td><td>the viewport</td><td></td><td></td><td>the manager when it creates the viewport; the caller on their own</td></tr>
     <tr><td>`role`</td><td>the viewport</td><td>`region`</td><td></td><td>the manager when it creates the viewport; the caller on their own</td></tr>
     <tr><td>`aria-label`</td><td>the viewport</td><td>the region's name</td><td>`Notifications`</td><td>the manager when it creates the viewport; the caller on their own</td></tr>
     <tr><td>`tabindex`</td><td>the viewport</td><td>`0`</td><td></td><td>the manager when it creates the viewport; the caller on their own</td></tr>
-    <tr><td>`ui-chrome ui-toast`</td><td>each toast</td><td></td><td></td><td>the manager</td></tr>
-    <tr><td>`data-type`</td><td>the toast, its title, its description and its Close button</td><td>`error`</td><td></td><td>the manager, from the `type` option (D-01)</td></tr>
-    <tr><td>`ui-chrome-titlebar`, `ui-chrome-title`</td><td>the toast's title bar and its title (`<h2>`)</td><td></td><td></td><td>the manager</td></tr>
-    <tr><td>`ui-button`, `data-variant="ghost"`, `data-size="icon-sm"`, `aria-label="Close"`</td><td>each toast's Close button</td><td></td><td></td><td>the manager</td></tr>
-    <tr><td>`ui-toast-description`</td><td>the toast's description (`<p>`)</td><td></td><td></td><td>the manager</td></tr>
+    <tr><td>`y2-chrome y2-toast`</td><td>each toast</td><td></td><td></td><td>the manager</td></tr>
+    <tr><td>`data-y2-type`</td><td>the toast, its title, its description and its Close button</td><td>`error`</td><td></td><td>the manager, from the `type` option (D-01)</td></tr>
+    <tr><td>`y2-chrome-titlebar`, `y2-chrome-title`</td><td>the toast's title bar and its title (`<h2>`)</td><td></td><td></td><td>the manager</td></tr>
+    <tr><td>`y2-button`, `data-y2-variant="ghost"`, `data-y2-size="icon-sm"`, `aria-label="Close"`</td><td>each toast's Close button</td><td></td><td></td><td>the manager</td></tr>
+    <tr><td>`y2-toast-description`</td><td>the toast's description (`<p>`)</td><td></td><td></td><td>the manager</td></tr>
     <tr><td>`hidden`</td><td>a toast over the limit, and a closing toast while its exit transition runs</td><td></td><td></td><td>the manager</td></tr>
-    <tr><td>`ui-toast-announce`</td><td>the two announcement regions</td><td></td><td></td><td>the manager</td></tr>
+    <tr><td>`y2-toast-announce`</td><td>the two announcement regions</td><td></td><td></td><td>the manager</td></tr>
     <tr><td>`role`, `aria-live`, `aria-atomic`</td><td>the announcement regions</td><td>`alert`/`assertive`/`true` and `status`/`polite`/`true`</td><td></td><td>the manager</td></tr>
   </tbody>
 </table>
@@ -103,7 +103,7 @@ import { createToastManager } from '…/native.js'
 const manager = createToastManager({ limit: 3, timeout: 5000 })
 
 // Or with the caller's viewport:
-const manager = createToastManager({ viewport: document.querySelector('.ui-toast-viewport') })
+const manager = createToastManager({ viewport: document.querySelector('.y2-toast-viewport') })
 
 const toast = manager.add({ title: 'Item saved', description: 'The item is now a top pick.' })
 manager.add({ title: 'Could not save the item', type: 'error', priority: 'high', timeout: 0 })
@@ -117,7 +117,7 @@ manager.destroy()
   (D-03).
 - `createToastManager(options)`:
   - `viewport`: the element that holds the toasts. Default: the manager creates a region named
-    "Notifications" with the `ui-toast-viewport` class and appends it to the document body.
+    "Notifications" with the `y2-toast-viewport` class and appends it to the document body.
   - `limit`: how many toasts show at once, a non-negative integer. Default 3. Toasts beyond it
     wait hidden, oldest first, until one closes; the held toast's timer starts when it is shown.
   - `timeout`: the milliseconds a toast lives without a `timeout` of its own, a non-negative
@@ -125,7 +125,7 @@ manager.destroy()
 - `manager.add(options)` shows a toast nearest the corner and returns a `ToastRef`:
   - `title`: the text of the title bar, required, a string.
   - `description`: the text below the title bar, a string.
-  - `type`: `'error'` marks the toast and its parts with `data-type="error"`, which gives the
+  - `type`: `'error'` marks the toast and its parts with `data-y2-type="error"`, which gives the
     title bar the danger colors.
   - `priority`: `'high'` announces the toast through the manager's assertive `alert` region; a
     toast without `priority` is announced politely through the `status` region (D-05).
@@ -141,14 +141,14 @@ manager.destroy()
 - Timer rules: a toast closes by itself after its timeout, which pauses while the pointer is over
   it or the toast holds focus, and resumes with the remaining time. `timeout: 0` sets no timer.
   A toast held over the limit starts its timer when it is shown.
-- The manager dispatches no `ui:` event (D-24): a close is the native click on the Close button,
+- The manager dispatches no `y2:` event (D-24): a close is the native click on the Close button,
   which bubbles, and the programmatic `add`, `close` and `destroy` apply state no event reports.
   The announcements are presentation, not a transition, and D-24's vocabulary has no event for
   them.
-- The manager sets `data-type="error"` from the `type` option, `hidden` on a toast over the limit
+- The manager sets `data-y2-type="error"` from the `type` option, `hidden` on a toast over the limit
   and on a closing toast while its exit transition runs, and, on the viewport it creates, the
   class and the region attributes of the markup section, and, on the two announcement regions it
-  creates, the `ui-toast-announce` class and their live-region roles. It adds no other attribute.
+  creates, the `y2-toast-announce` class and their live-region roles. It adds no other attribute.
 - The manager installs no listener outside its own nodes, no global handler and no timer that
   outlives it, and nothing runs when the module is imported.
 

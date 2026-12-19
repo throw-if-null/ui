@@ -13,7 +13,7 @@ export default defineConfig({
         preserveModulesRoot: 'src',
         entryFileNames: '[name].js',
         // Vite's minification of an ES library, except that classes and functions keep their
-        // names, so that UiError is named in the console and in stack traces.
+        // names, so that YesteryearError is named in the console and in stack traces.
         minify: { compress: true, mangle: { keepNames: true }, codegen: false },
       },
     },

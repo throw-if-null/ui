@@ -15,28 +15,28 @@ const searchGlyph = `<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" str
 function scope(palette: RetroPalette, mode: ColorMode): string {
   const titleId = `palettes-${palette}-${mode}-title`
   return `
-    <div data-palette="${palette}" data-mode="${mode}" data-testid="${palette}-${mode}" style="padding: 12px; background: var(--ui-color-bg)">
-      <section class="ui-chrome ui-window" aria-labelledby="${titleId}">
-        <div class="ui-chrome-titlebar">
-          <span class="ui-chrome-title" id="${titleId}">${palette} ${mode}</span>
+    <div data-palette="${palette}" data-mode="${mode}" data-testid="${palette}-${mode}" style="padding: 12px; background: var(--y2-color-bg)">
+      <section class="y2-chrome y2-window" aria-labelledby="${titleId}">
+        <div class="y2-chrome-titlebar">
+          <span class="y2-chrome-title" id="${titleId}">${palette} ${mode}</span>
         </div>
-        <div class="ui-window-body">
+        <div class="y2-window-body">
           <div style="display: grid; gap: 8px">
-            <p class="ui-text" data-size="sm" data-tone="default">Body text</p>
-            <p class="ui-text" data-size="sm" data-tone="muted">Muted text</p>
-            <div style="padding: 4px; background: var(--ui-color-highlight); color: var(--ui-color-highlight-text)">
-              <span class="ui-text" data-size="sm" data-tone="default">Selected row</span> <span class="ui-text" data-size="sm" data-tone="muted">muted</span>
+            <p class="y2-text" data-y2-size="sm" data-y2-tone="default">Body text</p>
+            <p class="y2-text" data-y2-size="sm" data-y2-tone="muted">Muted text</p>
+            <div style="padding: 4px; background: var(--y2-color-highlight); color: var(--y2-color-highlight-text)">
+              <span class="y2-text" data-y2-size="sm" data-y2-tone="default">Selected row</span> <span class="y2-text" data-y2-size="sm" data-y2-tone="muted">muted</span>
             </div>
-            <div class="ui-input-group">
-              <span class="ui-input-group-icon" aria-hidden="true">${searchGlyph}</span>
-              <input class="ui-input" aria-label="Search ${palette} ${mode}" placeholder="Search location...">
+            <div class="y2-input-group">
+              <span class="y2-input-group-icon" aria-hidden="true">${searchGlyph}</span>
+              <input class="y2-input" aria-label="Search ${palette} ${mode}" placeholder="Search location...">
             </div>
             <div style="display: flex; flex-wrap: wrap; gap: 6px">
-              <button type="button" class="ui-button" data-variant="primary" data-size="sm">Save</button>
-              <button type="button" class="ui-button" data-size="sm">Cancel</button>
-              <button type="button" class="ui-button" data-variant="danger" data-size="sm">Delete</button>
-              <button type="button" class="ui-button ui-toggle" data-size="sm" aria-pressed="true">Pressed</button>
-              <span class="ui-badge" data-variant="accent">3</span>
+              <button type="button" class="y2-button" data-y2-variant="primary" data-y2-size="sm">Save</button>
+              <button type="button" class="y2-button" data-y2-size="sm">Cancel</button>
+              <button type="button" class="y2-button" data-y2-variant="danger" data-y2-size="sm">Delete</button>
+              <button type="button" class="y2-button y2-toggle" data-y2-size="sm" aria-pressed="true">Pressed</button>
+              <span class="y2-badge" data-y2-variant="accent">3</span>
             </div>
           </div>
         </div>
@@ -101,7 +101,7 @@ export const AllPalettesAndModes: Story = {
       for (const mode of modes) {
         const scope = canvas.getByTestId(`${palette}-${mode}`)
         for (const [fg, bg, min] of pairs) {
-          const ratio = contrast(resolve(scope, `--ui-color-${fg}`), resolve(scope, `--ui-color-${bg}`))
+          const ratio = contrast(resolve(scope, `--y2-color-${fg}`), resolve(scope, `--y2-color-${bg}`))
           if (ratio < min) failures.push(`${palette} ${mode}: ${fg} on ${bg} is ${ratio.toFixed(2)}, needs ${min}`)
         }
       }
@@ -112,10 +112,10 @@ export const AllPalettesAndModes: Story = {
 
 export const PalettesDiffer: Story = {
   play: async ({ canvas }) => {
-    const titlebars = retroPalettes.map(p => resolve(canvas.getByTestId(`${p}-light`), '--ui-color-titlebar').join())
+    const titlebars = retroPalettes.map(p => resolve(canvas.getByTestId(`${p}-light`), '--y2-color-titlebar').join())
     await expect(new Set(titlebars).size).toBe(retroPalettes.length)
-    const light = resolve(canvas.getByTestId('teal-light'), '--ui-color-surface')
-    const dark = resolve(canvas.getByTestId('teal-dark'), '--ui-color-surface')
+    const light = resolve(canvas.getByTestId('teal-light'), '--y2-color-surface')
+    const dark = resolve(canvas.getByTestId('teal-dark'), '--y2-color-surface')
     await expect(luminance(dark)).toBeLessThan(luminance(light))
   },
 }

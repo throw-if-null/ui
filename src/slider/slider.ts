@@ -1,5 +1,5 @@
 import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'
-import { UiError } from '../ui-error/ui-error.js'
+import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'
 
 /** Controls one slider. `createSlider` returns it. */
 export interface SliderHandle {
@@ -36,12 +36,12 @@ function fillPercentage(input: HTMLInputElement): string {
  * Keeps the filled part of an `<input type="range">` track at the range's live value in the
  * engines that have no filled-track pseudo-element (Chromium and WebKit; Firefox's
  * `::-moz-range-progress` follows the live value without a controller). The controller writes the
- * fill as the inline `--ui-slider-sync` custom property, which the stylesheet paints behind an
- * explicit `--ui-slider-fill` the consumer may have set. It changes no attribute of the range and
+ * fill as the inline `--y2-slider-sync` custom property, which the stylesheet paints behind an
+ * explicit `--y2-slider-fill` the consumer may have set. It changes no attribute of the range and
  * adds one listener, on the input itself: the keyboard, the pointer, the form and the
  * accessibility behavior are the browser's own.
  *
- * Raises a `UiError` and leaves the range as it was:
+ * Raises a `YesteryearError` and leaves the range as it was:
  *
  * - `invalid-markup` `slider/not-a-range`: `root` is not an `<input type="range">`.
  * - `invalid-state` `slider/already-enhanced`: the range already has a slider controller.
@@ -50,15 +50,15 @@ function fillPercentage(input: HTMLInputElement): string {
  */
 export function createSlider(root: Element): SliderHandle {
   if ((root as Element | null | undefined)?.localName !== 'input' || (root as HTMLInputElement).type !== 'range') {
-    throw new UiError('invalid-markup', 'slider/not-a-range', 'createSlider needs an <input type="range"> element.')
+    throw new YesteryearError('invalid-markup', 'slider/not-a-range', 'createSlider needs an <input type="range"> element.')
   }
   const input = root as HTMLInputElement
   const lifecycle = createControllerLifecycle(input, 'slider', () => {
-    input.style.removeProperty('--ui-slider-sync')
+    input.style.removeProperty('--y2-slider-sync')
   })
 
   const sync = () => {
-    input.style.setProperty('--ui-slider-sync', fillPercentage(input))
+    input.style.setProperty('--y2-slider-sync', fillPercentage(input))
   }
 
   input.addEventListener('input', sync, { signal: lifecycle.signal })

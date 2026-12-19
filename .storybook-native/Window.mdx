@@ -11,11 +11,11 @@ For a modal window, use Dialog.
 ## Markup
 
 ```html
-<section class="ui-chrome ui-window" aria-labelledby="copy-title">
-  <div class="ui-chrome-titlebar">
-    <span class="ui-chrome-title" id="copy-title">Copy</span>
+<section class="y2-chrome y2-window" aria-labelledby="copy-title">
+  <div class="y2-chrome-titlebar">
+    <span class="y2-chrome-title" id="copy-title">Copy</span>
   </div>
-  <div class="ui-window-body">
+  <div class="y2-window-body">
     <p>Copying 3 files…</p>
   </div>
 </section>
@@ -25,22 +25,22 @@ With a close button. The close action is the consumer's click listener, so a win
 JavaScript only if the consumer closes it without JavaScript:
 
 ```html
-<section class="ui-chrome ui-window" aria-labelledby="copy-title">
-  <div class="ui-chrome-titlebar">
-    <span class="ui-chrome-title" id="copy-title">Copy</span>
-    <button type="button" class="ui-button" data-variant="ghost" data-size="icon-sm" aria-label="Close">
+<section class="y2-chrome y2-window" aria-labelledby="copy-title">
+  <div class="y2-chrome-titlebar">
+    <span class="y2-chrome-title" id="copy-title">Copy</span>
+    <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" aria-label="Close">
       <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
         <path d="M4 4l8 8M12 4l-8 8"></path>
       </svg>
     </button>
   </div>
-  <div class="ui-window-body">…</div>
+  <div class="y2-window-body">…</div>
 </section>
 ```
 
 ```js
-document.querySelector('.ui-window [aria-label="Close"]').addEventListener('click', () => {
-  document.querySelector('.ui-window').remove()
+document.querySelector('.y2-window [aria-label="Close"]').addEventListener('click', () => {
+  document.querySelector('.y2-window').remove()
 })
 ```
 
@@ -61,23 +61,23 @@ document.querySelector('.ui-window [aria-label="Close"]').addEventListener('clic
     <tr><th>Name</th><th>On</th><th>Values</th><th>Default</th><th>Owner</th></tr>
   </thead>
   <tbody>
-    <tr><td>`ui-chrome ui-window`</td><td>`<section>`</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-chrome y2-window`</td><td>`<section>`</td><td></td><td></td><td>consumer</td></tr>
     <tr><td>`aria-labelledby`</td><td>`<section>`</td><td>the `id` of the title</td><td></td><td>consumer</td></tr>
-    <tr><td>`ui-chrome-titlebar`</td><td>the first child of the section</td><td></td><td></td><td>consumer</td></tr>
-    <tr><td>`ui-chrome-title`</td><td>the title in the title bar</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-chrome-titlebar`</td><td>the first child of the section</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-chrome-title`</td><td>the title in the title bar</td><td></td><td></td><td>consumer</td></tr>
     <tr><td>`id`</td><td>the title, named by the section's `aria-labelledby`</td><td></td><td></td><td>consumer</td></tr>
-    <tr><td>`ui-window-body`</td><td>the content below the title bar</td><td></td><td></td><td>consumer</td></tr>
+    <tr><td>`y2-window-body`</td><td>the content below the title bar</td><td></td><td></td><td>consumer</td></tr>
     <tr><td>`type`</td><td>the close `<button>`</td><td>`button`</td><td></td><td>consumer</td></tr>
-    <tr><td>`data-variant`</td><td>the close `<button class="ui-button">`</td><td>`ghost`</td><td></td><td>consumer</td></tr>
-    <tr><td>`data-size`</td><td>the close `<button class="ui-button">`</td><td>`icon-sm`</td><td></td><td>consumer</td></tr>
+    <tr><td>`data-y2-variant`</td><td>the close `<button class="y2-button">`</td><td>`ghost`</td><td></td><td>consumer</td></tr>
+    <tr><td>`data-y2-size`</td><td>the close `<button class="y2-button">`</td><td>`icon-sm`</td><td></td><td>consumer</td></tr>
     <tr><td>`aria-label`</td><td>the close button</td><td>the name, such as `Close`</td><td></td><td>consumer</td></tr>
   </tbody>
 </table>
 
-- `.ui-chrome`, `.ui-chrome-titlebar` and `.ui-chrome-title` are the window chrome that Window and
-  Dialog share, so every window-like surface looks the same: a border in `--ui-color-border`, a
-  surface in `--ui-color-surface`, and a title bar in `--ui-color-titlebar` with its
-  `--ui-color-titlebar-text` text.
+- `.y2-chrome`, `.y2-chrome-titlebar` and `.y2-chrome-title` are the window chrome that Window and
+  Dialog share, so every window-like surface looks the same: a border in `--y2-color-border`, a
+  surface in `--y2-color-surface`, and a title bar in `--y2-color-titlebar` with its
+  `--y2-color-titlebar-text` text.
 - The window has no width of its own. Set one, such as a `width` style.
 - A title wider than the title bar truncates with an ellipsis.
 
@@ -101,26 +101,26 @@ button. Without a listener it does nothing when activated.
 ```
 
 ```html
-<section class="ui-chrome ui-window" aria-labelledby="copy-title">
-  <div class="ui-chrome-titlebar">
-    <span class="ui-chrome-title" id="copy-title">Copy</span>
-    <button type="button" class="ui-button" data-variant="ghost" data-size="icon-sm" aria-label="Dismiss">
+<section class="y2-chrome y2-window" aria-labelledby="copy-title">
+  <div class="y2-chrome-titlebar">
+    <span class="y2-chrome-title" id="copy-title">Copy</span>
+    <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="icon-sm" aria-label="Dismiss">
       <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
         <path d="M4 4l8 8M12 4l-8 8"></path>
       </svg>
     </button>
   </div>
-  <div class="ui-window-body">
+  <div class="y2-window-body">
     <p>Copying 3 files…</p>
   </div>
 </section>
 ```
 
-- `title`: write the `.ui-chrome-title` span and name the section with `aria-labelledby`. Base UI
+- `title`: write the `.y2-chrome-title` span and name the section with `aria-labelledby`. Base UI
   generated the id.
 - `onClose`: a `click` listener on the close button. The listener owns what closing does.
 - `closeLabel`: the close button's `aria-label`.
 - A window without `onClose`: leave the close button out of the title bar.
-- `children` go in `.ui-window-body`.
+- `children` go in `.y2-window-body`.
 - The window is not a `<dialog>` and keeps no Base UI state hook, so no CSS read changes.
 - A function as `className` has no native equivalent.

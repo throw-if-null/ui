@@ -25,8 +25,8 @@
       "id": "keyboard-step-value-shifted",
       "criterion": "keyboard-step",
       "file": "src/slider/Slider.stories.ts",
-      "find": "export const KeyboardStep: Story = {\n  render: () => '<input class=\"ui-slider\" type=\"range\" value=\"60\"",
-      "replace": "export const KeyboardStep: Story = {\n  render: () => '<input class=\"ui-slider\" type=\"range\" value=\"61\"",
+      "find": "export const KeyboardStep: Story = {\n  render: () => '<input class=\"y2-slider\" type=\"range\" value=\"60\"",
+      "replace": "export const KeyboardStep: Story = {\n  render: () => '<input class=\"y2-slider\" type=\"range\" value=\"61\"",
       "test": "keyboard-step"
     },
     {
@@ -81,15 +81,15 @@
       "id": "fill-accent-removed",
       "criterion": "fill-shown",
       "file": "src/slider/slider.css",
-      "find": "to right,\n    var(--ui-color-accent) 0 var(--ui-slider-fill, var(--ui-slider-sync)),",
-      "replace": "to right,\n    var(--ui-color-track) 0 var(--ui-slider-fill, var(--ui-slider-sync)),",
+      "find": "to right,\n    var(--y2-color-accent) 0 var(--y2-slider-fill, var(--y2-slider-sync)),",
+      "replace": "to right,\n    var(--y2-color-track) 0 var(--y2-slider-fill, var(--y2-slider-sync)),",
       "test": "fill-shown"
     },
     {
       "id": "fill-sync-never-written",
       "criterion": "fill-follows-keyboard",
       "file": "src/slider/slider.ts",
-      "find": "    input.style.setProperty('--ui-slider-sync', fillPercentage(input))",
+      "find": "    input.style.setProperty('--y2-slider-sync', fillPercentage(input))",
       "replace": "    void fillPercentage(input)",
       "test": "node-fill-keyboard"
     },
@@ -121,8 +121,8 @@
       "id": "fill-explicit-clobbered",
       "criterion": "fill-explicit-style",
       "file": "src/slider/slider.ts",
-      "find": "    input.style.setProperty('--ui-slider-sync', fillPercentage(input))",
-      "replace": "    input.style.setProperty('--ui-slider-fill', fillPercentage(input))",
+      "find": "    input.style.setProperty('--y2-slider-sync', fillPercentage(input))",
+      "replace": "    input.style.setProperty('--y2-slider-fill', fillPercentage(input))",
       "test": "node-fill-explicit"
     },
     {
@@ -131,8 +131,8 @@
       "file": "src/slider/slider.css",
       "edits": [
         {
-          "find": "to right,\n    var(--ui-color-accent) 0 var(--ui-slider-fill, var(--ui-slider-sync)),\n    var(--ui-color-track) var(--ui-slider-fill, var(--ui-slider-sync)) 100%",
-          "replace": "to right,\n    var(--ui-color-accent) 0 var(--ui-slider-sync, var(--ui-slider-fill)),\n    var(--ui-color-track) var(--ui-slider-sync, var(--ui-slider-fill)) 100%"
+          "find": "to right,\n    var(--y2-color-accent) 0 var(--y2-slider-fill, var(--y2-slider-sync)),\n    var(--y2-color-track) var(--y2-slider-fill, var(--y2-slider-sync)) 100%",
+          "replace": "to right,\n    var(--y2-color-accent) 0 var(--y2-slider-sync, var(--y2-slider-fill)),\n    var(--y2-color-track) var(--y2-slider-sync, var(--y2-slider-fill)) 100%"
         }
       ],
       "test": "node-fill-explicit"
@@ -141,8 +141,8 @@
       "id": "fill-default-reintroduced",
       "criterion": "without the controller no fill is painted on engines without a live progress",
       "file": "src/slider/slider.css",
-      "find": "input.ui-slider {\n  appearance: none;",
-      "replace": "input.ui-slider {\n  --ui-slider-fill: 50%;\n  appearance: none;",
+      "find": "input.y2-slider {\n  appearance: none;",
+      "replace": "input.y2-slider {\n  --y2-slider-fill: 50%;\n  appearance: none;",
       "test": "node-without-controller"
     },
     {
@@ -165,7 +165,7 @@
       "id": "destroy-fill-kept",
       "criterion": "destroy() removes the synchronized fill",
       "file": "src/slider/slider.ts",
-      "find": "    input.style.removeProperty('--ui-slider-sync')\n",
+      "find": "    input.style.removeProperty('--y2-slider-sync')\n",
       "replace": "",
       "test": "node-destroy"
     },
@@ -173,16 +173,16 @@
       "id": "import-sets-global",
       "criterion": "Nothing runs on import",
       "file": "src/slider/slider.ts",
-      "find": "import { UiError } from '../ui-error/ui-error.js'\n",
-      "replace": "import { UiError } from '../ui-error/ui-error.js'\n;(globalThis as unknown as Record<string, unknown>).uiSliders = []\n",
+      "find": "import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'\n",
+      "replace": "import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'\n;(globalThis as unknown as Record<string, unknown>).uiSliders = []\n",
       "test": "node-import-global"
     },
     {
       "id": "import-logs",
       "criterion": "Importing the entry writes nothing",
       "file": "src/slider/slider.ts",
-      "find": "import { UiError } from '../ui-error/ui-error.js'\n",
-      "replace": "import { UiError } from '../ui-error/ui-error.js'\nconsole.log('slider')\n",
+      "find": "import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'\n",
+      "replace": "import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'\nconsole.log('slider')\n",
       "test": "node-import-handler"
     },
     {
@@ -197,8 +197,8 @@
       "id": "slider-class-internalized",
       "criterion": "class-contract: every styled selector is documented or marked internal",
       "file": ".storybook-native/Slider.mdx",
-      "find": "<tr><td>`ui-slider`</td>",
-      "replace": "<tr><td>`ui-__slider`</td>",
+      "find": "<tr><td>`y2-slider`</td>",
+      "replace": "<tr><td>`y2-__slider`</td>",
       "test": "class-contract"
     }
   ]

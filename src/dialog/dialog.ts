@@ -1,5 +1,5 @@
 import { createControllerLifecycle } from '../controller-lifecycle/controller-lifecycle.js'
-import { UiError } from '../ui-error/ui-error.js'
+import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'
 
 export interface DialogOptions {
   /** Default `true`. A click on the backdrop closes the dialog. */
@@ -27,7 +27,7 @@ export interface DialogHandle {
  * `<form method="dialog">`. The controller adds no attribute, dispatches no event and adds no
  * listener outside the dialog and its trigger buttons.
  *
- * Raises a `UiError`, before it changes anything:
+ * Raises a `YesteryearError`, before it changes anything:
  * - `invalid-markup`, `dialog/not-a-dialog`: `dialog` is not a `<dialog>` element.
  * - `invalid-argument`, `dialog/invalid-option`: `options` is not an object, or
  *   `closeOnBackdropClick` is not a boolean.
@@ -36,14 +36,14 @@ export interface DialogHandle {
 export function createDialog(dialog: HTMLDialogElement, options: DialogOptions = {}): DialogHandle {
   // The type tag rather than instanceof, so that a dialog from another window passes too.
   if (Object.prototype.toString.call(dialog) !== '[object HTMLDialogElement]') {
-    throw new UiError('invalid-markup', 'dialog/not-a-dialog', 'createDialog needs a <dialog> element.')
+    throw new YesteryearError('invalid-markup', 'dialog/not-a-dialog', 'createDialog needs a <dialog> element.')
   }
   if (typeof options !== 'object' || options === null) {
-    throw new UiError('invalid-argument', 'dialog/invalid-option', 'The options of createDialog must be an object.')
+    throw new YesteryearError('invalid-argument', 'dialog/invalid-option', 'The options of createDialog must be an object.')
   }
   const { closeOnBackdropClick = true } = options
   if (typeof closeOnBackdropClick !== 'boolean') {
-    throw new UiError('invalid-argument', 'dialog/invalid-option', 'closeOnBackdropClick must be a boolean.')
+    throw new YesteryearError('invalid-argument', 'dialog/invalid-option', 'closeOnBackdropClick must be a boolean.')
   }
   const lifecycle = createControllerLifecycle(dialog, 'dialog')
   const { signal } = lifecycle

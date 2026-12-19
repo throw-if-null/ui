@@ -2,64 +2,64 @@
  * Window chrome: the frame, title bar and overlay that Window, Dialog, AlertDialog, Sheet and the
  * dropdown menu share, so every window-like surface looks the same in every theme.
  */
-.ui-chrome {
+.y2-chrome {
   box-sizing: border-box;
-  border: var(--ui-border-width) solid var(--ui-color-border);
-  border-radius: var(--ui-radius);
-  background-color: var(--ui-color-surface);
-  color: var(--ui-color-text);
-  box-shadow: var(--ui-shadow);
-  font-family: var(--ui-font-body);
-  font-size: var(--ui-font-size-sm);
-  line-height: var(--ui-line-height);
+  border: var(--y2-border-width) solid var(--y2-color-border);
+  border-radius: var(--y2-radius);
+  background-color: var(--y2-color-surface);
+  color: var(--y2-color-text);
+  box-shadow: var(--y2-shadow);
+  font-family: var(--y2-font-body);
+  font-size: var(--y2-font-size-sm);
+  line-height: var(--y2-line-height);
 }
 
-.ui-chrome-titlebar {
+.y2-chrome-titlebar {
   display: flex;
   align-items: center;
-  gap: var(--ui-space-2);
-  min-height: calc(var(--ui-control-height-sm) + 2 * var(--ui-space-1));
-  padding: var(--ui-space-1) var(--ui-space-3);
-  border-bottom: var(--ui-border-width) solid var(--ui-color-border);
-  background-color: var(--ui-color-titlebar);
-  color: var(--ui-color-titlebar-text);
+  gap: var(--y2-space-2);
+  min-height: calc(var(--y2-control-height-sm) + 2 * var(--y2-space-1));
+  padding: var(--y2-space-1) var(--y2-space-3);
+  border-bottom: var(--y2-border-width) solid var(--y2-color-border);
+  background-color: var(--y2-color-titlebar);
+  color: var(--y2-color-titlebar-text);
   /* Controls inside a title bar take its hover and focus colors: the page's colors can be
      invisible on the title bar. */
-  --ui-color-surface-hover: var(--ui-color-titlebar-hover);
-  --ui-color-focus: var(--ui-color-titlebar-focus);
+  --y2-color-surface-hover: var(--y2-color-titlebar-hover);
+  --y2-color-focus: var(--y2-color-titlebar-focus);
 }
 
-.ui-chrome-title {
+.y2-chrome-title {
   flex: 1;
   min-width: 0;
   margin: 0;
   overflow: hidden;
-  font-family: var(--ui-font-heading);
-  font-size: var(--ui-font-size-sm);
-  font-weight: var(--ui-font-weight-bold);
+  font-family: var(--y2-font-heading);
+  font-size: var(--y2-font-size-sm);
+  font-weight: var(--y2-font-weight-bold);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 /* Text inside a title bar takes the title bar's color: a muted color fails contrast on it. */
-.ui-chrome-titlebar * {
+.y2-chrome-titlebar * {
   color: inherit;
 }
 
 /* The backdrop of a modal <dialog>. It takes the tokens of the dialog's ancestors. A closing
    dialog keeps it until the dialog's exit transition ends, where the browser supports `overlay`.
    Firefox 132 animates no `::backdrop`, so there it appears and goes at once. */
-dialog.ui-chrome::backdrop {
-  background-color: var(--ui-color-overlay);
-  transition: opacity var(--ui-duration);
+dialog.y2-chrome::backdrop {
+  background-color: var(--y2-color-overlay);
+  transition: opacity var(--y2-duration);
 }
 
-dialog.ui-chrome:not([open])::backdrop {
+dialog.y2-chrome:not([open])::backdrop {
   opacity: 0;
 }
 
 @starting-style {
-  dialog.ui-chrome[open]::backdrop {
+  dialog.y2-chrome[open]::backdrop {
     opacity: 0;
   }
 }

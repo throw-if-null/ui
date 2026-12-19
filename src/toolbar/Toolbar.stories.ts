@@ -31,22 +31,22 @@ function enhanceTooltip(button: HTMLElement, options?: Parameters<typeof createT
 function mapTools(orientation: 'horizontal' | 'vertical' = 'horizontal'): string {
   return `
     <div style="padding: 16px">
-      <div role="toolbar" class="ui-chrome ui-toolbar" aria-label="Map tools" aria-orientation="${orientation}">
-        <button type="button" class="ui-button ui-toggle" data-variant="ghost" data-size="icon" aria-label="Place pin" aria-pressed="false" aria-describedby="place-pin-tip">${PIN}</button>
-        <button type="button" class="ui-button ui-toggle" data-variant="ghost" data-size="icon" aria-label="Draw area" aria-pressed="false" aria-describedby="draw-area-tip">${PENCIL}</button>
+      <div role="toolbar" class="y2-chrome y2-toolbar" aria-label="Map tools" aria-orientation="${orientation}">
+        <button type="button" class="y2-button y2-toggle" data-y2-variant="ghost" data-y2-size="icon" aria-label="Place pin" aria-pressed="false" aria-describedby="place-pin-tip">${PIN}</button>
+        <button type="button" class="y2-button y2-toggle" data-y2-variant="ghost" data-y2-size="icon" aria-label="Draw area" aria-pressed="false" aria-describedby="draw-area-tip">${PENCIL}</button>
       </div>
     </div>
-    <div id="place-pin-tip" popover="manual" class="ui-tooltip" role="tooltip">Place pin (P)</div>
-    <div id="draw-area-tip" popover="manual" class="ui-tooltip" role="tooltip">Draw area (D)</div>`
+    <div id="place-pin-tip" popover="manual" class="y2-tooltip" role="tooltip">Place pin (P)</div>
+    <div id="draw-area-tip" popover="manual" class="y2-tooltip" role="tooltip">Draw area (D)</div>`
 }
 
 function zoomTools(): string {
   return `
     <div style="display: grid; gap: 8px; justify-items: start; padding: 16px">
-      <div role="toolbar" class="ui-chrome ui-toolbar" aria-label="Zoom" aria-orientation="horizontal">
-        <button type="button" class="ui-button" data-variant="ghost" data-size="sm">Zoom in</button>
-        <button type="button" class="ui-button" data-variant="ghost" data-size="sm" aria-disabled="true">Zoom out</button>
-        <button type="button" class="ui-button" data-variant="ghost" data-size="sm">Reset</button>
+      <div role="toolbar" class="y2-chrome y2-toolbar" aria-label="Zoom" aria-orientation="horizontal">
+        <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="sm">Zoom in</button>
+        <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="sm" aria-disabled="true">Zoom out</button>
+        <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="sm">Reset</button>
       </div>
       <output id="zoom-count">0</output>
     </div>`
@@ -55,10 +55,10 @@ function zoomTools(): string {
 function editTools(): string {
   return `
     <div style="display: grid; gap: 8px; justify-items: start; padding: 16px">
-      <div role="toolbar" class="ui-chrome ui-toolbar" aria-label="Edit" aria-orientation="horizontal">
-        <button type="button" class="ui-button" data-variant="ghost" data-size="sm" disabled>Paste</button>
-        <button type="button" class="ui-button" data-variant="ghost" data-size="sm">Cut</button>
-        <button type="button" class="ui-button" data-variant="ghost" data-size="sm">Clear</button>
+      <div role="toolbar" class="y2-chrome y2-toolbar" aria-label="Edit" aria-orientation="horizontal">
+        <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="sm" disabled>Paste</button>
+        <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="sm">Cut</button>
+        <button type="button" class="y2-button" data-y2-variant="ghost" data-y2-size="sm">Clear</button>
       </div>
     </div>`
 }

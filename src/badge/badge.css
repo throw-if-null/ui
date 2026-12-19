@@ -1,22 +1,22 @@
-.ui-badge {
+.y2-badge {
   box-sizing: border-box;
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
   height: 1.25rem;
-  padding: 0 var(--ui-space-2);
-  border: var(--ui-border-width) solid var(--ui-color-border);
-  border-radius: var(--ui-radius-sm);
-  background-color: var(--ui-color-surface-raised);
-  color: var(--ui-color-text);
-  font-family: var(--ui-font-heading);
-  font-size: var(--ui-font-size-xs);
-  font-weight: var(--ui-font-weight-bold);
+  padding: 0 var(--y2-space-2);
+  border: var(--y2-border-width) solid var(--y2-color-border);
+  border-radius: var(--y2-radius-sm);
+  background-color: var(--y2-color-surface-raised);
+  color: var(--y2-color-text);
+  font-family: var(--y2-font-heading);
+  font-size: var(--y2-font-size-xs);
+  font-weight: var(--y2-font-weight-bold);
   line-height: 1;
   white-space: nowrap;
 }
 
-.ui-badge[data-variant="accent"] {
-  background-color: var(--ui-color-accent);
-  color: var(--ui-color-accent-text);
+.y2-badge[data-y2-variant="accent"] {
+  background-color: var(--y2-color-accent);
+  color: var(--y2-color-accent-text);
 }

@@ -1,24 +1,24 @@
 
 
-.ui-tooltip {
+.y2-tooltip {
   max-width: 20rem;
-  padding: var(--ui-space-1) var(--ui-space-2);
-  border: var(--ui-border-width) solid var(--ui-color-border);
-  border-radius: var(--ui-radius-sm);
-  background-color: var(--ui-color-tooltip);
-  color: var(--ui-color-tooltip-text);
-  font-family: var(--ui-font-body);
-  font-size: var(--ui-font-size-xs);
+  padding: var(--y2-space-1) var(--y2-space-2);
+  border: var(--y2-border-width) solid var(--y2-color-border);
+  border-radius: var(--y2-radius-sm);
+  background-color: var(--y2-color-tooltip);
+  color: var(--y2-color-tooltip-text);
+  font-family: var(--y2-font-body);
+  font-size: var(--y2-font-size-xs);
   line-height: 1.4;
   transform-origin: var(--transform-origin);
   transition:
-    opacity var(--ui-duration),
-    scale var(--ui-duration);
+    opacity var(--y2-duration),
+    scale var(--y2-duration);
 }
 
 /* The tooltip is the popover itself; the browser's stylesheet gives a popover `inset: 0` and
    `margin: auto`, which the positioning module's coordinates replace. */
-.ui-tooltip[popover] {
+.y2-tooltip[popover] {
   position: fixed;
   inset: auto;
   left: 0;
@@ -29,13 +29,13 @@
   scale: 0.96;
 }
 
-.ui-tooltip[popover]:popover-open {
+.y2-tooltip[popover]:popover-open {
   opacity: 1;
   scale: 1;
 }
 
 @starting-style {
-  .ui-tooltip[popover]:popover-open {
+  .y2-tooltip[popover]:popover-open {
     opacity: 0;
     scale: 0.96;
   }
@@ -45,18 +45,18 @@
    without `overlay` removes it from the top layer at once, so there it closes without the
    transition (D-05). */
 @supports (overlay: auto) {
-  .ui-tooltip[popover] {
+  .y2-tooltip[popover] {
     transition:
-      opacity var(--ui-duration),
-      scale var(--ui-duration),
-      display var(--ui-duration) allow-discrete,
-      overlay var(--ui-duration) allow-discrete;
+      opacity var(--y2-duration),
+      scale var(--y2-duration),
+      display var(--y2-duration) allow-discrete,
+      overlay var(--y2-duration) allow-discrete;
   }
 }
 
 /* Reduced motion shows and hides the tooltip without the fade and the scale. */
 @media (prefers-reduced-motion: reduce) {
-  .ui-tooltip[popover] {
+  .y2-tooltip[popover] {
     transition: none;
   }
 }

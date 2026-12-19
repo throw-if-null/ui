@@ -86,16 +86,16 @@
       "id": "press-no-write",
       "criterion": "toggle-press",
       "file": "src/toggle/toggle.ts",
-      "find": "    write(pressed)\n    root.dispatchEvent(new CustomEvent<ToggleChangeDetail>('ui:toggle-change', { bubbles: true, detail: { pressed } }))",
-      "replace": "    root.dispatchEvent(new CustomEvent<ToggleChangeDetail>('ui:toggle-change', { bubbles: true, detail: { pressed } }))",
+      "find": "    write(pressed)\n    root.dispatchEvent(new CustomEvent<ToggleChangeDetail>('y2:toggle-change', { bubbles: true, detail: { pressed } }))",
+      "replace": "    root.dispatchEvent(new CustomEvent<ToggleChangeDetail>('y2:toggle-change', { bubbles: true, detail: { pressed } }))",
       "test": "ghost"
     },
     {
       "id": "press-event-twice",
       "criterion": "toggle-press",
       "file": "src/toggle/toggle.ts",
-      "find": "    root.dispatchEvent(new CustomEvent<ToggleChangeDetail>('ui:toggle-change', { bubbles: true, detail: { pressed } }))",
-      "replace": "    root.dispatchEvent(new CustomEvent<ToggleChangeDetail>('ui:toggle-change', { bubbles: true, detail: { pressed } }))\n    root.dispatchEvent(new CustomEvent<ToggleChangeDetail>('ui:toggle-change', { bubbles: true, detail: { pressed } }))",
+      "find": "    root.dispatchEvent(new CustomEvent<ToggleChangeDetail>('y2:toggle-change', { bubbles: true, detail: { pressed } }))",
+      "replace": "    root.dispatchEvent(new CustomEvent<ToggleChangeDetail>('y2:toggle-change', { bubbles: true, detail: { pressed } }))\n    root.dispatchEvent(new CustomEvent<ToggleChangeDetail>('y2:toggle-change', { bubbles: true, detail: { pressed } }))",
       "test": "ghost"
     },
     {
@@ -118,8 +118,8 @@
       "id": "keyboard-space-missing",
       "criterion": "toggle-keyboard",
       "file": "src/toggle/toggle.ts",
-      "find": "  root.addEventListener('click', () => {\n    const pressed = !isPressed()\n    write(pressed)\n    root.dispatchEvent(new CustomEvent<ToggleChangeDetail>('ui:toggle-change', { bubbles: true, detail: { pressed } }))\n  }, { signal: lifecycle.signal })\n",
-      "replace": "  const onPress = () => {\n    const pressed = !isPressed()\n    write(pressed)\n    root.dispatchEvent(new CustomEvent<ToggleChangeDetail>('ui:toggle-change', { bubbles: true, detail: { pressed } }))\n  }\n  root.addEventListener('pointerdown', onPress, { signal: lifecycle.signal })\n  root.addEventListener('keydown', event => { if (event.key === 'Enter') onPress() }, { signal: lifecycle.signal })\n",
+      "find": "  root.addEventListener('click', () => {\n    const pressed = !isPressed()\n    write(pressed)\n    root.dispatchEvent(new CustomEvent<ToggleChangeDetail>('y2:toggle-change', { bubbles: true, detail: { pressed } }))\n  }, { signal: lifecycle.signal })\n",
+      "replace": "  const onPress = () => {\n    const pressed = !isPressed()\n    write(pressed)\n    root.dispatchEvent(new CustomEvent<ToggleChangeDetail>('y2:toggle-change', { bubbles: true, detail: { pressed } }))\n  }\n  root.addEventListener('pointerdown', onPress, { signal: lifecycle.signal })\n  root.addEventListener('keydown', event => { if (event.key === 'Enter') onPress() }, { signal: lifecycle.signal })\n",
       "test": "ghost"
     },
     {
@@ -127,7 +127,7 @@
       "criterion": "toggle-programmatic",
       "file": "src/toggle/toggle.ts",
       "find": "      write(pressed)\n    },",
-      "replace": "      write(pressed)\n      root.dispatchEvent(new CustomEvent('ui:toggle-change', { bubbles: true, detail: { pressed } }))\n    },",
+      "replace": "      write(pressed)\n      root.dispatchEvent(new CustomEvent('y2:toggle-change', { bubbles: true, detail: { pressed } }))\n    },",
       "test": "ghost"
     },
     {
@@ -143,7 +143,7 @@
       "criterion": "toggle-programmatic",
       "file": "src/toggle/toggle.ts",
       "find": "      write(pressed)\n    },",
-      "replace": "      write(pressed)\n      setTimeout(() => root.dispatchEvent(new CustomEvent('ui:toggle-change', { bubbles: true, detail: { pressed } })))\n    },",
+      "replace": "      write(pressed)\n      setTimeout(() => root.dispatchEvent(new CustomEvent('y2:toggle-change', { bubbles: true, detail: { pressed } })))\n    },",
       "test": "ghost"
     },
     {
@@ -166,7 +166,7 @@
       "id": "look-accent-native-removed-secondary",
       "criterion": "toggle-pressed-look",
       "file": "src/toggle/toggle.css",
-      "find": ".ui-toggle[aria-pressed=\"true\"],\n.ui-toggle[aria-pressed=\"true\"]:hover,\n",
+      "find": ".y2-toggle[aria-pressed=\"true\"],\n.y2-toggle[aria-pressed=\"true\"]:hover {\n  background-color: var(--y2-color-accent);\n  color: var(--y2-color-accent-text);\n}\n\n",
       "replace": "",
       "test": "secondary-pressed"
     },
@@ -174,7 +174,7 @@
       "id": "look-accent-native-removed-ghost",
       "criterion": "toggle-pressed-look",
       "file": "src/toggle/toggle.css",
-      "find": ".ui-toggle[aria-pressed=\"true\"],\n.ui-toggle[aria-pressed=\"true\"]:hover,\n",
+      "find": ".y2-toggle[aria-pressed=\"true\"],\n.y2-toggle[aria-pressed=\"true\"]:hover {\n  background-color: var(--y2-color-accent);\n  color: var(--y2-color-accent-text);\n}\n\n",
       "replace": "",
       "test": "ghost-pressed"
     },
@@ -182,7 +182,7 @@
       "id": "look-offset-native-removed",
       "criterion": "toggle-pressed-look",
       "file": "src/toggle/toggle.css",
-      "find": ".ui-toggle[aria-pressed=\"true\"]:not([data-variant=\"ghost\"]),\n",
+      "find": ".y2-toggle[aria-pressed=\"true\"]:not([data-y2-variant=\"ghost\"]) {\n  translate: var(--y2-press-offset) var(--y2-press-offset);\n  box-shadow: var(--y2-shadow-pressed);\n}\n",
       "replace": "",
       "test": "secondary-pressed"
     },
@@ -190,15 +190,15 @@
       "id": "look-offset-ghost-not-excluded",
       "criterion": "toggle-pressed-look",
       "file": "src/toggle/toggle.css",
-      "find": ".ui-toggle[aria-pressed=\"true\"]:not([data-variant=\"ghost\"]),",
-      "replace": ".ui-toggle[aria-pressed=\"true\"],",
+      "find": ".y2-toggle[aria-pressed=\"true\"]:not([data-y2-variant=\"ghost\"]) {",
+      "replace": ".y2-toggle[aria-pressed=\"true\"] {",
       "test": "ghost-pressed"
     },
     {
       "id": "look-shadow-removed",
       "criterion": "toggle-pressed-look",
       "file": "src/toggle/toggle.css",
-      "find": "  box-shadow: var(--ui-shadow-pressed);\n",
+      "find": "  box-shadow: var(--y2-shadow-pressed);\n",
       "replace": "",
       "test": "secondary-pressed"
     },
@@ -206,7 +206,7 @@
       "id": "look-color-removed",
       "criterion": "toggle-pressed-look",
       "file": "src/toggle/toggle.css",
-      "find": "  color: var(--ui-color-accent-text);\n",
+      "find": "  color: var(--y2-color-accent-text);\n",
       "replace": "",
       "test": "secondary-pressed"
     },
@@ -246,7 +246,7 @@
       "id": "not-a-button-plain-error",
       "criterion": "toggle-not-a-button",
       "file": "src/toggle/toggle.ts",
-      "find": "    throw new UiError('invalid-markup', 'toggle/not-a-button', 'createToggle needs a <button> element.')",
+      "find": "    throw new YesteryearError('invalid-markup', 'toggle/not-a-button', 'createToggle needs a <button> element.')",
       "replace": "    throw new Error('createToggle needs a <button> element.')",
       "test": "not-a-button"
     },
@@ -254,8 +254,8 @@
       "id": "not-a-button-wrong-category",
       "criterion": "toggle-not-a-button",
       "file": "src/toggle/toggle.ts",
-      "find": "new UiError('invalid-markup', 'toggle/not-a-button'",
-      "replace": "new UiError('invalid-argument', 'toggle/not-a-button'",
+      "find": "new YesteryearError('invalid-markup', 'toggle/not-a-button'",
+      "replace": "new YesteryearError('invalid-argument', 'toggle/not-a-button'",
       "test": "not-a-button"
     },
     {
@@ -268,8 +268,8 @@
           "replace": ""
         },
         {
-          "find": "import { UiError } from '../ui-error/ui-error.js'\n",
-          "replace": "import { UiError } from '../ui-error/ui-error.js'\nlet destroyed = false\n"
+          "find": "import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'\n",
+          "replace": "import { YesteryearError } from '../yesteryear-error/yesteryear-error.js'\nlet destroyed = false\n"
         }
       ],
       "test": "two-toggles"
@@ -303,7 +303,7 @@
       "criterion": "Invalid markup leaves the element unchanged",
       "file": "src/toggle/toggle.ts",
       "find": "  const initial = root.getAttribute('aria-pressed')\n",
-      "replace": "  Object.defineProperty(root, Symbol.for('@throw-if-null/ui:toggle'), { value: true, configurable: true })\n  const initial = root.getAttribute('aria-pressed')\n",
+      "replace": "  Object.defineProperty(root, Symbol.for('@throw-if-null/yesteryear:toggle'), { value: true, configurable: true })\n  const initial = root.getAttribute('aria-pressed')\n",
       "test": "invalid-markup"
     },
     {
@@ -414,16 +414,16 @@
       "id": "event-before-write",
       "criterion": "D-01 event contract",
       "file": "src/toggle/toggle.ts",
-      "find": "    write(pressed)\n    root.dispatchEvent(new CustomEvent<ToggleChangeDetail>('ui:toggle-change', { bubbles: true, detail: { pressed } }))",
-      "replace": "    root.dispatchEvent(new CustomEvent<ToggleChangeDetail>('ui:toggle-change', { bubbles: true, detail: { pressed } }))\n    write(pressed)",
+      "find": "    write(pressed)\n    root.dispatchEvent(new CustomEvent<ToggleChangeDetail>('y2:toggle-change', { bubbles: true, detail: { pressed } }))",
+      "replace": "    root.dispatchEvent(new CustomEvent<ToggleChangeDetail>('y2:toggle-change', { bubbles: true, detail: { pressed } }))\n    write(pressed)",
       "test": "event"
     },
     {
       "id": "event-plain-event",
       "criterion": "D-01 event contract",
       "file": "src/toggle/toggle.ts",
-      "find": "new CustomEvent<ToggleChangeDetail>('ui:toggle-change', { bubbles: true, detail: { pressed } })",
-      "replace": "Object.assign(new Event('ui:toggle-change', { bubbles: true }), { detail: { pressed } })",
+      "find": "new CustomEvent<ToggleChangeDetail>('y2:toggle-change', { bubbles: true, detail: { pressed } })",
+      "replace": "Object.assign(new Event('y2:toggle-change', { bubbles: true }), { detail: { pressed } })",
       "test": "event"
     },
     {
@@ -438,7 +438,7 @@
       "id": "declarations-event-map-removed",
       "criterion": "Declarations type the event",
       "file": "src/toggle/toggle.ts",
-      "find": "    'ui:toggle-change': CustomEvent<ToggleChangeDetail>\n",
+      "find": "    'y2:toggle-change': CustomEvent<ToggleChangeDetail>\n",
       "replace": "",
       "test": "declarations"
     },

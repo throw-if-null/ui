@@ -25,7 +25,7 @@ const ORIGIN = 'http://ui.test'
 const ENGINES = (process.env.UI_ENGINES ?? 'chromium').split(',').map(name => name.trim())
 
 const closeButton = `
-  <button class="ui-button ui-dialog-close" data-variant="ghost" data-size="icon-sm" aria-label="Close">
+  <button class="y2-button y2-dialog-close" data-y2-variant="ghost" data-y2-size="icon-sm" aria-label="Close">
     <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
       <path d="M4 4l8 8M12 4l-8 8"></path>
     </svg>
@@ -33,17 +33,17 @@ const closeButton = `
 
 // The markup of the Dialog stories. `autofocus` goes on the Enter button.
 const loginDialog = (id, { autofocus = false } = {}) => `
-  <button type="button" class="ui-button" data-variant="primary" commandfor="${id}" command="show-modal">Open ${id}</button>
-  <dialog class="ui-chrome ui-dialog" id="${id}" aria-labelledby="${id}-title" aria-describedby="${id}-description">
-    <div class="ui-chrome-titlebar ui-dialog-header">
-      <h2 class="ui-chrome-title" id="${id}-title">Login</h2>
+  <button type="button" class="y2-button" data-y2-variant="primary" commandfor="${id}" command="show-modal">Open ${id}</button>
+  <dialog class="y2-chrome y2-dialog" id="${id}" aria-labelledby="${id}-title" aria-describedby="${id}-description">
+    <div class="y2-chrome-titlebar y2-dialog-header">
+      <h2 class="y2-chrome-title" id="${id}-title">Login</h2>
     </div>
-    <p class="ui-dialog-description" id="${id}-description">Enter your name to continue.</p>
-    <input class="ui-input" id="${id}-name" aria-label="Name" placeholder="id_name">
+    <p class="y2-dialog-description" id="${id}-description">Enter your name to continue.</p>
+    <input class="y2-input" id="${id}-name" aria-label="Name" placeholder="id_name">
     <form method="dialog">
-      <div class="ui-dialog-footer">
-        <button class="ui-button">Cancel</button>
-        <button type="button" class="ui-button" data-variant="primary" id="${id}-enter"${autofocus ? ' autofocus' : ''}>Enter</button>
+      <div class="y2-dialog-footer">
+        <button class="y2-button">Cancel</button>
+        <button type="button" class="y2-button" data-y2-variant="primary" id="${id}-enter"${autofocus ? ' autofocus' : ''}>Enter</button>
       </div>
       ${closeButton}
     </form>
@@ -51,16 +51,16 @@ const loginDialog = (id, { autofocus = false } = {}) => `
 
 // A dialog whose button opens the login dialog, which is nested in it.
 const settingsDialog = `
-  <button type="button" class="ui-button" commandfor="settings" command="show-modal">Open settings</button>
-  <dialog class="ui-chrome ui-dialog" id="settings" aria-labelledby="settings-title">
-    <div class="ui-chrome-titlebar ui-dialog-header">
-      <h2 class="ui-chrome-title" id="settings-title">Settings</h2>
+  <button type="button" class="y2-button" commandfor="settings" command="show-modal">Open settings</button>
+  <dialog class="y2-chrome y2-dialog" id="settings" aria-labelledby="settings-title">
+    <div class="y2-chrome-titlebar y2-dialog-header">
+      <h2 class="y2-chrome-title" id="settings-title">Settings</h2>
     </div>
     ${loginDialog('login')}
     <form method="dialog">${closeButton}</form>
   </dialog>`
 
-const outsideButton = '<button type="button" class="ui-button" id="outside">Outside</button>'
+const outsideButton = '<button type="button" class="y2-button" id="outside">Outside</button>'
 const tallContent = '<div style="height: 3000px"></div>'
 
 // Playwright's browsers support invoker commands, so a trigger would open its dialog without the
@@ -68,7 +68,7 @@ const tallContent = '<div style="height: 3000px"></div>'
 // only the controller to open the dialog, as in the browsers at the support floor (Chrome 130,
 // Firefox 132, Safari 18.2), which have no invoker commands.
 const pageHtml = (body, { invokerCommands, duration }) => `<!doctype html>
-<html lang="en" data-palette="teal" data-mode="light"${duration ? ` style="--ui-duration: ${duration}"` : ''}>
+<html lang="en" data-palette="teal" data-mode="light"${duration ? ` style="--y2-duration: ${duration}"` : ''}>
 <head>
   <meta charset="utf-8">
   <title>Dialog</title>
@@ -103,18 +103,18 @@ async function openPage(browser, body, { invokerCommands = false, duration } = {
   return page
 }
 
-// Creates a controller in the page and keeps its handle as window.handles[id]. Returns the UiError
+// Creates a controller in the page and keeps its handle as window.handles[id]. Returns the YesteryearError
 // it raises, as plain data, or null.
 function create(page, selector, options) {
   return page.evaluate(async ([selector, options]) => {
-    const { createDialog, UiError } = await import('/index.js')
+    const { createDialog, YesteryearError } = await import('/index.js')
     const element = selector === null ? null : document.querySelector(selector)
     try {
       window.handles ??= {}
       window.handles[selector] = options === undefined ? createDialog(element) : createDialog(element, options)
       return null
     } catch (error) {
-      return { isUiError: error instanceof UiError, name: error.name, category: error.category, code: error.code, message: error.message }
+      return { isYesteryearError: error instanceof YesteryearError, name: error.name, category: error.category, code: error.code, message: error.message }
     }
   }, [selector, options])
 }
@@ -460,9 +460,9 @@ for (const engine of ENGINES) {
 
     test('controller: only a show-modal button for the dialog opens it', async () => {
       const page = await openPage(browser, `
-        <button type="button" class="ui-button" commandfor="login" command="close">Close command</button>
-        <button type="button" class="ui-button" commandfor="other" command="show-modal">Other dialog</button>
-        <button type="button" class="ui-button" commandfor="login">No command</button>
+        <button type="button" class="y2-button" commandfor="login" command="close">Close command</button>
+        <button type="button" class="y2-button" commandfor="other" command="show-modal">Other dialog</button>
+        <button type="button" class="y2-button" commandfor="login">No command</button>
         ${loginDialog('login')}`)
       await create(page, '#login')
       for (const name of ['Close command', 'Other dialog', 'No command']) {
@@ -507,7 +507,7 @@ for (const engine of ENGINES) {
       const error = await create(page, '#login', {})
       assert.deepEqual(
         { ...error, message: undefined },
-        { isUiError: true, name: 'UiError', category: 'invalid-state', code: 'dialog/already-enhanced', message: undefined },
+        { isYesteryearError: true, name: 'YesteryearError', category: 'invalid-state', code: 'dialog/already-enhanced', message: undefined },
       )
       assert.ok(error.message.length > 0)
       assert.deepEqual(await listeners(page, engine, listenerTargets('login')), once)
@@ -525,11 +525,11 @@ for (const engine of ENGINES) {
       const initial = await html(page)
       const initialListeners = await listeners(page, engine, listenerTargets('login'))
 
-      for (const selector of [null, '.ui-dialog-description', '[commandfor="login"]']) {
+      for (const selector of [null, '.y2-dialog-description', '[commandfor="login"]']) {
         const error = await create(page, selector)
         assert.deepEqual(
           { ...error, message: undefined },
-          { isUiError: true, name: 'UiError', category: 'invalid-markup', code: 'dialog/not-a-dialog', message: undefined },
+          { isYesteryearError: true, name: 'YesteryearError', category: 'invalid-markup', code: 'dialog/not-a-dialog', message: undefined },
           `createDialog(${selector})`,
         )
         assert.ok(error.message.length > 0)
@@ -538,7 +538,7 @@ for (const engine of ENGINES) {
         const error = await create(page, '#login', options)
         assert.deepEqual(
           { ...error, message: undefined },
-          { isUiError: true, name: 'UiError', category: 'invalid-argument', code: 'dialog/invalid-option', message: undefined },
+          { isYesteryearError: true, name: 'YesteryearError', category: 'invalid-argument', code: 'dialog/invalid-option', message: undefined },
           `createDialog(dialog, ${JSON.stringify(options)})`,
         )
         assert.ok(error.message.length > 0)
