@@ -8,7 +8,7 @@ The first theme is `retro`: windows with colored title bars, outlines, hard offs
 accent colors. It uses Space Mono for titles, labels and buttons, and IBM Plex Sans for body text.
 It has five color palettes, each in a light and a dark mode.
 
-The published Storybook at <https://ui.appsandtools.work> shows every component in every theme,
+The published Storybook at <https://y2.appsandtools.work> shows every component in every theme,
 palette and mode.
 
 ## Install
@@ -262,7 +262,7 @@ toolbar that sets `data-palette` and `data-mode` on `<html>`, and it fails a sto
 accessibility violation anywhere in `<body>`.
 
 - `npm test` runs every story in the Vitest project `storybook`.
-- CI builds the Storybook, and the deploy serves it at <https://ui.appsandtools.work>.
+- CI builds the Storybook, and the deploy serves it at <https://y2.appsandtools.work>.
 - `.storybook-native/ThemeToolbar.stories.ts` tests the theme toolbar.
 - `.storybook-native/<Component>.mdx` is the documentation page of a family, from the template in
   [`docs/native-contract.md`](docs/native-contract.md).
@@ -307,7 +307,7 @@ Three systems share the deployment of the Storybook site:
 |---|---|
 | Proton Pass | Secrets, in the vault `throw-if-null`, folder `ui` |
 | GitHub | Code, environment variables, image builds and deploys |
-| Coolify Cloud | The UpCloud server, the Caddy proxy, TLS, and the app `tin-ui` |
+| Coolify Cloud | The UpCloud server, the Caddy proxy, TLS, and the app `tin-y2` |
 
 `deploy/.env.production` holds the deploy settings and is committed. A secret in it is a `pass://`
 reference, which `pass-cli run` replaces with the value from Proton Pass when the command starts. A
@@ -348,7 +348,7 @@ new commit again.
 
 | Secret | Stored in | Scope |
 |---|---|---|
-| Coolify API token | Proton Pass item `coolify` (folder `ui`), field `ui_deploy_token` | `deploy` and `write` permissions, app `tin-ui` only |
+| Coolify API token | Proton Pass item `coolify` (folder `ui`), field `ui_deploy_token` | `deploy` and `write` permissions, app `tin-y2` only |
 | Proton Pass token `gh-actions-ui` | GitHub secret `PASS_CLI_PAT` | Viewer on the vault `throw-if-null` |
 
 GHCR pushes use the workflow's `GITHUB_TOKEN`. Coolify pulls the image with the registry credentials
@@ -356,11 +356,11 @@ configured on the server.
 
 One-time setup, for a new server or app:
 
-1. DNS: an `A` record from `ui.appsandtools.work` to the server's IP address, DNS only, so that
+1. DNS: an `A` record from `y2.appsandtools.work` to the server's IP address, DNS only, so that
    Coolify's Caddy obtains the certificate.
 2. Coolify: a Docker Image application with the image `ghcr.io/throw-if-null/ui-storybook`, any
    tag (the first deploy replaces it), exposed port 80 and the domain
-   `https://ui.appsandtools.work`. Its UUID goes in `deploy/.env.production`. The server needs
+   `https://y2.appsandtools.work`. Its UUID goes in `deploy/.env.production`. The server needs
    registry credentials for `ghcr.io`.
 3. Coolify: an API token with the `deploy` and `write` permissions, limited to the app. `write`
    lets the deploy set the image tag. Store it in the field `ui_deploy_token` of the Proton Pass
