@@ -111,20 +111,26 @@ focus, and the stylesheet styles it on `:focus` (D-13); no element uses `aria-ac
 
 The controller handles the keys, so they work the same for trusted and emulated input:
 
-| Key | On | What it does |
-|---|---|---|
-| Enter, Space, click | trigger | the button's native activation; the controller opens the listbox with focus on the selected option, or on the popup when nothing is selected, or closes it when it is open |
-| ArrowDown, ArrowUp | trigger | opens the listbox the same way, script-handled |
-| Alt+ArrowDown, Alt+ArrowUp | trigger | opens the listbox the same way, script-handled |
-| ArrowDown, ArrowUp | listbox | move the focus to the next and the previous option, wrapping at the ends; `aria-disabled="true"` options are included, as in the legacy markup |
-| Home, End | listbox | jump to the first and the last option |
-| a letter | listbox | moves to the next option whose text starts with that letter |
-| pointer over an option | listbox | focuses the option under it |
-| Enter, Space | listbox | select the focused option and close the listbox; an `aria-disabled="true"` option takes the highlight and is not selected |
-| Escape | listbox | closes the listbox without changing the value and cancels the `keydown`; the browser returns focus to the trigger |
-| Tab | listbox | closes the listbox; the browser returns focus to the trigger |
-| click | an option | selects it and closes the listbox; a `aria-disabled="true"` option is not selected |
-| a press outside | page | closes the listbox without changing the value and returns focus to the trigger. The press's focus and selection are kept off the element outside; its click still reaches it |
+<table>
+  <thead>
+    <tr><th>Key</th><th>On</th><th>What it does</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Enter, Space, click</td><td>trigger</td><td>the button's native activation; the controller opens the listbox with focus on the selected option, or on the popup when nothing is selected, or closes it when it is open</td></tr>
+    <tr><td>ArrowDown, ArrowUp</td><td>trigger</td><td>opens the listbox the same way, script-handled</td></tr>
+    <tr><td>Alt+ArrowDown, Alt+ArrowUp</td><td>trigger</td><td>opens the listbox the same way, script-handled</td></tr>
+    <tr><td>ArrowDown, ArrowUp</td><td>listbox</td><td>move the focus to the next and the previous option, wrapping at the ends; `aria-disabled="true"` options are included, as in the legacy markup</td></tr>
+    <tr><td>Home, End</td><td>listbox</td><td>jump to the first and the last option</td></tr>
+    <tr><td>a letter</td><td>listbox</td><td>moves to the next option whose text starts with that letter</td></tr>
+    <tr><td>pointer over an option</td><td>listbox</td><td>focuses the option under it</td></tr>
+    <tr><td>Enter, Space</td><td>listbox</td><td>select the focused option and close the listbox; an `aria-disabled="true"` option takes the highlight and is not selected</td></tr>
+    <tr><td>Escape</td><td>listbox</td><td>closes the listbox without changing the value and cancels the `keydown`; the browser returns focus to the trigger</td></tr>
+    <tr><td>Tab</td><td>listbox</td><td>closes the listbox; the browser returns focus to the trigger</td></tr>
+    <tr><td>click</td><td>an option</td><td>selects it and closes the listbox; a `aria-disabled="true"` option is not selected</td></tr>
+    <tr><td>a press outside</td><td>page</td><td>closes the listbox without changing the value and returns focus to the trigger. The press's focus and selection are kept off the element outside; its click still reaches it</td></tr>
+  </tbody>
+</table>
+
 
 ## Forms
 
@@ -154,13 +160,11 @@ positioning and no `aria-expanded` without the controller.
 
 ## Controller
 
-- Import: `import { createSelect } from '<entry>'`, where the entry is the native entry
-  `src/index.ts`, which `npm run build` writes to `dist/index.js`. It is published with
-  the 1.0.0 release (D-03).
+- Import: `import { createSelect } from '@throw-if-null/yesteryear'` (or the `./components/select` subpath). The package is published since 1.0.0 (D-03).
 - `createSelect(trigger, options?)` takes the trigger `<button>` and returns a handle.
   - `options.placement` (`'bottom' | 'bottom-start' | 'bottom-end' | 'top' | 'top-start' |
     'top-end'`, default `'bottom-start'`): where the listbox opens against the trigger, from the
-    positioning crosscut ([DECISIONS.md](../docs/decisions/D-28-popup-positioning-local-module.md)
+    positioning crosscut ([DECISIONS.md](https://github.com/throw-if-null/ui/blob/main/docs/decisions/D-28-popup-positioning-local-module.md)
     D-28). `'bottom-end'` is the legacy `side="bottom"` `align="end"`.
   - `options.sideOffset` (number of px, `0` or more, default `6`): the distance between the trigger
     and the listbox.
@@ -197,7 +201,7 @@ positioning and no `aria-expanded` without the controller.
   </thead>
   <tbody>
     <tr><td>`select/not-a-button`</td><td>`invalid-markup`</td><td>The trigger is not a `<button>`.</td></tr>
-    <tr><td>`select/invalid-option`</td><td>`invalid-argument`</td><td>`options` is not an object, `placement` is not one of the six placements, or `sideOffset` is not a number of px `0` or more.</td></tr>
+    <tr><td>`select/invalid-option`</td><td>`invalid-argument`</td><td>`options` is not an object, `placement` is not one of the six placements, `sideOffset` is not a number of px `0` or more, `name` is not a string, or `required` is not a boolean.</td></tr>
     <tr><td>`select/already-enhanced`</td><td>`invalid-state`</td><td>The trigger already has a select controller.</td></tr>
     <tr><td>`select/not-a-trigger`</td><td>`invalid-markup`</td><td>The trigger has no `aria-haspopup="listbox"`.</td></tr>
     <tr><td>`select/no-listbox`</td><td>`invalid-markup`</td><td>The trigger has no `popovertarget`, its target is missing, or the target has no `popover` attribute or holds no `role="listbox"`.</td></tr>

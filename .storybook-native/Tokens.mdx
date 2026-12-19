@@ -1,6 +1,105 @@
-import { Meta } from '@storybook/addon-docs/blocks'
-import TokensContent from '../src/tokens/TokensContent.mdx'
+import { Meta, ColorPalette, ColorItem } from '@storybook/addon-docs/blocks'
 
 <Meta title="Foundations/Tokens" />
 
-<TokensContent />
+# Design tokens
+
+Tokens are CSS custom properties with the `--y2-` prefix. They have two layers:
+
+- **Palette** (`--y2-palette-*`): raw values. The palettes below define them.
+- **Semantic** (`--y2-color-*`, `--y2-border-*`, `--y2-shadow*`, `--y2-font-*`, `--y2-space-*`, …): what
+  components read. A component never reads a palette value.
+
+Retro is the package's only theme
+([D-39](https://github.com/throw-if-null/ui/blob/main/docs/decisions/D-39-retro-is-the-only-theme.md)): its teal light-mode values are the root
+tokens, so no theme attribute exists. Color has two axes instead, on `<html>` or any subtree:
+
+<table>
+  <thead>
+    <tr><th>Attribute</th><th>Values</th><th>Default</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`data-palette`</td><td>`teal`, `blue`, `lavender`, `orange`, `brown`</td><td>`teal`</td></tr>
+    <tr><td>`data-mode`</td><td>`light`, `dark`</td><td>`light`</td></tr>
+  </tbody>
+</table>
+
+They must be on the same element, because the `--y2-color-*` tokens resolve their palette values on
+the element that declares them. Overlays stay in the DOM where they are written, so a dialog inside
+a scoped subtree takes that scope.
+
+Inside a title bar, `--y2-color-surface-hover` and `--y2-color-focus` take the title bar's hover
+and focus values, so controls stay visible on it.
+
+The toolbar's **Palette** and **Mode** switches set the axes of a story. This page does
+not follow them: its colors are those of the combination that the last story opened set.
+**Foundations/Palettes** shows every palette in both modes.
+
+## Colors
+
+<ColorPalette>
+  <ColorItem title="Background" subtitle="--y2-color-bg" colors={{ bg: 'var(--y2-color-bg)' }} />
+  <ColorItem
+    title="Surfaces"
+    subtitle="--y2-color-surface, -raised, -sunken, -hover"
+    colors={{
+      surface: 'var(--y2-color-surface)',
+      raised: 'var(--y2-color-surface-raised)',
+      sunken: 'var(--y2-color-surface-sunken)',
+      hover: 'var(--y2-color-surface-hover)',
+    }}
+  />
+  <ColorItem title="Text" subtitle="--y2-color-text, -text-muted" colors={{ text: 'var(--y2-color-text)', muted: 'var(--y2-color-text-muted)' }} />
+  <ColorItem title="Border" subtitle="--y2-color-border" colors={{ border: 'var(--y2-color-border)' }} />
+  <ColorItem title="Divider" subtitle="--y2-color-divider: lines between content, lighter than outlines" colors={{ divider: 'var(--y2-color-divider)' }} />
+  <ColorItem
+    title="Accent"
+    subtitle="--y2-color-accent, -accent-hover, -accent-text"
+    colors={{ accent: 'var(--y2-color-accent)', hover: 'var(--y2-color-accent-hover)', text: 'var(--y2-color-accent-text)' }}
+  />
+  <ColorItem
+    title="Danger"
+    subtitle="--y2-color-danger, -danger-hover, -danger-text"
+    colors={{ danger: 'var(--y2-color-danger)', hover: 'var(--y2-color-danger-hover)', text: 'var(--y2-color-danger-text)' }}
+  />
+  <ColorItem
+    title="Title bar"
+    subtitle="--y2-color-titlebar, -titlebar-text, -titlebar-hover, -titlebar-focus"
+    colors={{
+      titlebar: 'var(--y2-color-titlebar)',
+      text: 'var(--y2-color-titlebar-text)',
+      hover: 'var(--y2-color-titlebar-hover)',
+      focus: 'var(--y2-color-titlebar-focus)',
+    }}
+  />
+  <ColorItem
+    title="Highlight"
+    subtitle="--y2-color-highlight, -highlight-text"
+    colors={{ highlight: 'var(--y2-color-highlight)', text: 'var(--y2-color-highlight-text)' }}
+  />
+  <ColorItem title="Focus" subtitle="--y2-color-focus" colors={{ focus: 'var(--y2-color-focus)' }} />
+  <ColorItem title="Overlay" subtitle="--y2-color-overlay: the backdrop behind a modal surface" colors={{ overlay: 'var(--y2-color-overlay)' }} />
+  <ColorItem
+    title="Tooltip"
+    subtitle="--y2-color-tooltip, -tooltip-text"
+    colors={{ tooltip: 'var(--y2-color-tooltip)', text: 'var(--y2-color-tooltip-text)' }}
+  />
+  <ColorItem title="Track" subtitle="--y2-color-track: the unfilled part of a slider's track" colors={{ track: 'var(--y2-color-track)' }} />
+</ColorPalette>
+
+## Other tokens
+
+<table>
+  <thead>
+    <tr><th>Token</th><th>Use</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`--y2-border-width`, `--y2-radius`, `--y2-radius-sm`</td><td>Outlines and corners</td></tr>
+    <tr><td>`--y2-shadow`, `--y2-shadow-sm`, `--y2-shadow-pressed`, `--y2-press-offset`</td><td>Window and button depth; how far a pressed button moves</td></tr>
+    <tr><td>`--y2-font-body`, `--y2-font-heading`, `--y2-font-size-*`, `--y2-font-weight-bold`, `--y2-font-weight-semibold`, `--y2-line-height`</td><td>Type</td></tr>
+    <tr><td>`--y2-space-1` … `--y2-space-6`</td><td>Spacing scale</td></tr>
+    <tr><td>`--y2-control-height`, `--y2-control-height-sm`, `--y2-icon-size`</td><td>Control sizes</td></tr>
+    <tr><td>`--y2-duration`</td><td>Transitions</td></tr>
+    <tr><td>`--y2-z-overlay`, `--y2-z-popover`, `--y2-z-toast`, `--y2-z-tooltip`</td><td>Stacking order</td></tr>
+  </tbody>
+</table>

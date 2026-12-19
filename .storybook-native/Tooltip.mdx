@@ -94,9 +94,7 @@ the positioning are the controller's.
 
 ## Controller
 
-- Import: `import { createTooltip, createTooltipGroup } from '<entry>'`, where the entry is the
-  native entry `src/index.ts`, which `npm run build` writes to `dist/index.js`. It is
-  published with the 1.0.0 release (D-03).
+- Import: `import { createTooltip, createTooltipGroup } from '@throw-if-null/yesteryear'` (or the `./components/tooltip` subpath). The package is published since 1.0.0 (D-03).
 - `createTooltipGroup(options?)` creates one timing scope that tooltips join. It returns a plain
   object with no methods: it holds no listeners and no DOM, needs no `destroy()`, and a caller that
   keeps no reference to it collects it.
@@ -115,7 +113,7 @@ the positioning are the controller's.
     more. Default: its group's `closeDelay`, or 0 without a group.
   - `options.placement` (`'bottom' | 'bottom-start' | 'bottom-end' | 'top' | 'top-start' |
     'top-end'`, default `'top'`): where the tooltip sits against the trigger, from the positioning
-    crosscut ([DECISIONS.md](../docs/decisions/D-28-popup-positioning-local-module.md) D-28).
+    crosscut ([DECISIONS.md](https://github.com/throw-if-null/ui/blob/main/docs/decisions/D-28-popup-positioning-local-module.md) D-28).
   - `options.sideOffset` (number of px, `0` or more, default `6`): the distance between the trigger
     and the tooltip.
 - The controller resolves the tooltip from the trigger's `aria-describedby`: the first id the

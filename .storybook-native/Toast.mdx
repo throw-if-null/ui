@@ -97,7 +97,7 @@ message without the manager renders its own markup.
 ## Controller
 
 ```js
-import { createToastManager } from '…/native.js'
+import { createToastManager } from '@throw-if-null/yesteryear'
 
 // With the viewport the manager creates and appends to the document body:
 const manager = createToastManager({ limit: 3, timeout: 5000 })
@@ -112,9 +112,7 @@ manager.add({ title: 'Could not save the item', type: 'error', priority: 'high',
 manager.destroy()
 ```
 
-- Import: `createToastManager` is exported by the native entry, `src/index.ts`, which
-  `npm run build` writes to `dist/index.js`. The entry is not published before 1.0.0
-  (D-03).
+- Import: `import { createToastManager } from '@throw-if-null/yesteryear'` (or the `./components/toast` subpath). The package is published since 1.0.0 (D-03).
 - `createToastManager(options)`:
   - `viewport`: the element that holds the toasts. Default: the manager creates a region named
     "Notifications" with the `y2-toast-viewport` class and appends it to the document body.

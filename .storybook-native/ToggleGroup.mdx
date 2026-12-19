@@ -91,7 +91,7 @@ toggle is its own tab stop. For a static disabled group, write `disabled` on the
 ## Controller
 
 ```js
-import { createToggleGroup } from '…/native.js'
+import { createToggleGroup } from '@throw-if-null/yesteryear'
 
 const groupElement = document.querySelector('#status')
 const group = createToggleGroup(groupElement)
@@ -101,8 +101,7 @@ groupElement.addEventListener('y2:toggle-group-change', event => show(event.deta
 group.destroy()
 ```
 
-- Import: `createToggleGroup` is exported by the native entry, `src/index.ts`, which `npm run
-  build` writes to `dist/index.js`. The entry is not published before 1.0.0 (D-03).
+- Import: `import { createToggleGroup } from '@throw-if-null/yesteryear'` (or the `./components/toggle-group` subpath). The package is published since 1.0.0 (D-03).
 - `createToggleGroup(root, options)`: `root` is an element with `role="group"`. The only option is
   `multiple`, a boolean, default `false`. It returns a `ToggleGroupHandle`.
 - `group.value`: the values of the pressed toggles, in the order of the markup. Read-only.

@@ -94,7 +94,7 @@ The dialog has the role `alertdialog` and is modal while open. `aria-labelledby`
 - When the dialog closes, focus returns to the trigger.
 
 A click on the backdrop closes nothing. A destructive action is never dismissed from outside the dialog
-([D-05](../DECISIONS.md)).
+([D-05](https://github.com/throw-if-null/ui/blob/main/DECISIONS.md)).
 
 ## Without JavaScript
 
@@ -103,13 +103,12 @@ Escape, the `method="dialog"` form with its `returnValue`, the focus movement an
 controller.
 
 Opening needs either the controller or a browser that supports invoker commands (`commandfor`), which opens the
-dialog from its trigger without a script. The browsers at the support floor ([D-02](../DECISIONS.md)) do not
+dialog from its trigger without a script. The browsers at the support floor ([D-02](https://github.com/throw-if-null/ui/blob/main/DECISIONS.md)) do not
 support them.
 
 ## Controller
 
-- Import: `import { createAlertDialog } from '<entry>'`, where the entry is the native entry `src/index.ts`,
-  which `npm run build` writes to `dist/index.js`. It is published with the 1.0.0 release ([D-03](../DECISIONS.md)).
+- Import: `import { createAlertDialog } from '@throw-if-null/yesteryear'` (or the `./components/alert-dialog` subpath). The package is published since 1.0.0 (D-03).
 - `createAlertDialog(dialog)` takes the `<dialog>` element and returns a handle. It takes no options: an alert
   dialog has no configuration, because none of its behavior may be turned off.
 - When it is created, the controller finds each `<button>` whose `commandfor` is the dialog's `id` and whose
@@ -141,7 +140,7 @@ The controller follows the native controller lifecycle (`docs/controller-lifecyc
 - The dialog fades in when it opens in every supported browser. Its backdrop fades in with it in Chromium, Safari
   and Firefox 159; Firefox 132 animates no `::backdrop` and shows it at once.
 - The dialog and its backdrop fade out when it closes only where the browser supports `overlay`, which keeps the
-  closing dialog in the top layer: Chromium. Firefox and Safari close it at once ([D-05](../DECISIONS.md)).
+  closing dialog in the top layer: Chromium. Firefox and Safari close it at once ([D-05](https://github.com/throw-if-null/ui/blob/main/DECISIONS.md)).
 - Safari on macOS does not focus a button when it is clicked, so after the dialog closes, focus can go to the page
   instead of the trigger. This was not checked on a Mac.
 

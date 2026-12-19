@@ -100,7 +100,8 @@ controller handles it.>
 
 <Only for a component with a controller.>
 
-- Import: `import { create<Component> } from '<entry>'`.
+- Import: `import { create<Component> } from '@throw-if-null/yesteryear'`, or from the
+  `./components/<family>` subpath.
 - `create<Component>(root, options)`: each option with its type, default and valid range.
 - Each method of the handle, and what it changes.
 - Each `y2:` event: when it fires, and the type of its `detail`.

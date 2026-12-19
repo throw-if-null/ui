@@ -114,9 +114,7 @@ not support them.
 
 ## Controller
 
-- Import: `import { createSheet } from '<entry>'`, where the entry is the native entry `src/index.ts`,
-  which `npm run build` writes to `dist/index.js`. It is published with the 1.0.0 release
-  (D-03).
+- Import: `import { createSheet } from '@throw-if-null/yesteryear'` (or the `./components/sheet` subpath). The package is published since 1.0.0 (D-03).
 - `createSheet(sheet, options?)` takes the `<dialog>` element and returns a handle.
   - `options.closeOnBackdropClick` (`boolean`, default `true`): a backdrop click closes the sheet.
 - When it is created, the controller finds each `<button>` whose `commandfor` is the sheet's `id` and
