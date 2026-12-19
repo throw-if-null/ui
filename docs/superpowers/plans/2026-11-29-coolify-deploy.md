@@ -3,7 +3,7 @@
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Every push to `main` that passes CI builds a Storybook image, pushes it to GHCR, and has
-Coolify deploy it to `https://ui.appsandtools.work`, with secrets read from Proton Pass.
+Coolify deploy it to `https://y2.appsandtools.work`, with secrets read from Proton Pass.
 
 **Architecture:** The CI `check` job hands its `storybook-static/` build to a `deploy` job. The
 `deploy` job wraps it in a Caddy image, tests the image, pushes it as `sha-<hash>` and `main`, and
@@ -18,7 +18,7 @@ same script.
 ## Global Constraints
 
 - Image `ghcr.io/throw-if-null/ui-storybook`. Tags: `main` and `sha-<full 40-character commit hash>`.
-- Site `https://ui.appsandtools.work`. Coolify API `https://app.coolify.io/api/v1`. App `tin-ui`,
+- Site `https://y2.appsandtools.work`. Coolify API `https://app.coolify.io/api/v1`. App `tin-y2`,
   UUID `isbxr0yvvxmjiac9veiaf5dh`.
 - Coolify token reference: `pass://throw-if-null/ui-coolify-deploy-token/password`.
 - The only GitHub secret is `PROTON_PASS_PERSONAL_ACCESS_TOKEN`. GHCR pushes use `GITHUB_TOKEN`.
@@ -251,7 +251,7 @@ same script.
 
 - [ ] **Step 4: Update `README.md`**
 
-  - After the theme paragraph: one line linking `https://ui.appsandtools.work` as the published
+  - After the theme paragraph: one line linking `https://y2.appsandtools.work` as the published
     Storybook.
   - New `### Deployment` under Development, before `### Release`, covering:
     - the ownership split (Proton: secrets; GitHub: code, env vars, deploys; Coolify: management)
@@ -270,10 +270,10 @@ same script.
 
 Steps marked **(user)** need the user's accounts. The agent stops and asks.
 
-- [ ] **Step 1 (user):** In Cloudflare, add `A ui.appsandtools.work → 83.136.248.169`, DNS only.
-  Verify: `dig +short ui.appsandtools.work` prints `83.136.248.169`.
+- [ ] **Step 1 (user):** In Cloudflare, add `A y2.appsandtools.work → 83.136.248.169`, DNS only.
+  Verify: `dig +short y2.appsandtools.work` prints `83.136.248.169`.
 - [ ] **Step 2 (user):** Create a Coolify API token: permission `deploy` only, access limited to
-  `tin-ui`, expiry 1 year. Save it in Proton: vault `throw-if-null`, folder `ui`, login item
+  `tin-y2`, expiry 1 year. Save it in Proton: vault `throw-if-null`, folder `ui`, login item
   `ui-coolify-deploy-token`, field `password`.
 - [ ] **Step 3 (user):** `pass-cli personal-access-token create --name gh-actions-ui --expiration 1y`,
   then `pass-cli personal-access-token access grant --personal-access-token-name gh-actions-ui --vault-name throw-if-null --item-title ui-coolify-deploy-token --role viewer`.
@@ -291,4 +291,4 @@ Steps marked **(user)** need the user's accounts. The agent stops and asks.
 - [ ] **Step 6:** Close PR #15 and delete its branch: `gh pr close 15 --delete-branch`.
 - [ ] **Step 7:** Push `feat/coolify-deploy` and open the PR (the spec and this plan go with it).
   After merge, watch the `deploy` job. Expected: it succeeds and
-  `curl -s https://ui.appsandtools.work/version.txt` prints the merge commit hash.
+  `curl -s https://y2.appsandtools.work/version.txt` prints the merge commit hash.

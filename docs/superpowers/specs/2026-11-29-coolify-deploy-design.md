@@ -2,7 +2,7 @@
 
 ## Intent
 
-Publish the Storybook build at `https://ui.appsandtools.work`, on an UpCloud VM that Coolify Cloud
+Publish the Storybook build at `https://y2.appsandtools.work`, on an UpCloud VM that Coolify Cloud
 manages. Ownership is split three ways:
 
 - Proton Pass owns secrets: vault `throw-if-null`, folder `ui`.
@@ -76,7 +76,7 @@ The image is `ghcr.io/throw-if-null/ui-storybook` with two tags:
 
 ```dotenv
 IMAGE=ghcr.io/throw-if-null/ui-storybook
-SITE_URL=https://ui.appsandtools.work
+SITE_URL=https://y2.appsandtools.work
 COOLIFY_API_URL=https://app.coolify.io/api/v1
 COOLIFY_APP_UUID=isbxr0yvvxmjiac9veiaf5dh
 COOLIFY_API_TOKEN=pass://throw-if-null/ui-coolify-deploy-token/password
@@ -115,11 +115,11 @@ The same command works from a developer machine that is logged in to `pass-cli`.
 
 ### Manual setup (one time)
 
-1. DNS: an `A` record `ui.appsandtools.work` → `83.136.248.169` in Cloudflare, DNS only, so that
+1. DNS: an `A` record `y2.appsandtools.work` → `83.136.248.169` in Cloudflare, DNS only, so that
    Coolify's Caddy obtains the certificate.
-2. Coolify: the Docker Image application `tin-ui` (UUID `isbxr0yvvxmjiac9veiaf5dh`). Image
+2. Coolify: the Docker Image application `tin-y2` (UUID `isbxr0yvvxmjiac9veiaf5dh`). Image
    `ghcr.io/throw-if-null/ui-storybook`, tag `main`, exposed port 80, domain
-   `https://ui.appsandtools.work`. Done. It fails to start until the first image is pushed.
+   `https://y2.appsandtools.work`. Done. It fails to start until the first image is pushed.
 3. Coolify: an API token with only `deploy`, limited to that app. Save it in Proton as
    `ui-coolify-deploy-token`.
 4. Proton: `pass-cli personal-access-token create --name gh-actions-ui --expiration 1y`, then grant
